@@ -1,0 +1,1 @@
+-- PostgreSQL-only tenant policies. SQLite remains an application-scoped development store.

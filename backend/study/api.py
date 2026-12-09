@@ -41,6 +41,11 @@ class Question(BaseModel):
     strategy: Strategy = "hybrid"
 
 
+class PlanningIntentRequest(BaseModel):
+    goal: str = Field(min_length=3, max_length=1200)
+    start: date
+
+
 class PlanRequest(BaseModel):
     goal: str = Field(min_length=3, max_length=1200)
     start: date
@@ -96,6 +101,7 @@ class Feedback(BaseModel):
 
 
 def insert_course(conn, user_id, name):
+    auth.set_actor(conn, user_id)
     course_id = db.uid()
     db.run(conn, "INSERT INTO courses (id, user_id, name, created) VALUES (?, ?, ?, ?)",
            (course_id, user_id, name, db.now()))
@@ -223,6 +229,7 @@ def logout(request: Request, response: Response):
 @api.get("/courses")
 def list_courses(user: User):
     with db.connection() as conn:
+        auth.set_actor(conn, user["id"])
         return db.many(conn, "SELECT id, name, created FROM courses WHERE user_id=? ORDER BY created", (user["id"],))
 
 
@@ -405,6 +412,37 @@ def ask(course_id: str, payload: Question, user: User):
         return message
 
 
+@api.post("/courses/{course_id}/planning-intent")
+def extract_planning_intent(course_id: str, payload: PlanningIntentRequest, user: User):
+    if not ai.API_KEY:
+        raise HTTPException(503, "Model-assisted extraction is unavailable. Enter the schedule directly.")
+    with db.connection() as conn:
+        auth.owned_course(conn, course_id, user)
+        auth.charge(conn, user)
+        trace = ai.Trace("Planning intent")
+        try:
+            result = ai.chat_json(
+                "Extract only explicitly stated constraints from this learner goal. Resolve relative dates from "
+                "the supplied local start date. Return a JSON object with deadline as YYYY-MM-DD or null, "
+                "and minutes_per_day as an integer or null. Do not assume a deadline or time budget.",
+                {"goal": payload.goal, "start_date": payload.start.isoformat()}, trace,
+            )
+        except ai.ModelError as exc:
+            raise HTTPException(502, "The model could not extract constraints. Enter the schedule directly.") from exc
+        try:
+            deadline = date.fromisoformat(result.get("deadline", ""))
+            if not 1 <= (deadline - payload.start).days <= 31:
+                deadline = None
+        except (TypeError, ValueError):
+            deadline = None
+        minutes = result.get("minutes_per_day")
+        if type(minutes) is not int or not 5 <= minutes <= 720:
+            minutes = None
+        missing = [field for field, value in (("deadline", deadline), ("daily time budget", minutes)) if value is None]
+        trace_id = trace.save(conn, course_id, "needs_clarification" if missing else "complete")
+        return {"deadline": deadline, "minutes_per_day": minutes, "missing": missing, "trace_id": trace_id}
+
+
 @api.post("/courses/{course_id}/plans", status_code=201)
 def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool = False):
     if not 1 <= (payload.deadline - payload.start).days <= 31 or not payload.goal.strip():
@@ -544,9 +582,10 @@ def list_benchmarks(course_id: str, user: User):
         return runs
 
 
-def run_provider_benchmark(job_id, course_id, cases):
+def run_provider_benchmark(job_id, course_id, cases, actor):
     try:
         with db.connection() as conn:
+            auth.set_actor(conn, actor)
             result = evaluation.run_benchmark(conn, course_id, cases, use_provider=True)
             benchmark_id = db.record(conn, "benchmarks", course_id, result)
             db.run(conn, "UPDATE benchmark_jobs SET status='complete', benchmark_id=? WHERE id=? AND status='running'",
@@ -554,6 +593,7 @@ def run_provider_benchmark(job_id, course_id, cases):
     except Exception as exc:
         detail = str(exc) if isinstance(exc, ValueError) else "The provider benchmark could not finish. Run it again."
         with db.connection() as conn:
+            auth.set_actor(conn, actor)
             db.run(conn, "UPDATE benchmark_jobs SET status='failed', detail=? WHERE id=? AND status='running'",
                    (detail, job_id))
 
@@ -563,11 +603,11 @@ def benchmark_jobs(course_id: str, user: User):
     with db.connection() as conn:
         auth.owned_course(conn, course_id, user)
         stale_before = (datetime.now(timezone.utc) - timedelta(minutes=45)).isoformat()
-        job = db.one(conn, """SELECT id, status, detail, benchmark_id, created FROM benchmark_jobs
+        job = db.one(conn, """SELECT id, status, detail, benchmark_id, created, CASE WHEN cases IS NULL THEN 0 ELSE 1 END AS durable FROM benchmark_jobs
                               WHERE course_id=? ORDER BY created DESC LIMIT 1""", (course_id,))
         if not job:
             return []
-        if job["status"] == "running" and job["created"] < stale_before:
+        if job["status"] == "running" and not job["durable"] and job["created"] < stale_before:
             detail = "The benchmark expired. Run it again."
             updated = db.run(conn, "UPDATE benchmark_jobs SET status='failed', detail=? WHERE id=? AND status='running'",
                              (detail, job["id"]))
@@ -591,11 +631,13 @@ def benchmark(course_id: str, payload: Benchmark, user: User, background: Backgr
         if payload.use_provider:
             job_id = db.uid()
             try:
-                db.run(conn, "INSERT INTO benchmark_jobs (id, course_id, status, created) VALUES (?,?,'running',?)",
-                       (job_id, course_id, db.now()))
+                db.run(conn, """INSERT INTO benchmark_jobs (id, course_id, status, created, actor, cases)
+                                VALUES (?,?,'running',?,?,?)""",
+                       (job_id, course_id, db.now(), user["id"], db.encode(cases) if indexing.enabled() else None))
             except (sqlite3.IntegrityError, psycopg.IntegrityError) as exc:
                 raise HTTPException(409, "A provider benchmark is already running for this course") from exc
-            background.add_task(run_provider_benchmark, job_id, course_id, cases)
+            if not indexing.enabled():
+                background.add_task(run_provider_benchmark, job_id, course_id, cases, user["id"])
             response.status_code = 202
             return {"id": job_id, "status": "running"}
         try:

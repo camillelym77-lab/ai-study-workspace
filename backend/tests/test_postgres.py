@@ -17,9 +17,11 @@ POSTGRES_URL = os.getenv("STUDY_TEST_POSTGRES")
 @pytest.mark.skipif(not POSTGRES_URL, reason="set STUDY_TEST_POSTGRES to exercise PostgreSQL and pgvector")
 def test_pgvector_query_and_tenant_isolation(monkeypatch):
     schema = "test_study_" + uuid4().hex
+    role = "runtime_" + uuid4().hex
     with psycopg.connect(POSTGRES_URL, autocommit=True) as admin:
         admin.execute("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public")
         admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+        admin.execute(sql.SQL("CREATE ROLE {} NOLOGIN NOBYPASSRLS").format(sql.Identifier(role)))
         try:
             monkeypatch.setattr(db, "DATABASE_URL",
                                 make_conninfo(POSTGRES_URL, options=f"-c search_path={schema},public"))
@@ -53,6 +55,20 @@ def test_pgvector_query_and_tenant_isolation(monkeypatch):
                 with TestClient(app) as other:
                     assert other.post("/api/session/demo").status_code == 201
                     assert other.get(f"/api/courses/{course}").status_code == 404
+                with db.connection() as conn:
+                    table_names = sql.SQL(", ").join(
+                        sql.Identifier(schema, table) for table in ("courses", "documents", "chunks")
+                    )
+                    conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(
+                        sql.Identifier(schema), sql.Identifier(role)))
+                    conn.execute(sql.SQL("GRANT SELECT ON {} TO {}").format(table_names, sql.Identifier(role)))
+                    actor = db.one(conn, "SELECT user_id FROM courses WHERE id=?", (course,))["user_id"]
+                    conn.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(role)))
+                    assert db.many(conn, "SELECT id FROM chunks") == []
+                    auth.set_actor(conn, actor)
+                    assert db.one(conn, "SELECT COUNT(*) AS count FROM chunks")["count"] == 4
+                    auth.set_actor(conn, "non-owner")
+                    assert db.many(conn, "SELECT id FROM documents") == []
                 monkeypatch.setattr(ai, "API_KEY", "")
                 path = f"/api/courses/{course}"
                 start = date.today()
@@ -71,3 +87,4 @@ def test_pgvector_query_and_tenant_isolation(monkeypatch):
 
         finally:
             admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
+            admin.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(role)))

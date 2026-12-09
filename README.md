@@ -1,4 +1,4 @@
-# AI Study Workspace
+# StudyPilot — Agentic Learning Workspace
 
 A course workspace for grounding answers in your own documents, turning a deadline into a study plan, and measuring what you can recall.
 
@@ -6,9 +6,9 @@ A course workspace for grounding answers in your own documents, turning a deadli
 
 - **Knowledge base** — separate course workspaces for TXT, PDF, Word, PowerPoint, and images. Scanned PDF pages and images use Tesseract OCR. Indexed passages keep their document and page, slide, or section location, and originals are available to their owner.
 - **Ask workspace** — compare V1 TF-IDF, dense retrieval, and hybrid retrieval with reranking. Responses keep their citations linked to the original passage. Follow-up questions can use recent context.
-- **Learning agent** — a LangGraph workflow reads profile, progress, and course evidence, optionally prepares a practice question, then checks dates and time limits. Users can edit, approve, or reject proposed plans. Approving a replan replaces unfinished future tasks for that course. Completed work stays in the progress history.
+- **Learning agent** — a LangGraph workflow reads profile, progress, and course evidence, optionally prepares a practice question, then checks dates and time limits. Users can edit, approve, or reject proposed plans. Approving a replan replaces the listed unfinished tasks in the preceding plan. Completed work stays in the progress history.
 - **Practice and memory** — grounded quizzes, mistake review, observed accuracy, spaced review dates, and persistent learning preferences.
-- **Technical showcase** — run the same 23 human-labeled demo questions against three retrieval strategies, or import a custom dataset. Review case-level retrieval and answers, record human grades for correctness, groundedness, and citation accuracy, and see measured latency and configured token-cost estimates. Execution traces show recorded tool calls, results, validation and fallbacks.
+- **Technical showcase** — run the same 30 human-labeled demo questions against four retrieval strategies, or import a custom dataset. Review case-level retrieval and answers, record human grades for correctness, groundedness, and citation accuracy, and see measured latency and configured token-cost estimates. Execution traces show recorded tool calls, results, validation and fallbacks.
 - **Try the demo** — starts a no-registration workspace with four sample sources. Demo accounts and records are isolated, have usage limits, and expire after one day.
 
 ### Run locally
@@ -28,7 +28,7 @@ By default, retrieval runs locally with TF-IDF and corpus-derived latent vectors
 
 ### Evaluate and test
 
-The built-in benchmark uses known relevant **document** labels and includes unanswerable questions. Citation label precision measures document-label agreement. Human grades capture support at the claim level. Custom datasets accept objects with `question`, `documents` (exact filenames, or an empty array for unanswerable questions), and optional `answer_terms`. Cost estimates appear when the model reports usage and a unit price has been configured. Provider-backed runs continue on the API service and can be revisited from the evaluation lab.
+The built-in benchmark uses known relevant **document** labels and includes unanswerable questions. Citation label precision measures document-label agreement. Human grades capture support at the claim level. Custom datasets accept objects with `question`, `documents` (exact filenames, or an empty array for unanswerable questions), and optional `answer_terms`. Cost estimates appear when the model reports usage and a unit price has been configured. In PostgreSQL, provider-backed runs continue on the dedicated worker and can be revisited from the evaluation lab.
 
 ```sh
 PYTHONPATH=backend .venv/bin/python -m pytest backend/tests -q
@@ -42,11 +42,7 @@ Set `STUDY_TEST_POSTGRES` to a disposable database with pgvector to enable the P
 
 ### Deploy
 
-1. Deploy the API as a **Docker web service**, using [backend/Dockerfile](backend/Dockerfile) and the repository root as the build context. Expose port 7861 and set the health check to `/api/health`. For an HTTPS-inspecting build proxy, pass the trusted CA bundle as the BuildKit secret `build_ca`.
-2. Provision PostgreSQL with pgvector, then set `DATABASE_URL` on the API. The database role needs permission to create the application's tables. Enable the vector extension ahead of time if your database role cannot create extensions. Production deployments should use a dedicated database/schema.
-3. To use Supabase Auth and Storage, set the project URL and anon/publishable key, create a **private** Storage bucket, and set its name and the service role key on the API. Set `STUDY_SECURE_COOKIES=1` for HTTPS and `STUDY_LOCAL_ACCOUNTS=0` when using Supabase Auth. Keep model keys, database connection strings, and the Supabase service role key on the API host.
-4. Import `web/` as a Next.js project on Vercel. Set `STUDY_API_ORIGIN` to the API service origin at build time. This keeps browser requests and session cookies on the frontend origin. Allow enough backend request time for OCR and provider-backed benchmark runs.
-5. Open the deployed app and verify demo isolation, upload, a source-backed answer, plan approval, and evaluation under the deployed credentials and service limits.
+See the [Preview and rollback runbook](docs/deployment.md), [delivery evidence](docs/delivery.md), and [portfolio walkthrough](docs/portfolio.md).
 
 ## V1 · NLP baseline
 

@@ -2,7 +2,7 @@ import hashlib
 import os
 import time
 
-from . import ai, auth, db, documents
+from . import ai, auth, benchmark_worker, db, documents
 
 MAX_ATTEMPTS = 3
 LEASE_SECONDS = 300
@@ -48,7 +48,7 @@ def finish(conn, job, document, passages, vectors):
     if not touched.rowcount:
         return
     if db.POSTGRES:
-        db.run(conn, "SELECT id FROM courses WHERE id=? FOR UPDATE", (document["course_id"],))
+        db.run(conn, "SELECT pg_advisory_xact_lock(hashtextextended(?, 6241))", (document["course_id"],))
     count = db.one(conn, """SELECT COUNT(*) AS passages FROM chunks c JOIN documents d ON d.id=c.document_id
                             WHERE d.course_id=? AND d.id<>?""",
                    (document["course_id"], job["document_id"]))
@@ -105,9 +105,13 @@ def run_one():
 
 
 def main():
+    if db.POSTGRES and os.getenv("STUDY_WORKER_DATABASE_URL"):
+        db.DATABASE_URL = os.environ["STUDY_WORKER_DATABASE_URL"]
     db.initialize()
     while True:
-        if not run_one():
+        indexed = run_one()
+        evaluated = benchmark_worker.run_one()
+        if not indexed and not evaluated:
             time.sleep(1)
 
 

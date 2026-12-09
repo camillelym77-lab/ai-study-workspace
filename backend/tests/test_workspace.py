@@ -277,3 +277,27 @@ def test_clear_learning_memory_is_scoped(client):
     workspace = client.get(path).json()
     assert workspace["profile"] == {} and workspace["messages"] == []
     assert workspace["documents"]
+
+
+def test_durable_benchmark_claim_survives_worker_restart(client, monkeypatch):
+    from study import benchmark_worker, db, evaluation
+
+    monkeypatch.setenv("STUDY_ASYNC_INGEST", "1")
+    monkeypatch.setattr(ai, "API_KEY", "provider-test-value")
+    monkeypatch.setattr(evaluation, "run_benchmark", lambda conn, course, cases, use_provider: {
+        "questions": len(cases), "provider_enabled": use_provider,
+    })
+    assert client.post("/api/session/signup", json={
+        "email": "worker-benchmark@example.com", "password": "local-test-password",
+    }).status_code == 201
+    path = "/api/courses/" + client.post("/api/courses", json={"name": "Benchmark"}).json()["id"]
+    queued = client.post(path + "/benchmarks", json={
+        "use_provider": True, "cases": [{"question": "What is present in this course?", "documents": []}],
+    })
+    assert queued.status_code == 202
+    with db.connection() as conn:
+        job = benchmark_worker.claim(conn, 100)
+        assert job["id"] == queued.json()["id"]
+    assert benchmark_worker.run_one()
+    assert client.get(path + "/benchmark-jobs").json()[0]["status"] == "complete"
+    assert len(client.get(path + "/benchmarks").json()) == 1

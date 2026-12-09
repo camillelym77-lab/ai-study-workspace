@@ -1,0 +1,15 @@
+-- Operator-only provisioning, after creating NOINHERIT, non-owner, NOBYPASSRLS login roles.
+-- Execute only in the dedicated StudyPilot database, using its protected migration identity.
+-- Use the actual target schema if it differs from public.
+GRANT USAGE ON SCHEMA public TO studypilot_app, studypilot_worker;
+GRANT SELECT ON schema_migrations TO studypilot_app, studypilot_worker;
+GRANT SELECT, INSERT, UPDATE, DELETE ON users, sessions, auth_limits, courses, documents, chunks,
+  document_index, messages, plans, tasks, attempts, practice_reviews, quizzes, traces,
+  benchmarks, benchmark_jobs, benchmark_grades, feedback TO studypilot_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON checkpoints, checkpoint_blobs, checkpoint_writes TO studypilot_app;
+GRANT SELECT ON checkpoint_migrations TO studypilot_app;
+GRANT SELECT ON courses, documents TO studypilot_worker;
+GRANT SELECT, INSERT, UPDATE, DELETE ON chunks, document_index TO studypilot_worker;
+GRANT SELECT ON attempts, tasks TO studypilot_worker;
+GRANT SELECT, UPDATE ON benchmark_jobs TO studypilot_worker;
+GRANT INSERT ON benchmarks, traces TO studypilot_worker;

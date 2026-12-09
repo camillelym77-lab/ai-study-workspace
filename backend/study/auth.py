@@ -57,7 +57,13 @@ def current_user(request: Request):
     raise HTTPException(401, "Open a demo or sign in to start")
 
 
+def set_actor(conn, user_id):
+    if db.POSTGRES:
+        db.run(conn, "SELECT set_config('studypilot.user_id', ?, true)", (user_id,))
+
+
 def owned_course(conn, course_id, user):
+    set_actor(conn, user["id"])
     course = db.one(conn, "SELECT * FROM courses WHERE id=? AND user_id=?", (course_id, user["id"]))
     if not course:
         raise HTTPException(404, "Course workspace could not be found")
@@ -65,6 +71,16 @@ def owned_course(conn, course_id, user):
 
 
 def charge(conn, user, units=1):
+    if not user["demo"]:
+        timestamp = int(time.time())
+        scope = token_digest(f"workload:{user['id']}")
+        db.run(conn, "DELETE FROM auth_limits WHERE scope=? AND expires<=?", (scope, timestamp))
+        db.run(conn, """INSERT INTO auth_limits VALUES (?,?,?)
+                        ON CONFLICT(scope) DO UPDATE SET attempts=auth_limits.attempts+excluded.attempts""",
+               (scope, units, timestamp + 60))
+        window = db.one(conn, "SELECT attempts FROM auth_limits WHERE scope=?", (scope,))
+        if window["attempts"] > int(os.getenv("STUDY_USER_WORK_UNITS_PER_MINUTE", "60")):
+            raise HTTPException(429, "Workload limit reached. Retry after the current minute.")
     if user["demo"]:
         updated = db.run(conn, "UPDATE users SET remaining=remaining-? WHERE id=? AND remaining>=?",
                          (units, user["id"], units))

@@ -86,7 +86,9 @@ export function Library({ workspace, api, execute, refresh, busy, openDocument }
     const result = await execute(() => api<{ documents: Document[]; errors: { name: string; detail: string }[] }>(
       "/documents", { method: "POST", body: form }));
     if (!result) return;
-    setNotice([result.documents.length ? `Indexed ${result.documents.length} file(s).` : "",
+    const queued = result.documents.filter(doc => doc.status === "queued").length;
+    setNotice([queued ? `Queued ${queued} file(s) for indexing.`
+      : result.documents.length ? `Indexed ${result.documents.length} file(s).` : "",
       ...result.errors.map(file => `${file.name}: ${file.detail}`)].filter(Boolean).join(" "));
     setSelected([]);
     if (fileInput.current) fileInput.current.value = "";
@@ -254,21 +256,16 @@ export function Planner(props: Shared) {
   const [deadline, setDeadline] = useState(localDay(7));
   const [minutes, setMinutes] = useState(45);
 
-  function applyGoalConstraints() {
-    const days = goal.match(/(\d{1,2})\s*(?:days?\b|天)/i);
-    const explicitDeadline = goal.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
-    const hours = goal.match(/(\d+(?:[.]\d+)?)\s*(?:hours?\b|小时)/i);
-    const studyMinutes = goal.match(/(\d+)\s*(?:min(?:ute)?s?\b|分钟)/i);
-    if (explicitDeadline) setDeadline(explicitDeadline[1]);
-    else if (days && Number(days[1]) >= 1 && Number(days[1]) <= 31) {
-      const date = new Date(`${start}T12:00:00`);
-      date.setDate(date.getDate() + Number(days[1]));
-      if (!Number.isNaN(date.getTime())) {
-        setDeadline(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`);
-      }
-    }
-    const budget = hours ? Math.round(Number(hours[1]) * 60) : studyMinutes ? Number(studyMinutes[1]) : null;
-    if (budget !== null && budget >= 5 && budget <= 720) setMinutes(budget);
+  const [clarification, setClarification] = useState("");
+
+  async function applyGoalConstraints() {
+    const result = await execute(() => api<{ deadline: string | null; minutes_per_day: number | null; missing: string[] }>(
+      "/planning-intent", { method: "POST", body: JSON.stringify({ goal, start }) }));
+    if (!result) return;
+    if (result.deadline) setDeadline(result.deadline);
+    if (result.minutes_per_day) setMinutes(result.minutes_per_day);
+    setClarification(result.missing.length ? `Please confirm or enter your ${result.missing.join(" and ")}.`
+      : "Review the extracted deadline and time budget before generating a plan.");
   }
 
   async function draft(replan: boolean) {
@@ -289,7 +286,9 @@ export function Planner(props: Shared) {
       <form onSubmit={event => { event.preventDefault(); void draft(false); }}>
         <label>Study goal<textarea value={goal} onChange={event => setGoal(event.target.value)} minLength={3} maxLength={1200}
           placeholder="Prepare for my course exam. I need extra practice on RAG and evaluation." required rows={2} /></label>
-        <button type="button" className="text-button" onClick={applyGoalConstraints}>Use dates and time from goal</button>
+        <button type="button" className="text-button" disabled={busy || goal.trim().length < 3}
+          onClick={() => void applyGoalConstraints()}>Extract dates and time with AI</button>
+        {clarification && <Notice>{clarification}</Notice>}
         <div className="fields-three"><label>Start date<input type="date" value={start} onChange={event => setStart(event.target.value)} required /></label>
           <label>Deadline<input type="date" value={deadline} min={start} onChange={event => setDeadline(event.target.value)} required /></label>
           <label>Minutes per day<input type="number" value={minutes} min={5} max={720} onChange={event => setMinutes(Number(event.target.value))} required /></label></div>

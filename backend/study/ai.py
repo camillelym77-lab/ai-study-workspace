@@ -25,6 +25,22 @@ class ModelError(RuntimeError):
     pass
 
 
+def summarize_trace(fields):
+    if not isinstance(fields, dict):
+        return None
+    safe = {}
+    for name, value in fields.items():
+        if type(value) in (bool, int, float) or value is None:
+            safe[name] = value
+        elif name in {"model", "strategy", "mode", "decision", "endpoint"}:
+            safe[name] = str(value)[:100]
+        elif isinstance(value, (list, tuple)):
+            safe[f"{name}_count"] = len(value)
+        elif isinstance(value, str):
+            safe[f"{name}_characters"] = len(value)
+    return safe
+
+
 class Trace:
     def __init__(self, kind):
         self.kind = kind
@@ -34,24 +50,27 @@ class Trace:
 
     def step(self, name, started, *, inputs=None, output=None, status="completed"):
         self.steps.append({"name": name, "ms": round((perf_counter() - started) * 1000, 2),
-                           "status": status, "input": inputs, "output": output})
+                           "status": status, "input": summarize_trace(inputs), "output": summarize_trace(output)})
 
     def cost(self):
-        names = {"input": "STUDY_INPUT_PRICE_PER_MILLION", "output": "STUDY_OUTPUT_PRICE_PER_MILLION",
-                 "embedding": "STUDY_EMBEDDING_PRICE_PER_MILLION"}
-        used = {key: os.getenv(names[key]) for key, count in self.tokens.items() if count}
-        if not used or not all(used.values()):
-            return None
-        try:
-            return round(sum(self.tokens[key] * float(rate) / 1_000_000
-                             for key, rate in used.items()), 8)
-        except ValueError:
-            return None
+        return price_usage(self.tokens)
 
     def save(self, conn, course_id, status="completed"):
         payload = {"steps": self.steps, "ms": round((perf_counter() - self.start) * 1000, 2),
                    "tokens": self.tokens, "estimated_cost_usd": self.cost(), "at": now()}
         return record(conn, "traces", course_id, payload, kind=self.kind, status=status)
+
+
+def price_usage(tokens):
+    names = {"input": "STUDY_INPUT_PRICE_PER_MILLION", "output": "STUDY_OUTPUT_PRICE_PER_MILLION",
+             "embedding": "STUDY_EMBEDDING_PRICE_PER_MILLION"}
+    used = {key: os.getenv(names[key]) for key, count in tokens.items() if count}
+    if not used or not all(used.values()):
+        return None
+    try:
+        return round(sum(tokens[key] * float(rate) / 1_000_000 for key, rate in used.items()), 8)
+    except ValueError:
+        return None
 
 
 def request_model(endpoint, body):
@@ -66,12 +85,32 @@ def request_model(endpoint, body):
         raise ModelError("The model provider did not return a usable response") from exc
 
 
+def tracked_model_request(endpoint, body, trace):
+    started = perf_counter()
+    try:
+        response = request_model(endpoint, body)
+    except ModelError:
+        if trace:
+            trace.step("Model call", started, inputs={"model": body["model"], "endpoint": endpoint}, status="failed")
+        raise
+    if trace:
+        usage = response.get("usage") or {}
+        input_tokens = usage.get("prompt_tokens")
+        output_tokens = usage.get("completion_tokens")
+        tokens = ({"embedding": input_tokens or usage.get("total_tokens")}
+                  if endpoint == "embeddings" else {"input": input_tokens, "output": output_tokens})
+        output = {"input_tokens": input_tokens, "output_tokens": output_tokens,
+                  "total_tokens": usage.get("total_tokens"), "estimated_cost_usd": price_usage(tokens)}
+        trace.step("Model call", started, inputs={"model": body["model"], "endpoint": endpoint}, output=output)
+    return response
+
+
 def embeddings(texts, trace=None):
     if not API_KEY:
         return None
     vectors = []
     for start in range(0, len(texts), 48):
-        result = request_model("embeddings", {"model": EMBEDDING_MODEL, "input": texts[start:start + 48]})
+        result = tracked_model_request("embeddings", {"model": EMBEDDING_MODEL, "input": texts[start:start + 48]}, trace)
         usage = result.get("usage") or {}
         if trace:
             trace.tokens["embedding"] += usage.get("prompt_tokens", usage.get("total_tokens", 0)) or 0
@@ -89,12 +128,12 @@ def embeddings(texts, trace=None):
 
 
 def chat_json(system, request, trace):
-    result = request_model("chat/completions", {
+    result = tracked_model_request("chat/completions", {
         "model": CHAT_MODEL,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": encode(request)}],
         "response_format": {"type": "json_object"},
         "max_completion_tokens": 1100,
-    })
+    }, trace)
     usage = result.get("usage") or {}
     trace.tokens["input"] += usage.get("prompt_tokens", 0) or 0
     trace.tokens["output"] += usage.get("completion_tokens", 0) or 0
@@ -120,12 +159,12 @@ def choose_learning_tools(goal, gaps, trace):
             "parameters": {"type": "object", "properties": {argument: {"type": "string"}},
                            "required": [argument], "additionalProperties": False},
         }})
-    response = request_model("chat/completions", {"model": CHAT_MODEL, "tools": tools, "tool_choice": "auto",
+    response = tracked_model_request("chat/completions", {"model": CHAT_MODEL, "tools": tools, "tool_choice": "auto",
         "max_completion_tokens": 350, "messages": [
             {"role": "system", "content": "Choose read-only course tools useful for the learner's plan. "
              "Use retrieve_documents to specify the evidence needed. Request generate_quiz only when practice is wanted."},
             {"role": "user", "content": encode({"goal": goal, "tracked_gaps": gaps[:8]})},
-        ]})
+        ]}, trace)
     usage = response.get("usage") or {}
     trace.tokens["input"] += usage.get("prompt_tokens", 0) or 0
     trace.tokens["output"] += usage.get("completion_tokens", 0) or 0

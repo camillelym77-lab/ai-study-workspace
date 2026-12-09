@@ -29,3 +29,9 @@ The PostgreSQL-inclusive suite returned 11 passed, and the TypeScript check pass
 ## Milestone 3 local evaluation and memory acceptance
 
 Course memory can be cleared independently of documents and plans. Evaluation runs use 30 labeled sample questions, include nDCG@5, record dataset/corpus hashes, and export a JSON report with actual per-case outputs and human grades. The PostgreSQL-inclusive suite returned 12 passed, and the Next.js production build passed. The current agent benchmark remains a scripted constraint check, rather than a measured live-model success rate.
+
+## Milestone 4 local security and operations acceptance
+
+PostgreSQL migration policies constrain tenant data using transaction-scoped user identity. The test switches to a real non-owner role and checks that unbound and foreign users see no rows while the owner can see their own. The dedicated worker can reclaim expired document and benchmark leases. Model-call traces retain status, token counts, duration and rate-based estimates while replacing free-text inputs with summaries. Production worker/API commands and the approval-dependent rollout are in the Preview runbook.
+
+The PostgreSQL-inclusive suite returned 13 passed and the desktop/mobile browser suite returned 2 passed on the local configuration. Live Supabase Auth/Storage, real provider results, and hosting remain external acceptance gates.
