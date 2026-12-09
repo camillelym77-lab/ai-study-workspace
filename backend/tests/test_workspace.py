@@ -119,11 +119,14 @@ def test_benchmark_uses_real_case_results(client):
     result = client.post(f"{path}/benchmarks", json={})
     assert result.status_code == 201, result.text
     report = result.json()["payload"]
-    assert report["questions"] == 23
+    assert report["questions"] == 30
     assert [row["strategy"] for row in report["reports"]] == ["tfidf", "dense", "hybrid", "hybrid_rerank"]
-    assert all(len(row["cases"]) == 23 and 0 < row["metrics"]["recall_at_5"] <= 1
+    assert all(len(row["cases"]) == 30 and 0 < row["metrics"]["recall_at_5"] <= 1
                and row["metrics"]["average_ms"] > 0 for row in report["reports"])
     assert all(report["agent"]["checks"].values())
+    export = client.get(f"{path}/benchmarks/{result.json()['id']}/export")
+    assert export.status_code == 200
+    assert export.json()["payload"]["provenance"]["dataset_sha256"]
     benchmark_id = result.json()["id"]
     review = client.put(f"{path}/benchmarks/{benchmark_id}/grades/tfidf/0",
                         json={"correctness": True, "groundedness": False, "citations": True})
@@ -262,3 +265,15 @@ def test_index_worker_publishes_chunks_only_after_processing(client, monkeypatch
     assert indexed["status"] == "indexed" and indexed["passages"] == 1
     assert client.delete(path + "/documents/" + item["id"]).status_code == 204
     assert not indexing.run_one()
+
+
+
+def test_clear_learning_memory_is_scoped(client):
+    path = open_demo(client)
+    assert client.put(path + "/profile", json={"goal": "Review RAG", "preference": "Morning"}).status_code == 200
+    assert client.post(path + "/ask", json={"question": "How does hybrid search work?"}).status_code == 200
+    assert client.get(path).json()["messages"]
+    assert client.delete(path + "/memory").status_code == 204
+    workspace = client.get(path).json()
+    assert workspace["profile"] == {} and workspace["messages"] == []
+    assert workspace["documents"]

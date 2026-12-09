@@ -379,6 +379,18 @@ export function Progress({ workspace, api, execute, refresh, busy, openSource }:
         <label>Study preferences<textarea value={profile.preference ?? ""} onChange={event => setProfile({ ...profile, preference: event.target.value })} maxLength={500} rows={2} /></label>
         <label>Topics to revisit<input value={topics} onChange={event => setTopics(event.target.value)} placeholder="Separate topics with a comma" /></label>
         <div className="plan-actions"><button type="submit" className="button primary" disabled={busy}>Save profile</button>
+          <button type="button" className="button secondary" disabled={busy} onClick={() => {
+            if (!window.confirm("Clear course preferences, conversation history and practice records? Uploaded documents and study tasks are kept.")) return;
+            void execute(async () => {
+              await api("/memory", { method: "DELETE" });
+              setProfile({});
+              setTopics("");
+              setQuiz(null);
+              setResult(null);
+              setSaved(false);
+              await refresh();
+            });
+          }}>Clear learning memory</button>
           {saved && <span className="muted" role="status">Profile saved.</span>}</div>
       </form>
     </section>

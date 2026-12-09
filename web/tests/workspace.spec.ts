@@ -48,7 +48,7 @@ test("demo uploads sources, cites them, approves a plan, grades practice and ben
   await nav.getByRole("button", { name: "Evaluation lab" }).click();
   await page.getByRole("button", { name: "Run benchmark" }).click();
   await expect(page.getByRole("heading", { name: "Retrieval comparison" })).toBeVisible({ timeout: 25000 });
-  await expect(page.getByText(/23 labeled questions/)).toBeVisible();
+  await expect(page.getByText(/30 labeled questions/)).toBeVisible();
   await page.getByText("V1 TF-IDF · case results").click();
   await page.getByText("Grade this answer").first().click();
   await page.getByRole("checkbox", { name: "Correct answer" }).check();

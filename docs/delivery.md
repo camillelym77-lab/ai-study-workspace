@@ -25,3 +25,7 @@ The local PostgreSQL/pgvector suite returned 11 passed, including the queue publ
 Plan drafts now open a native LangGraph approval interrupt backed by SQLite locally and PostgreSQL in a deployed environment. The decision endpoint resumes the durable interrupt after validating the draft or edited tasks. The database transaction guards the pending-to-decided transition and writes approved tasks. Replanning previews only the unfinished tasks from the previous approved plan and scopes replacement to that plan. Local-rule drafts are labeled.
 
 The PostgreSQL-inclusive suite returned 11 passed, and the TypeScript check passed. The test reads an approval checkpoint from a separate request, confirms zero approved tasks before approval, and checks that duplicate approval cannot add tasks. This does not establish a live model-driven workflow or full resumption of failed LLM steps.
+
+## Milestone 3 local evaluation and memory acceptance
+
+Course memory can be cleared independently of documents and plans. Evaluation runs use 30 labeled sample questions, include nDCG@5, record dataset/corpus hashes, and export a JSON report with actual per-case outputs and human grades. The PostgreSQL-inclusive suite returned 12 passed, and the Next.js production build passed. The current agent benchmark remains a scripted constraint check, rather than a measured live-model success rate.

@@ -49,9 +49,6 @@ def run_benchmark(conn, course_id, cases, use_provider):
             item_trace = ai.Trace("Benchmark case")
             ranked, engine = ai.retrieve(conn, course_id, case["question"], strategy, trace=item_trace, k=5,
                                          use_provider=use_provider)
-            if use_provider:
-                # Embedding cache writes are independent of the benchmark result.
-                conn.commit()
             response = ai.answer(conn, course_id, case["question"], strategy, [], item_trace,
                                  use_provider=use_provider, retrieved=(ranked, engine))
             found = list(dict.fromkeys(item["document"] for item in ranked))

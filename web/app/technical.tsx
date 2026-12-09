@@ -132,7 +132,7 @@ export function Evaluation({ api, execute, busy, health, session, navigate }: {
       action={<button className="button secondary small" onClick={() => navigate("traces")}><Activity size={16} /> Execution traces</button>} />
     {loadError && <Notice error>{loadError}</Notice>}
     <section className="card section-card"><Section title="Run a benchmark"
-      text="Use the 23 labeled cases shipped with the demo course, or supply labels for your own documents." />
+      text="Use the 30 labeled cases shipped with the demo course, or supply labels for your own documents." />
       <details className="compact-details"><summary>Use a custom dataset</summary>
         <label>Labeled cases (JSON)<textarea value={casesText} onChange={event => setCasesText(event.target.value)}
           placeholder={'[{"question":"What is a context window?","documents":["Language Models.txt"],"answer_terms":["tokens"]}]'}
@@ -156,13 +156,24 @@ export function Evaluation({ api, execute, busy, health, session, navigate }: {
           <progress aria-label={`${STRATEGY_NAMES[report.strategy]} Recall at 5`} className={`meter-${index}`} value={report.metrics.recall_at_5 ?? 0} max={1} />
         </div>)}</div>
         <div className="table-wrap"><table><thead><tr>
-          <th>Strategy</th><th>Precision@5</th><th>MRR</th><th>Citation labels</th><th>Term coverage</th><th>Answerable / refusal</th><th>Average time</th><th>Tokens / cost</th>
+          <th>Strategy</th><th>Precision@5</th><th>MRR</th><th>nDCG@5</th><th>Citation labels</th><th>Term coverage</th><th>Answerable / refusal</th><th>Average time</th><th>Tokens / cost</th>
         </tr></thead><tbody>{current.payload.reports.map(({ strategy, engine, metrics }) =>
           <tr key={strategy}><th>{STRATEGY_NAMES[strategy]}<small>{engine}</small></th><td>{percent(metrics.precision_at_5)}</td>
-            <td>{metrics.mrr?.toFixed(2) ?? "—"}</td><td>{percent(metrics.citation_label_precision)}</td>
+            <td>{metrics.mrr?.toFixed(2) ?? "—"}</td><td>{metrics.ndcg_at_5?.toFixed(2) ?? "—"}</td><td>{percent(metrics.citation_label_precision)}</td>
             <td>{percent(metrics.reference_term_coverage)}</td><td>{percent(metrics.answerability_accuracy)} / {percent(metrics.refusal_accuracy)}</td>
             <td>{metrics.average_ms} ms</td><td>{metrics.tokens.input + metrics.tokens.output + (metrics.tokens.embedding ?? 0)} / {metrics.estimated_cost_usd === null
               ? "—" : `$${metrics.estimated_cost_usd.toFixed(5)}`}</td></tr>)}</tbody></table></div>
+        <button className="button secondary small" type="button" onClick={() => {
+          void execute(async () => {
+            const report = await api(`/benchmarks/${current.id}/export`);
+            const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `studypilot-evaluation-${current.id}.json`;
+            link.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          });
+        }}>Export run JSON</button>
         <p className="muted">{current.payload.source_labels}</p>
         {!!current.grades?.length && <p className="human-summary">
           {current.grades.length} human reviews · Correctness {percent(current.grades.reduce((n, row) => n + row.correctness, 0) / current.grades.length)}

@@ -268,6 +268,15 @@ def update_profile(course_id: str, payload: Profile, user: User):
         return profile
 
 
+
+@api.delete("/courses/{course_id}/memory", status_code=204)
+def clear_learning_memory(course_id: str, user: User):
+    with db.connection() as conn:
+        auth.owned_course(conn, course_id, user)
+        db.run(conn, "UPDATE courses SET profile='{}' WHERE id=?", (course_id,))
+        for table in ("attempts", "practice_reviews", "quizzes", "messages"):
+            db.run(conn, f"DELETE FROM {table} WHERE course_id=?", (course_id,))
+
 def safe_file_name(name):
     name = PurePath((name or "").replace("\\", "/")).name
     return "".join(character for character in name if character.isprintable()).strip()[:200] or "document"
@@ -594,6 +603,21 @@ def benchmark(course_id: str, payload: Benchmark, user: User, background: Backgr
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         return {"id": db.record(conn, "benchmarks", course_id, result), "payload": result}
+
+
+@api.get("/courses/{course_id}/benchmarks/{benchmark_id}/export")
+def export_benchmark(course_id: str, benchmark_id: str, user: User):
+    with db.connection() as conn:
+        auth.owned_course(conn, course_id, user)
+        row = db.one(conn, "SELECT * FROM benchmarks WHERE id=? AND course_id=?", (benchmark_id, course_id))
+        if not row:
+            raise HTTPException(404, "Benchmark not found")
+        row["payload"] = json.loads(row["payload"])
+        row["grades"] = db.many(conn, "SELECT * FROM benchmark_grades WHERE benchmark_id=?", (benchmark_id,))
+        return Response(db.encode(row), media_type="application/json", headers={
+            "Content-Disposition": f'attachment; filename="studypilot-evaluation-{benchmark_id}.json"',
+            "Cache-Control": "no-store",
+        })
 
 
 @api.put("/courses/{course_id}/benchmarks/{benchmark_id}/grades/{strategy}/{case_index}")

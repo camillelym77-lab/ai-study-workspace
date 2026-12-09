@@ -50,7 +50,7 @@ export type CaseResult = {
   mode: string; ms: number; answerability_correct: boolean;
 };
 export type Metrics = {
-  recall_at_5: number | null; precision_at_5: number | null; mrr: number | null;
+  recall_at_5: number | null; precision_at_5: number | null; mrr: number | null; ndcg_at_5?: number | null;
   citation_label_precision: number | null; reference_term_coverage: number | null;
   answerability_accuracy: number; refusal_accuracy: number | null; average_ms: number;
   estimated_cost_usd: number | null; tokens: { input: number; output: number; embedding: number };

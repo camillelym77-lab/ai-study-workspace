@@ -42,4 +42,11 @@ QUESTIONS = [
     ("Who won the 2006 FIFA World Cup?", []),
     ("What is the boiling point of liquid nitrogen?", []),
     ("Where is the nearest train station to the Louvre?", []),
+    ("How do groundedness and citation accuracy differ?", ["AI Evaluation.txt"]),
+    ("为什么学习计划需要基于测验反馈重新规划？", ["Agents & Learning.txt"]),
+    ("Which embedding model was used to train the first commercial RAG system?", []),
+    ("What exact token price does this provider charge in Singapore?", []),
+    ("What score did learner Mei receive on her RAG quiz?", []),
+    ("Which public benchmark proves this application is the fastest on the market?", []),
+    ("What is the course instructor’s private phone number?", []),
 ]
