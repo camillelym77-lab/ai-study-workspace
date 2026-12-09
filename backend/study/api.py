@@ -451,8 +451,11 @@ def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool =
         auth.owned_course(conn, course_id, user)
         auth.charge(conn, user, 2)
         trace = ai.Trace("Replanning" if replan else "Learning plan")
-        result = learning.build_plan(conn, course_id, payload.goal, payload.start.isoformat(),
-                                     payload.deadline.isoformat(), payload.minutes_per_day, trace)
+        plan_id = db.uid()
+        with checkpoints.open_saver() as saver:
+            result = learning.build_plan(conn, course_id, payload.goal, payload.start.isoformat(),
+                                         payload.deadline.isoformat(), payload.minutes_per_day, trace,
+                                         saver=saver, plan_id=plan_id)
         result["replan"] = replan
         if replan:
             parent = db.one(conn, """SELECT id FROM plans WHERE course_id=? AND status='approved'
@@ -464,9 +467,8 @@ def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool =
                                     WHERE course_id=? AND plan_id=? AND day>=? AND done=0 ORDER BY day,id""",
                                     (course_id, parent["id"], payload.start.isoformat()))
         result["trace_id"] = trace.save(conn, course_id, "awaiting_approval")
-        plan_id = db.uid()
-        checkpoints.pause(course_id, plan_id)
         result["checkpoint"] = True
+        result["checkpoint_version"] = 2
         db.run(conn, "INSERT INTO plans VALUES (?, ?, ?, ?, ?)",
                (plan_id, course_id, db.encode(result), "pending", db.now()))
         return {"id": plan_id, "payload": result, "status": "pending"}
@@ -500,7 +502,11 @@ def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User)
                 decision["tasks"] = content["tasks"]
             started = perf_counter()
             try:
-                checkpoints.resume(course_id, plan_id, decision)
+                if content.get("checkpoint_version") == 2:
+                    with checkpoints.open_saver() as saver:
+                        learning.resume_planning(conn, course_id, plan_id, trace, saver, decision)
+                else:
+                    checkpoints.resume(course_id, plan_id, decision)
             except ValueError as exc:
                 raise HTTPException(409, str(exc)) from exc
             trace.step("Resume approval checkpoint", started, output={"decision": status})

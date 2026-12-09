@@ -7,6 +7,7 @@ from time import perf_counter
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
 
 from . import ai
 from .db import encode, many, now, one, run, uid
@@ -28,6 +29,7 @@ class PlanningState(TypedDict, total=False):
     practice_topic: str
     practice_sample: dict | None
     mode: str
+    decision: dict
 
 
 def get_user_profile(conn, course_id):
@@ -124,7 +126,7 @@ def valid_model_tasks(tasks):
     ) and type(item.get("minutes")) is int for item in tasks)
 
 
-def build_plan(conn, course_id, goal, start, deadline, minutes_per_day, trace, *, use_provider=True):
+def planning_graph(conn, course_id, trace, *, use_provider=True, saver=None):
     def load_context(state):
         started = perf_counter()
         profile = get_user_profile(conn, course_id)
@@ -216,14 +218,45 @@ def build_plan(conn, course_id, goal, start, deadline, minutes_per_day, trace, *
                                    {"practice": "practice", "plan": "plan"})
     workflow.add_edge("practice", "plan")
     workflow.add_edge("plan", "validate")
-    workflow.add_edge("validate", END)
-    state = workflow.compile().invoke({"course_id": course_id, "goal": goal, "start": start,
-                                       "deadline": deadline, "minutes_per_day": minutes_per_day})
+    if saver is None:
+        workflow.add_edge("validate", END)
+    else:
+        def approval(state):
+            return {"decision": interrupt({
+                "status": "awaiting_approval",
+                "task_count": len(state["tasks"]),
+            })}
+
+        workflow.add_node("approval", approval)
+        workflow.add_edge("validate", "approval")
+        workflow.add_edge("approval", END)
+    return workflow.compile(checkpointer=saver)
+
+
+def build_plan(conn, course_id, goal, start, deadline, minutes_per_day, trace, *,
+               use_provider=True, saver=None, plan_id=None):
+    graph = planning_graph(conn, course_id, trace, use_provider=use_provider, saver=saver)
+    config = {"configurable": {"thread_id": plan_id}} if saver is not None else None
+    state = graph.invoke({"course_id": course_id, "goal": goal, "start": start,
+                          "deadline": deadline, "minutes_per_day": minutes_per_day}, config)
     result = {key: state[key] for key in ("goal", "start", "deadline", "minutes_per_day", "sources", "tasks",
                                           "validation", "mastery", "mode")}
     result["practice_sample"] = state.get("practice_sample")
     trace.step("Human approval", perf_counter(), status="awaiting_approval")
     return result
+
+
+def resume_planning(conn, course_id, plan_id, trace, saver, decision):
+    graph = planning_graph(conn, course_id, trace, saver=saver)
+    config = {"configurable": {"thread_id": plan_id}}
+    snapshot = graph.get_state(config)
+    if snapshot.values.get("course_id") != course_id:
+        raise ValueError("Planning checkpoint is unavailable")
+    if snapshot.next and snapshot.next != ("approval",):
+        raise ValueError("The plan has not reached the approval checkpoint")
+    result = graph.invoke(Command(resume=decision), config) if snapshot.next else snapshot.values
+    if result.get("decision") != decision:
+        raise ValueError("Planning checkpoint has a different decision")
 
 
 def save_tasks(conn, course_id, plan_id, tasks):

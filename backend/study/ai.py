@@ -32,7 +32,7 @@ def summarize_trace(fields):
     for name, value in fields.items():
         if type(value) in (bool, int, float) or value is None:
             safe[name] = value
-        elif name in {"model", "strategy", "mode", "decision", "endpoint"}:
+        elif name in {"model", "strategy", "mode", "decision", "endpoint", "tool", "call_id"}:
             safe[name] = str(value)[:100]
         elif isinstance(value, (list, tuple)):
             safe[f"{name}_count"] = len(value)
@@ -76,9 +76,12 @@ def price_usage(tokens):
 def request_model(endpoint, body):
     if not API_KEY:
         raise ModelError("Model adapter has no configured API key")
+    if endpoint == "chat/completions" and os.getenv("STUDY_MODEL_DISABLE_THINKING") == "1":
+        body = {**body, "chat_template_kwargs": {"enable_thinking": False}}
     try:
+        timeout = float(os.getenv("STUDY_MODEL_TIMEOUT_SECONDS", "18"))
         response = httpx.post(f"{API_BASE}/{endpoint}", json=body,
-                              headers={"Authorization": f"Bearer {API_KEY}"}, timeout=18)
+                              headers={"Authorization": f"Bearer {API_KEY}"}, timeout=timeout)
         response.raise_for_status()
         return response.json()
     except (httpx.HTTPError, ValueError) as exc:
@@ -179,6 +182,12 @@ def choose_learning_tools(goal, gaps, trace):
                 value = args.get(tool_arguments[name]) if isinstance(args, dict) else None
                 if isinstance(value, str) and 2 <= len(value.strip()) <= 200:
                     calls[name] = value.strip()
+                    call_id = call.get("id")
+                    if not isinstance(call_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", call_id):
+                        call_id = None
+                    trace.step("Model tool request", perf_counter(),
+                               output={"tool": name, "call_id": call_id, "argument_characters": len(value.strip())},
+                               status="validated")
     except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
         raise ModelError("The learning tool request did not validate") from exc
     return calls
