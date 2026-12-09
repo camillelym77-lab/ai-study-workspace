@@ -83,9 +83,13 @@ def request_model(endpoint, body):
         base, key = API_BASE, API_KEY
     if not key and not base.startswith(("http://127.0.0.1:", "http://localhost:")):
         raise ModelError("Model adapter has no configured API key")
-    if endpoint == "chat/completions" and os.getenv("STUDY_MODEL_DISABLE_THINKING") == "1":
-        body = {**body, "chat_template_kwargs": {"enable_thinking": False}}
     try:
+        if endpoint == "chat/completions":
+            if os.getenv("STUDY_MODEL_DISABLE_THINKING") == "1":
+                body = {**body, "chat_template_kwargs": {"enable_thinking": False}}
+            temperature = os.getenv("STUDY_MODEL_TEMPERATURE")
+            if temperature is not None:
+                body = {**body, "temperature": float(temperature)}
         timeout = float(os.getenv("STUDY_MODEL_TIMEOUT_SECONDS", "18"))
         response = httpx.post(f"{base}/{endpoint}", json=body,
                               headers={"Authorization": f"Bearer {key}"} if key else {}, timeout=timeout)

@@ -41,7 +41,7 @@ def main():
         result = {"embedding_model": ai.EMBEDDING_MODEL, "indexed_documents": len(indexed),
                   "embedded_passages": len(rows), "embedding_dimensions": len(json.loads(rows[0]["embedding_json"]))}
         if not options.embedding_only:
-            question = "What does hybrid search combine?"
+            question = "Quote the source sentence that explains what hybrid search combines."
             message = checked(client.post(path + "/ask", json={"question": question, "strategy": "hybrid"}))
             answer = message["result"]
             result.update(chat_model=ai.CHAT_MODEL, reply_mode=answer["mode"], answer=answer["answer"],
