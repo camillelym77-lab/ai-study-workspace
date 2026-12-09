@@ -59,3 +59,9 @@ The small local model first exposed false refusals with a broader prompt. The ac
 | Follow-up | `2597143` | Native planning checkpoints, validated tool traces, separate inference endpoints and deterministic provider test settings. |
 
 To repeat the provider boundary test, configure the approved local or Preview model endpoints, enable `STUDY_ASYNC_INGEST=1` and `STUDY_VERIFY_GROUNDING=1`, and use a disposable database. Run `PYTHONPATH=backend python scripts/provider_smoke.py --require-llm --output /tmp/studypilot-provider.json`. This command indexes a fresh demo workspace and performs live model calls, so use it only with an approved model configuration.
+
+## Follow-up live three-case evaluation
+
+The [three-case local provider report](local-provider-evaluation.json) ran through the actual benchmark job and worker. An initial run exposed a fabricated answer and citation for the out-of-course FIFA question. The evidence guard now checks explicit entities against the retrieved passages and rejects generated claims with no matching content terms in their citations. The regression test and rerun refused the FIFA question for all four strategies. The three model-enabled strategies answered the approval-checkpoint question and falsely refused the hybrid-search quote request. This is a small diagnostic dataset and does not establish model readiness for a public release.
+
+Final independent checks returned 15 PostgreSQL-inclusive Pytest passes and 3 Playwright passes. The Next.js production build and local Docker health check passed. The Docker smoke test confirmed that all four SQL migrations are readable under the runtime UID and that English and Simplified Chinese Tesseract language data are installed.

@@ -68,7 +68,7 @@ flowchart TD
 - [Workspace entry](screenshots/01-entry.png), [overview](screenshots/02-overview.png), [knowledge hub](screenshots/03-knowledge.png), [source citation](screenshots/04-citation.png), [approval queue](screenshots/05-approval.png), [practice](screenshots/06-practice.png), [evaluation](screenshots/07-evaluation.png), [execution log](screenshots/08-traces.png), and [showcase](screenshots/09-showcase.png) come from a real local browser session using the demo corpus.
 - The local walkthrough shows source import, click-through evidence, an explicitly labeled local-rule plan, a persisted approval interrupt, practice and the measured benchmark. Use a live provider and approved Preview before recording the final public demonstration. [Delivery evidence](delivery.md) · [Preview runbook](deployment.md)
 
-- [Real model acceptance record](local-provider-smoke.json) demonstrates a single local PostgreSQL/pgvector flow using actual Embeddings, a grounded LLM answer, model-requested retrieval, and checkpointed approval. Full provider-backed benchmark results are pending.
+- [Real model acceptance record](local-provider-smoke.json) demonstrates a single local PostgreSQL/pgvector flow using actual Embeddings, a grounded LLM answer, model-requested retrieval, and checkpointed approval. A [three-case local provider evaluation](local-provider-evaluation.json) reports both the corrected refusal and a remaining false refusal. A larger hosted-provider benchmark is pending.
 
 ## Résumé descriptions
 

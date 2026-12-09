@@ -1,0 +1,353 @@
+{
+  "id": "686ae7090daf430b8cde50061c2210b0",
+  "course_id": "b663a709a89b48e18d5a7ddcaf667a17",
+  "payload": {
+    "questions": 3,
+    "reports": [
+      {
+        "strategy": "tfidf",
+        "engine": "V1 TF-IDF",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "ndcg_at_5": 1.0,
+          "citation_label_precision": 0.75,
+          "reference_term_coverage": 1.0,
+          "answerability_accuracy": 1,
+          "refusal_accuracy": 1,
+          "average_ms": 2.97,
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null
+        },
+        "cases": [
+          {
+            "question": "Quote the source sentence that explains what hybrid search combines.",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "answer": "Hybrid search combines keyword matching with vector similarity. [1]\n\nPrompt engineering combines an instruction, relevant context, constraints and an output format. [2]",
+            "mode": "extractive",
+            "ms": 5.46,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": 1.0,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does a human approval checkpoint do?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt"
+            ],
+            "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+            "mode": "extractive",
+            "ms": 1.56,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": 1.0,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1.9,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      },
+      {
+        "strategy": "dense",
+        "engine": "nomic-embed-text-v1.5",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "ndcg_at_5": 1.0,
+          "citation_label_precision": 1.0,
+          "reference_term_coverage": 0.5,
+          "answerability_accuracy": 0.6667,
+          "refusal_accuracy": 1,
+          "average_ms": 572.13,
+          "tokens": {
+            "input": 486,
+            "output": 106,
+            "embedding": 33
+          },
+          "estimated_cost_usd": null
+        },
+        "cases": [
+          {
+            "question": "Quote the source sentence that explains what hybrid search combines.",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 913.27,
+            "citation_label_precision": null,
+            "reference_term_coverage": 0.0,
+            "answerability_correct": false
+          },
+          {
+            "question": "What does a human approval checkpoint do?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt"
+            ],
+            "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+            "mode": "llm",
+            "ms": 764.24,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": 1.0,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 38.88,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid",
+        "engine": "nomic-embed-text-v1.5",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "ndcg_at_5": 1.0,
+          "citation_label_precision": 1.0,
+          "reference_term_coverage": 0.5,
+          "answerability_accuracy": 0.6667,
+          "refusal_accuracy": 1,
+          "average_ms": 450.37,
+          "tokens": {
+            "input": 486,
+            "output": 106,
+            "embedding": 33
+          },
+          "estimated_cost_usd": null
+        },
+        "cases": [
+          {
+            "question": "Quote the source sentence that explains what hybrid search combines.",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 643.01,
+            "citation_label_precision": null,
+            "reference_term_coverage": 0.0,
+            "answerability_correct": false
+          },
+          {
+            "question": "What does a human approval checkpoint do?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt"
+            ],
+            "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+            "mode": "llm",
+            "ms": 672.77,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": 1.0,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 35.34,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid_rerank",
+        "engine": "nomic-embed-text-v1.5",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "ndcg_at_5": 1.0,
+          "citation_label_precision": 1.0,
+          "reference_term_coverage": 0.5,
+          "answerability_accuracy": 0.6667,
+          "refusal_accuracy": 1,
+          "average_ms": 452.8,
+          "tokens": {
+            "input": 486,
+            "output": 106,
+            "embedding": 33
+          },
+          "estimated_cost_usd": null
+        },
+        "cases": [
+          {
+            "question": "Quote the source sentence that explains what hybrid search combines.",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 635.3,
+            "citation_label_precision": null,
+            "reference_term_coverage": 0.0,
+            "answerability_correct": false
+          },
+          {
+            "question": "What does a human approval checkpoint do?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt"
+            ],
+            "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+            "mode": "llm",
+            "ms": 681.14,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": 1.0,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 41.96,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      }
+    ],
+    "agent": {
+      "checks": {
+        "uses_course_time_budget": true,
+        "respects_deadline": true,
+        "has_tasks": true,
+        "validation_passed": true,
+        "approval_gate_reached": true,
+        "trace_contains_tool_results": true
+      },
+      "passing_rate": 1,
+      "ms": 2651.05,
+      "tokens": {
+        "input": 658,
+        "output": 195,
+        "embedding": 10
+      },
+      "estimated_cost_usd": null
+    },
+    "source_labels": "Document-level human labels. Citation precision measures label agreement; review claims separately.",
+    "provider_enabled": true,
+    "provenance": {
+      "dataset_sha256": "9183f33e8365952134f3956403dc63d8fc677b5c2d951ede10de1bc7bd93ec65",
+      "corpus_sha256": "4f980632e416b4de63bc1401f709b2a4fb340819fd41040e9a7311a03a6527a3",
+      "code_commit": "d181d94b698bf154a81a240575d730bfb23f146e",
+      "generation_model": "qwen3-0.6b-q4",
+      "embedding_model": "nomic-embed-text-v1.5"
+    },
+    "trace_id": "3350c1512a1249afa40a5574b9390430"
+  },
+  "created": "2026-12-09T13:44:29.548914+00:00",
+  "grades": [],
+  "scope": "Three authored sample questions; actual local model inference; document-level labels; no hosted billing"
+}
