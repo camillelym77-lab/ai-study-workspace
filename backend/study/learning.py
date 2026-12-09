@@ -27,6 +27,7 @@ class PlanningState(TypedDict, total=False):
     tool_query: str
     practice_topic: str
     practice_sample: dict | None
+    mode: str
 
 
 def get_user_profile(conn, course_id):
@@ -155,11 +156,6 @@ def build_plan(conn, course_id, goal, start, deadline, minutes_per_day, trace, *
         started = perf_counter()
         query = state["tool_query"]
         sources, _ = ai.retrieve(conn, course_id, query, "hybrid", trace, k=5, use_provider=use_provider)
-        if not sources:
-            sources = [
-                {key: row[key] for key in ("id", "text", "document", "document_id", "location")}
-                for row in ai.indexed_chunks(conn, course_id)[:3]
-            ]
         trace.step("retrieve_documents", started, inputs={"query": query},
                    output={"sources": [source["document"] for source in sources]})
         return {"sources": sources}
@@ -193,10 +189,11 @@ def build_plan(conn, course_id, goal, start, deadline, minutes_per_day, trace, *
                     raise ai.ModelError("Proposed tasks failed validation")
             except ai.ModelError:
                 trace.step("Planning model fallback", started, status="fallback")
-        tasks = tasks or plan_locally(state)
+        mode = "llm" if tasks is not None else "local_rules"
+        tasks = tasks if tasks is not None else plan_locally(state)
         trace.step("create_study_plan", started, inputs={"goal": state["goal"]},
                    output={"items": len(tasks), "first_day": state["start"], "deadline": state["deadline"]})
-        return {"tasks": tasks}
+        return {"tasks": tasks, "mode": mode}
 
     def constraints(state):
         started = perf_counter()
@@ -223,7 +220,7 @@ def build_plan(conn, course_id, goal, start, deadline, minutes_per_day, trace, *
     state = workflow.compile().invoke({"course_id": course_id, "goal": goal, "start": start,
                                        "deadline": deadline, "minutes_per_day": minutes_per_day})
     result = {key: state[key] for key in ("goal", "start", "deadline", "minutes_per_day", "sources", "tasks",
-                                          "validation", "mastery")}
+                                          "validation", "mastery", "mode")}
     result["practice_sample"] = state.get("practice_sample")
     trace.step("Human approval", perf_counter(), status="awaiting_approval")
     return result

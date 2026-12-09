@@ -19,3 +19,9 @@ An approved staging rollout starts with a fresh Preview migration and a private 
 The API queues document parsing and embedding for PostgreSQL. The worker claims jobs with leases, retries provider failures, and publishes chunks only under a valid lease. The Knowledge Hub shows status and allows authorized retries. Hybrid uses RRF and exposes a separate reranking strategy. Provider-backed answers can require a second, cited-evidence groundedness check.
 
 The local PostgreSQL/pgvector suite returned 11 passed, including the queue publication, synthetic vector adapter, and tenant isolation checks. Provider integration requires a securely bound key. Local tests use real parsing, local retrieval or test doubles for the provider boundary. No Preview has been deployed.
+
+## Milestone 2 local checkpoint acceptance
+
+Plan drafts now open a native LangGraph approval interrupt backed by SQLite locally and PostgreSQL in a deployed environment. The decision endpoint resumes the durable interrupt after validating the draft or edited tasks. The database transaction guards the pending-to-decided transition and writes approved tasks. Replanning previews only the unfinished tasks from the previous approved plan and scopes replacement to that plan. Local-rule drafts are labeled.
+
+The PostgreSQL-inclusive suite returned 11 passed, and the TypeScript check passed. The test reads an approval checkpoint from a separate request, confirms zero approved tasks before approval, and checks that duplicate approval cannot add tasks. This does not establish a live model-driven workflow or full resumption of failed LLM steps.

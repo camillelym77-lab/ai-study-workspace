@@ -226,7 +226,10 @@ function ReviewPlan({ plan, execute, api, refresh, openSource, busy }: Pick<Shar
       <p>{plan.payload.practice_sample.question}</p>
       <SourceChips citations={[plan.payload.practice_sample.citation]} open={openSource} />
     </div>}
-    {plan.payload.replan && <Notice>Approving this replan replaces unfinished tasks on or after the start date. Completed and older tasks are kept.</Notice>}
+    {plan.payload.replan && <Notice>Approving this replan replaces the listed unfinished tasks in the previous plan.</Notice>}
+    {plan.payload.mode === "local_rules" && <Notice>This draft uses local rules. No model-generated plan is available.</Notice>}
+    {!!plan.payload.replaces?.length && <details className="compact-details"><summary>Tasks this draft will replace</summary>
+      {plan.payload.replaces.map((task, index) => <p key={index}>{task.day} · {task.title} · {task.minutes} min</p>)}</details>}
     <form onSubmit={event => { event.preventDefault(); void decide("approve"); }}>
       <div className="edit-list">{tasks.map((task, index) => <div className="edit-row" key={index}>
         <label>Task<input value={task.title} onChange={event => change(index, "title", event.target.value)} required maxLength={220} /></label>

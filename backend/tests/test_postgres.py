@@ -1,4 +1,5 @@
 import os
+from datetime import date, timedelta
 from uuid import uuid4
 
 import psycopg
@@ -52,5 +53,21 @@ def test_pgvector_query_and_tenant_isolation(monkeypatch):
                 with TestClient(app) as other:
                     assert other.post("/api/session/demo").status_code == 201
                     assert other.get(f"/api/courses/{course}").status_code == 404
+                monkeypatch.setattr(ai, "API_KEY", "")
+                path = f"/api/courses/{course}"
+                start = date.today()
+                plan = client.post(path + "/plans", json={
+                    "goal": "Review retrieval", "start": start.isoformat(),
+                    "deadline": (start + timedelta(days=2)).isoformat(), "minutes_per_day": 25,
+                })
+                assert plan.status_code == 201
+                assert plan.json()["payload"]["checkpoint"]
+                assert client.get(path).json()["tasks"] == []
+                plan_id = plan.json()["id"]
+                decision = path + f"/plans/{plan_id}/decision"
+                assert client.post(decision, json={"action": "approve"}).status_code == 200
+                assert len(client.get(path).json()["tasks"]) == 2
+                assert client.post(decision, json={"action": "approve"}).status_code == 409
+
         finally:
             admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))

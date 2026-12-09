@@ -23,7 +23,7 @@ export type PlanRequest = { goal: string; start: string; deadline: string; minut
 export type Plan = {
   id: string; status: "pending" | "approved" | "rejected";
   payload: PlanRequest & {
-    sources: Citation[]; tasks: TaskInput[]; mastery: Mastery[]; trace_id: string; replan?: boolean;
+    sources: Citation[]; tasks: TaskInput[]; mastery: Mastery[]; trace_id: string; replan?: boolean; previous_plan_id?: string; replaces?: TaskInput[]; mode?: string;
     practice_sample?: { topic: string; question: string; citation: Citation } | null;
     validation: { valid: boolean; days: number; total_minutes: number; maximum_daily_minutes: number };
   };

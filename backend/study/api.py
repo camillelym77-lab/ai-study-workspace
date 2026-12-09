@@ -14,7 +14,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, File, Form, HT
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import ai, auth, db, demo, documents, evaluation, indexing, learning
+from . import ai, auth, checkpoints, db, demo, documents, evaluation, indexing, learning
 
 api = APIRouter(prefix="/api")
 User = Annotated[dict, Depends(auth.current_user)]
@@ -407,8 +407,19 @@ def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool =
         result = learning.build_plan(conn, course_id, payload.goal, payload.start.isoformat(),
                                      payload.deadline.isoformat(), payload.minutes_per_day, trace)
         result["replan"] = replan
+        if replan:
+            parent = db.one(conn, """SELECT id FROM plans WHERE course_id=? AND status='approved'
+                                     ORDER BY created DESC LIMIT 1""", (course_id,))
+            if not parent:
+                raise HTTPException(409, "Approve an initial plan before replanning")
+            result["previous_plan_id"] = parent["id"]
+            result["replaces"] = db.many(conn, """SELECT title,topic,day,minutes FROM tasks
+                                    WHERE course_id=? AND plan_id=? AND day>=? AND done=0 ORDER BY day,id""",
+                                    (course_id, parent["id"], payload.start.isoformat()))
         result["trace_id"] = trace.save(conn, course_id, "awaiting_approval")
         plan_id = db.uid()
+        checkpoints.pause(course_id, plan_id)
+        result["checkpoint"] = True
         db.run(conn, "INSERT INTO plans VALUES (?, ?, ?, ?, ?)",
                (plan_id, course_id, db.encode(result), "pending", db.now()))
         return {"id": plan_id, "payload": result, "status": "pending"}
@@ -417,8 +428,11 @@ def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool =
 @api.post("/courses/{course_id}/plans/{plan_id}/decision")
 def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User):
     with db.connection() as conn:
+        if not db.POSTGRES:
+            db.run(conn, "BEGIN IMMEDIATE")
         auth.owned_course(conn, course_id, user)
-        plan = db.one(conn, "SELECT * FROM plans WHERE id=? AND course_id=?", (plan_id, course_id))
+        lock = " FOR UPDATE" if db.POSTGRES else ""
+        plan = db.one(conn, "SELECT * FROM plans WHERE id=? AND course_id=?" + lock, (plan_id, course_id))
         if not plan:
             raise HTTPException(404, "Plan not found")
         if plan["status"] != "pending":
@@ -432,17 +446,27 @@ def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User)
             if not validation["valid"]:
                 raise HTTPException(422, validation["reason"])
             content.update(tasks=tasks, validation=validation)
+        trace = ai.Trace("Plan approval")
+        if content.get("checkpoint"):
+            decision = {"status": status}
+            if status == "approved":
+                decision["tasks"] = content["tasks"]
+            started = perf_counter()
+            try:
+                checkpoints.resume(course_id, plan_id, decision)
+            except ValueError as exc:
+                raise HTTPException(409, str(exc)) from exc
+            trace.step("Resume approval checkpoint", started, output={"decision": status})
         updated = db.run(conn, "UPDATE plans SET status=?, payload=? WHERE id=? AND status='pending'",
                          (status, db.encode(content), plan_id))
         if not updated.rowcount:
             raise HTTPException(409, "This plan already has a decision")
-        trace = ai.Trace("Plan approval")
         if status == "approved":
             started = perf_counter()
             replaced = 0
-            if content.get("replan"):
-                old_tasks = db.run(conn, "DELETE FROM tasks WHERE course_id=? AND done=0 AND day>=?",
-                                   (course_id, content["start"]))
+            if content.get("previous_plan_id"):
+                old_tasks = db.run(conn, "DELETE FROM tasks WHERE course_id=? AND plan_id=? AND done=0 AND day>=?",
+                                   (course_id, content["previous_plan_id"], content["start"]))
                 replaced = old_tasks.rowcount
                 trace.step("update_learning_plan", started, output={"replaced_unfinished_tasks": replaced})
             learning.save_tasks(conn, course_id, plan_id, content["tasks"])

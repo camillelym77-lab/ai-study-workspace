@@ -93,6 +93,9 @@ def initialize():
             present = {row["version"] for row in many(conn, "SELECT version FROM schema_migrations")}
             if not expected <= present:
                 raise RuntimeError("Database migration is required before the API can start")
+    if POSTGRES and os.getenv("STUDY_AUTO_MIGRATE") == "1":
+        from . import checkpoints
+        checkpoints.initialize()
 
 
 if __name__ == "__main__":
@@ -102,6 +105,11 @@ if __name__ == "__main__":
         POSTGRES = True
     with connection() as conn:
         migrate(conn)
+    if POSTGRES:
+        from study import checkpoints
+        checkpoints.db.DATABASE_URL = DATABASE_URL
+        checkpoints.db.POSTGRES = True
+        checkpoints.initialize()
 
 
 def record(conn, table, course_id, payload, *, kind=None, status=None):
