@@ -314,3 +314,20 @@ def test_planning_intent_surfaces_missing_constraints(client, monkeypatch):
     assert result["deadline"] is None
     assert result["minutes_per_day"] == 30
     assert result["missing"] == ["deadline"]
+
+
+def test_answer_with_unmatched_provider_claim_is_refused(client, monkeypatch):
+    path = open_demo(client)
+    monkeypatch.setattr(ai, "API_KEY", "mock-claim-provider")
+
+    def provider(endpoint, body):
+        if endpoint == "embeddings":
+            return {"data": [{"index": index, "embedding": [1.0, 0.0]}
+                             for index in range(len(body["input"]))]}
+        return {"choices": [{"message": {"content": '{"supported":true,"answer":"Brazil [1]","citations":[1]}'}}]}
+
+    monkeypatch.setattr(ai, "request_model", provider)
+    response = client.post(path + "/ask", json={"question": "Explain hybrid search"})
+    assert response.json()["result"]["mode"] == "insufficient"
+    response = client.post(path + "/ask", json={"question": "Who won the 2006 FIFA World Cup?"})
+    assert response.json()["result"]["mode"] == "insufficient"
