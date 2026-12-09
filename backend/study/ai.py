@@ -17,6 +17,8 @@ EMBEDDING_MODEL = os.getenv("STUDY_EMBEDDING_MODEL", "text-embedding-3-small")
 CHAT_MODEL = os.getenv("STUDY_CHAT_MODEL", "gpt-4.1-mini")
 API_BASE = os.getenv("STUDY_MODEL_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 API_KEY = os.getenv("OPENAI_API_KEY", "")
+EMBEDDING_API_BASE = os.getenv("STUDY_EMBEDDING_BASE_URL", API_BASE).rstrip("/")
+EMBEDDING_API_KEY = os.getenv("STUDY_EMBEDDING_API_KEY")
 STOP_WORDS = frozenset("the a is to of and how what which why can on in for are be this with by do i you does it where when from about explain compare describe use using or".split())
 EMPTY_ANSWER = "I couldn’t find enough evidence in this course’s sources to answer that question."
 
@@ -74,14 +76,19 @@ def price_usage(tokens):
 
 
 def request_model(endpoint, body):
-    if not API_KEY:
+    if endpoint == "embeddings":
+        base = EMBEDDING_API_BASE
+        key = EMBEDDING_API_KEY or (API_KEY if base == API_BASE else "")
+    else:
+        base, key = API_BASE, API_KEY
+    if not key and not base.startswith(("http://127.0.0.1:", "http://localhost:")):
         raise ModelError("Model adapter has no configured API key")
     if endpoint == "chat/completions" and os.getenv("STUDY_MODEL_DISABLE_THINKING") == "1":
         body = {**body, "chat_template_kwargs": {"enable_thinking": False}}
     try:
         timeout = float(os.getenv("STUDY_MODEL_TIMEOUT_SECONDS", "18"))
-        response = httpx.post(f"{API_BASE}/{endpoint}", json=body,
-                              headers={"Authorization": f"Bearer {API_KEY}"}, timeout=timeout)
+        response = httpx.post(f"{base}/{endpoint}", json=body,
+                              headers={"Authorization": f"Bearer {key}"} if key else {}, timeout=timeout)
         response.raise_for_status()
         return response.json()
     except (httpx.HTTPError, ValueError) as exc:
