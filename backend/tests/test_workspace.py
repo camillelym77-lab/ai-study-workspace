@@ -1,0 +1,242 @@
+import io
+import shutil
+from datetime import date, timedelta
+
+import pymupdf
+import pytest
+from docx import Document as WordDocument
+from fastapi.testclient import TestClient
+from PIL import Image, ImageDraw, ImageFont
+from pptx import Presentation
+from pptx.util import Inches
+
+from study import ai, auth, db, documents
+from study.api import app
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(db, "POSTGRES", False)
+    monkeypatch.setattr(ai, "API_KEY", "")
+    monkeypatch.setattr(auth, "SUPABASE_AUTH", False)
+    monkeypatch.setattr(auth, "SUPABASE_STORAGE", False)
+    with TestClient(app) as client:
+        yield client
+
+
+def open_demo(client):
+    response = client.post("/api/session/demo")
+    assert response.status_code == 201
+    assert response.json()["remaining"] == 60
+    [course] = client.get("/api/courses").json()
+    return f"/api/courses/{course['id']}"
+
+
+def test_upload_chat_citation_and_refusal(client):
+    path = open_demo(client)
+    notes = b"Carbon sequestration in salt marshes traps organic matter within wetland sediments."
+    upload = client.post(f"{path}/documents", files={
+        "files": ("Coastal ecosystems.txt", notes, "text/plain"),
+    })
+    assert upload.status_code == 201
+    [file] = upload.json()["documents"]
+    answer = client.post(f"{path}/ask", json={"question": "How do salt marshes sequester organic carbon?"})
+    assert answer.status_code == 200
+    result = answer.json()["result"]
+    assert result["mode"] == "extractive"
+    assert any(source["document"] == file["name"] and "wetland sediments" in source["text"]
+               for source in result["citations"])
+    document = client.get(f"{path}/documents/{file['id']}/original")
+    assert document.content == notes
+    assert "Coastal%20ecosystems.txt" in document.headers["Content-Disposition"]
+    unrelated = client.post(f"{path}/ask", json={"question": "Who won the 2006 FIFA World Cup?"})
+    assert unrelated.json()["result"]["mode"] == "insufficient"
+    assert client.get(f"{path}/traces").json()[0]["payload"]["steps"]
+
+
+def test_demo_and_account_isolation(client):
+    demo_path = open_demo(client)
+    with TestClient(app) as other:
+        second_demo = open_demo(other)
+        assert second_demo != demo_path
+        assert other.get(demo_path).status_code == 404
+    assert client.delete("/api/session").status_code == 204
+    assert client.get(demo_path).status_code == 401
+    credentials = {"email": "learner@example.com", "password": "a-real-test-password"}
+    assert client.post("/api/session/signup", json=credentials).status_code == 201
+    assert client.get("/api/courses").json() == []
+    course = client.post("/api/courses", json={"name": "Data Structures"}).json()
+    assert client.get(f"/api/courses/{course['id']}").status_code == 200
+    assert client.delete("/api/session").status_code == 204
+    assert client.post("/api/session/login", json=credentials).status_code == 200
+    assert client.get(demo_path).status_code == 404
+
+
+def test_plan_validation_approval_progress_and_quiz(client):
+    path = open_demo(client)
+    profile = {"goal": "Pass AI Product Fundamentals", "weak_topics": ["Hybrid search"], "preference": "Short sessions"}
+    assert client.put(f"{path}/profile", json=profile).json()["weak_topics"] == ["Hybrid search"]
+    start = date.today()
+    payload = {"goal": "Review hybrid search and evaluation", "start": start.isoformat(),
+               "deadline": (start + timedelta(days=3)).isoformat(), "minutes_per_day": 25}
+    original = client.post(f"{path}/plans", json=payload)
+    assert original.status_code == 201, original.text
+    plan = original.json()
+    assert plan["status"] == "pending"
+    assert plan["payload"]["validation"]["maximum_daily_minutes"] <= 25
+    assert client.get(path).json()["tasks"] == []
+    action_url = f"{path}/plans/{plan['id']}/decision"
+    over_budget = [dict(plan["payload"]["tasks"][0], minutes=45)]
+    assert client.post(action_url, json={"action": "approve", "tasks": over_budget}).status_code == 422
+    edited = plan["payload"]["tasks"]
+    edited[0]["title"] = "Review and compare retrieval methods"
+    assert client.post(action_url, json={"action": "approve", "tasks": edited}).status_code == 200
+    assert client.post(action_url, json={"action": "approve"}).status_code == 409
+    tasks = client.get(path).json()["tasks"]
+    assert len(tasks) == 3 and tasks[0]["title"] == edited[0]["title"]
+    assert client.patch(f"{path}/tasks/{tasks[0]['id']}", json={"done": True}).status_code == 200
+    quiz = client.post(f"{path}/quizzes", json={"topic": "Hybrid search"}).json()
+    assert quiz["available"] and len(quiz["options"]) == 4 and "answer" not in quiz
+    graded = client.post(f"{path}/quizzes/{quiz['id']}/answer", json={"choice": quiz["options"][0]})
+    assert graded.status_code == 200
+    assert graded.json()["citation"]["document"]
+    assert client.get(path).json()["mastery"][0]["attempts"] == 1
+    assert client.post(f"{path}/quizzes/{quiz['id']}/answer", json={"choice": quiz["options"][0]}).status_code == 404
+    replan = client.post(f"{path}/plans?replan=true", json=payload)
+    assert replan.status_code == 201
+    assert replan.json()["payload"]["mastery"][0]["attempts"] == 1
+    replan_id = replan.json()["id"]
+    assert client.post(f"{path}/plans/{replan_id}/decision", json={"action": "approve"}).status_code == 200
+    replanned_tasks = client.get(path).json()["tasks"]
+    assert len(replanned_tasks) == 4
+    assert [task["id"] for task in replanned_tasks if task["done"]] == [tasks[0]["id"]]
+    assert {trace["kind"] for trace in client.get(f"{path}/traces").json()} >= {"Replanning", "Learning plan", "Plan approval"}
+
+
+def test_benchmark_uses_real_case_results(client):
+    path = open_demo(client)
+    result = client.post(f"{path}/benchmarks", json={})
+    assert result.status_code == 201, result.text
+    report = result.json()["payload"]
+    assert report["questions"] == 23
+    assert [row["strategy"] for row in report["reports"]] == ["tfidf", "dense", "hybrid"]
+    assert all(len(row["cases"]) == 23 and 0 < row["metrics"]["recall_at_5"] <= 1
+               and row["metrics"]["average_ms"] > 0 for row in report["reports"])
+    assert all(report["agent"]["checks"].values())
+    benchmark_id = result.json()["id"]
+    review = client.put(f"{path}/benchmarks/{benchmark_id}/grades/tfidf/0",
+                        json={"correctness": True, "groundedness": False, "citations": True})
+    assert review.status_code == 200
+    [benchmark] = client.get(f"{path}/benchmarks").json()
+    assert benchmark["id"] == benchmark_id and benchmark["grades"][0]["groundedness"] == 0
+    assert client.post(f"{path}/feedback", json={"rating": 4, "note": "Helpful references"}).status_code == 201
+    assert client.get(f"{path}/feedback").json()["average"] == 4
+
+
+def test_model_adapter_produces_numbered_citation(client, monkeypatch):
+    path = open_demo(client)
+    monkeypatch.setattr(ai, "API_KEY", "synthetic-test-only")
+
+    def fake_request(endpoint, body):
+        if endpoint == "embeddings":
+            return {"data": [{"index": i, "embedding": [1, 1, 0]} for i in range(len(body["input"]))]}
+        assert endpoint == "chat/completions"
+        return {"choices": [{"message": {"content": '{"supported":true,"answer":"A passage explains retrieval [1].","citations":[1]}'}}],
+                "usage": {"prompt_tokens": 125, "completion_tokens": 16}}
+
+    monkeypatch.setattr(ai, "request_model", fake_request)
+    result = client.post(f"{path}/ask", json={"question": "What does the reranker do?"}).json()["result"]
+    assert result["mode"] == "llm"
+    assert result["citations"][0]["number"] == 1
+    trace = client.get(f"{path}/traces").json()[0]
+    assert trace["payload"]["tokens"]["input"] == 125
+
+
+def test_office_and_pdf_text_extraction():
+    phrase = "Learning plans require a deadline and a daily budget."
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((72, 72), phrase)
+        _, entries = documents.extract("guide.pdf", pdf.tobytes())
+    assert entries == [("Page 1", phrase)]
+
+    docx = WordDocument()
+    docx.add_paragraph(phrase)
+    buffer = io.BytesIO()
+    docx.save(buffer)
+    assert documents.extract("guide.docx", buffer.getvalue())[1][0][1] == phrase
+
+    presentation = Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[6])
+    slide.shapes.add_textbox(Inches(1), Inches(1), Inches(8), Inches(1)).text = phrase
+    buffer = io.BytesIO()
+    presentation.save(buffer)
+    assert documents.extract("guide.pptx", buffer.getvalue())[1] == [("Slide 1", phrase)]
+
+
+@pytest.mark.skipif(shutil.which("tesseract") is None, reason="Tesseract is required for the OCR integration check")
+def test_image_and_scanned_pdf_ocr():
+    image = Image.new("RGB", (1000, 220), "white")
+    draw = ImageDraw.Draw(image)
+    draw.text((22, 52), "Study plans need a time budget", fill="black", font=ImageFont.load_default(size=52))
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    assert "time budget" in documents.extract("scanned.png", buffer.getvalue())[1][0][1]
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_image(pymupdf.Rect(40, 40, 550, 165), stream=buffer.getvalue())
+        assert "time budget" in documents.extract("scanned.pdf", pdf.tobytes())[1][0][1]
+
+
+def test_agent_executes_validated_read_only_tool_calls(client, monkeypatch):
+    path = open_demo(client)
+    monkeypatch.setattr(ai, "API_KEY", "mock-provider-for-tool-test")
+    trace_endpoints = []
+
+    def provider(endpoint, body):
+        if endpoint == "embeddings":
+            return {"data": [{"index": index, "embedding": [1, 1, 0]}
+                             for index in range(len(body["input"]))]}
+        trace_endpoints.append(endpoint)
+        if "tools" in body:
+            return {"choices": [{"message": {"tool_calls": [
+                {"function": {"name": "retrieve_documents", "arguments": '{"query":"hybrid search"}'}},
+                {"function": {"name": "generate_quiz", "arguments": '{"topic":"Hybrid search"}'}},
+            ]}}]}
+        return {"choices": [{"message": {"content": '{"tasks":[]}'}}]}
+
+    monkeypatch.setattr(ai, "request_model", provider)
+    start = date.today()
+    draft = client.post(f"{path}/plans", json={
+        "goal": "Prepare for the exam", "start": start.isoformat(),
+        "deadline": (start + timedelta(days=2)).isoformat(), "minutes_per_day": 40,
+    })
+    assert draft.status_code == 201
+    assert draft.json()["payload"]["practice_sample"]["question"]
+    assert client.get(path).json()["tasks"] == []
+    assert trace_endpoints == ["chat/completions", "chat/completions"]
+    names = [step["name"] for step in client.get(f"{path}/traces").json()[0]["payload"]["steps"]]
+    assert {"generate_quiz", "Planning model fallback", "Human approval"} <= set(names)
+
+
+def test_provider_benchmark_job_is_persisted(client, monkeypatch):
+    from study import evaluation
+
+    assert client.post("/api/session/signup", json={
+        "email": "reviewer@example.com", "password": "test-account-password",
+    }).status_code == 201
+    course = client.post("/api/courses", json={"name": "Evaluation"}).json()
+    path = f"/api/courses/{course['id']}"
+    monkeypatch.setattr(ai, "API_KEY", "mock-provider-for-job-test")
+    monkeypatch.setattr(evaluation, "run_benchmark", lambda conn, course_id, cases, use_provider: {
+        "questions": len(cases), "provider_enabled": use_provider,
+    })
+    response = client.post(f"{path}/benchmarks", json={
+        "use_provider": True, "cases": [{"question": "Does this course contain evidence?", "documents": []}],
+    })
+    assert response.status_code == 202
+    [job] = client.get(f"{path}/benchmark-jobs").json()
+    [benchmark] = client.get(f"{path}/benchmarks").json()
+    assert job["id"] == response.json()["id"]
+    assert job["status"] == "complete" and job["benchmark_id"] == benchmark["id"]
+    assert benchmark["payload"] == {"questions": 1, "provider_enabled": True}

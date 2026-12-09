@@ -1,0 +1,52 @@
+import os
+from uuid import uuid4
+
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
+
+from study import ai, auth, db
+from study.api import app
+
+POSTGRES_URL = os.getenv("STUDY_TEST_POSTGRES")
+
+
+@pytest.mark.skipif(not POSTGRES_URL, reason="set STUDY_TEST_POSTGRES to exercise PostgreSQL and pgvector")
+def test_pgvector_query_and_tenant_isolation(monkeypatch):
+    schema = "test_study_" + uuid4().hex
+    with psycopg.connect(POSTGRES_URL, autocommit=True) as admin:
+        admin.execute("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public")
+        admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+        try:
+            monkeypatch.setattr(db, "DATABASE_URL",
+                                make_conninfo(POSTGRES_URL, options=f"-c search_path={schema},public"))
+            monkeypatch.setattr(db, "POSTGRES", True)
+            monkeypatch.setattr(ai, "API_KEY", "mock-adapter-test-only")
+            monkeypatch.setattr(auth, "SUPABASE_STORAGE", False)
+
+            def stub_model(endpoint, body):
+                assert endpoint == "embeddings"
+                return {"data": [
+                    {"index": index, "embedding": [1, 0] if "hybrid" in item.lower() else [0, 1]}
+                    for index, item in enumerate(body["input"])
+                ], "usage": {"prompt_tokens": len(body["input"])}}
+
+            monkeypatch.setattr(ai, "request_model", stub_model)
+            with TestClient(app) as client:
+                assert client.get("/api/health").json()["database"] == "postgres+pgvector"
+                assert client.post("/api/session/demo").status_code == 201
+                course = client.get("/api/courses").json()[0]["id"]
+                with db.connection() as conn:
+                    citations, engine = ai.retrieve(conn, course, "How does hybrid search work?", "dense")
+                    assert engine == ai.EMBEDDING_MODEL
+                    assert citations[0]["document"] == "Retrieval & Grounding.txt"
+                    assert citations[0]["score"] == pytest.approx(1.0)
+                    count = db.one(conn, "SELECT COUNT(*) AS count FROM chunks WHERE embedding IS NOT NULL")
+                    assert count["count"] == 4
+                with TestClient(app) as other:
+                    assert other.post("/api/session/demo").status_code == 201
+                    assert other.get(f"/api/courses/{course}").status_code == 404
+        finally:
+            admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
