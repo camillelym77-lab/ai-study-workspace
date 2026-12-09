@@ -402,11 +402,12 @@ def answer(conn, course_id, question, strategy, history, trace, *, use_provider=
                 if os.getenv("STUDY_VERIFY_GROUNDING", "1" if db.POSTGRES else "0") == "1":
                     review_started = perf_counter()
                     def normalized(value):
-                        return " ".join(re.findall(r"\w+", re.sub(r"\[\d+\]", "", value).casefold()))
+                        return " ".join(re.sub(r"\[\d+\]", "", value).casefold().split())
 
-                    claim = normalized(generated_text)
+                    claim = normalized(generated_text).rstrip(".?!")
                     verbatim = len(claim.split()) >= 5 and any(
-                        f" {claim} " in f" {normalized(source['text'])} " for source in sources
+                        re.search(rf"(?<!\w){re.escape(claim)}(?!\w)", normalized(source["text"]))
+                        for source in sources
                     )
                     if verbatim:
                         supported, method = True, "verbatim_excerpt"
