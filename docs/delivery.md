@@ -41,3 +41,21 @@ The PostgreSQL-inclusive suite returned 13 passed and the desktop/mobile browser
 The standalone `/showcase` route can be viewed without a course account. It shows the measured four-strategy comparison and its run ID, separate from the learning workspace. The portfolio includes bilingual introductions and résumé language, Mermaid architecture/ER/workflow diagrams, browser screenshots, and a case-level local report. A separately delivered 3-minute-18-second narrated walkthrough uses captures from the same local workflow.
 
 Final local tests returned 14 passed in Pytest with PostgreSQL enabled, 3 passed in Playwright, and no broken Python requirements. The production Next.js build succeeded. A public Demo and an end-to-end hosted-provider validation remain pending. The existing hosted project identifiers and protected deployment credentials have not been supplied in this session.
+
+## Real model validation after the milestone commits
+
+The [provider acceptance record](local-provider-smoke.json) comes from an isolated local PostgreSQL/pgvector schema using the original, authored sample documents. A local llama.cpp chat service ran Qwen3 0.6B and a separate embedding service ran Nomic Embed Text v1.5. The run persisted four 768-dimensional embeddings, returned a cited LLM answer that passed grounding review, executed the model-requested retrieval tool, and generated an LLM plan. It stored zero formal tasks before approval, two afterward, and returned 409 on duplicate approval.
+
+The small local model first exposed false refusals with a broader prompt. The accepted single-case run used one retrieved passage and zero-temperature sampling. Treat it as an end-to-end integration check. The 30-case comparison is a separate local retrieval experiment. Full live generation and Agent benchmarks, hosted Supabase, protected Preview, and the public launch remain distinct gates.
+
+| Milestone | Commit | Main changes |
+| --- | --- | --- |
+| 0 | `bd33e75` | Database bootstrap, migrations, environment template and delivery runbook. |
+| 1 | `c0a2aec` | Document index queue, retrieval strategies, source usage and index status UI. |
+| 2 | `ca6c891` | LangGraph approval checkpoint, prior-plan replacement and guarded task writes. |
+| 3 | `8947dc0` | Learner memory management, 30-case retrieval comparison, nDCG and JSON export. |
+| 4 | `c916cc6` | PostgreSQL RLS, worker recovery, token logs, rate limits and hosting configuration. |
+| 5 | `76ae445` | Standalone showcase, measured report, screenshots and bilingual portfolio. |
+| Follow-up | `2597143` | Native planning checkpoints, validated tool traces, separate inference endpoints and deterministic provider test settings. |
+
+To repeat the provider boundary test, configure the approved local or Preview model endpoints, enable `STUDY_ASYNC_INGEST=1` and `STUDY_VERIFY_GROUNDING=1`, and use a disposable database. Run `PYTHONPATH=backend python scripts/provider_smoke.py --require-llm --output /tmp/studypilot-provider.json`. This command indexes a fresh demo workspace and performs live model calls, so use it only with an approved model configuration.

@@ -1,0 +1,173 @@
+{
+  "metadata": {
+    "scope": "Single real-model acceptance scenario with synthetic sample course material",
+    "database": "local PostgreSQL + pgvector",
+    "code_commit": "2597143",
+    "context_passages": 1,
+    "temperature": 0,
+    "engine": "llama.cpp b13083",
+    "model_weights": {
+      "embedding": "sha256:f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb",
+      "chat": "sha256:bc20a678e17fd8065b2d6663bc9bb33edd54b8042a9768132b48c3b8f9e1fb87"
+    }
+  },
+  "embedding_model": "nomic-embed-text-v1.5",
+  "indexed_documents": 4,
+  "embedded_passages": 4,
+  "embedding_dimensions": 768,
+  "chat_model": "qwen3-0.6b-q4",
+  "reply_mode": "llm",
+  "answer": "The source sentence that explains what hybrid search combines is: 'Hybrid search combines keyword matching with vector similarity.' [1]",
+  "citations": [
+    {
+      "document": "Retrieval & Grounding.txt",
+      "location": "Text"
+    }
+  ],
+  "plan_mode": "llm",
+  "tasks_before_approval": 0,
+  "tasks_after_approval": 2,
+  "duplicate_approval_status": 409,
+  "model_calls": [
+    {
+      "name": "Resume approval checkpoint",
+      "ms": 17.54,
+      "status": "completed",
+      "input": null,
+      "output": {
+        "decision": "approved"
+      }
+    },
+    {
+      "name": "save_tasks",
+      "ms": 0.93,
+      "status": "completed",
+      "input": null,
+      "output": {
+        "saved": 2,
+        "replaced": 0
+      }
+    },
+    {
+      "name": "Model call",
+      "ms": 958.09,
+      "status": "completed",
+      "input": {
+        "model": "qwen3-0.6b-q4",
+        "endpoint": "chat/completions"
+      },
+      "output": {
+        "input_tokens": 259,
+        "output_tokens": 26,
+        "total_tokens": 285,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "name": "Model tool request",
+      "ms": 0.0,
+      "status": "validated",
+      "input": null,
+      "output": {
+        "tool": "retrieve_documents",
+        "call_id": "e4cxmw5OTP45XpPLYxHzpF7FKkQJJE8V",
+        "argument_characters": 34
+      }
+    },
+    {
+      "name": "Model call",
+      "ms": 34.21,
+      "status": "completed",
+      "input": {
+        "model": "nomic-embed-text-v1.5",
+        "endpoint": "embeddings"
+      },
+      "output": {
+        "input_tokens": 8,
+        "output_tokens": null,
+        "total_tokens": 8,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "name": "retrieve_documents",
+      "ms": 58.84,
+      "status": "completed",
+      "input": {
+        "query_characters": 34
+      },
+      "output": {
+        "sources_count": 4
+      }
+    },
+    {
+      "name": "Model call",
+      "ms": 2160.78,
+      "status": "completed",
+      "input": {
+        "model": "qwen3-0.6b-q4",
+        "endpoint": "chat/completions"
+      },
+      "output": {
+        "input_tokens": 391,
+        "output_tokens": 111,
+        "total_tokens": 502,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "name": "Model call",
+      "ms": 57.05,
+      "status": "completed",
+      "input": {
+        "model": "nomic-embed-text-v1.5",
+        "endpoint": "embeddings"
+      },
+      "output": {
+        "input_tokens": 13,
+        "output_tokens": null,
+        "total_tokens": 13,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "name": "Model call",
+      "ms": 12623.6,
+      "status": "completed",
+      "input": {
+        "model": "qwen3-0.6b-q4",
+        "endpoint": "chat/completions"
+      },
+      "output": {
+        "input_tokens": 243,
+        "output_tokens": 49,
+        "total_tokens": 292,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "name": "Model call",
+      "ms": 667.36,
+      "status": "completed",
+      "input": {
+        "model": "qwen3-0.6b-q4",
+        "endpoint": "chat/completions"
+      },
+      "output": {
+        "input_tokens": 223,
+        "output_tokens": 13,
+        "total_tokens": 236,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "name": "Groundedness verification",
+      "ms": 667.59,
+      "status": "completed",
+      "input": null,
+      "output": {
+        "method": "model_review"
+      }
+    }
+  ]
+}
