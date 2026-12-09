@@ -23,6 +23,7 @@ def test_pgvector_query_and_tenant_isolation(monkeypatch):
             monkeypatch.setattr(db, "DATABASE_URL",
                                 make_conninfo(POSTGRES_URL, options=f"-c search_path={schema},public"))
             monkeypatch.setattr(db, "POSTGRES", True)
+            monkeypatch.setenv("STUDY_AUTO_MIGRATE", "1")
             monkeypatch.setattr(ai, "API_KEY", "mock-adapter-test-only")
             monkeypatch.setattr(auth, "SUPABASE_STORAGE", False)
 
