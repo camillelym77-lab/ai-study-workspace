@@ -120,7 +120,7 @@ def test_benchmark_uses_real_case_results(client):
     assert result.status_code == 201, result.text
     report = result.json()["payload"]
     assert report["questions"] == 23
-    assert [row["strategy"] for row in report["reports"]] == ["tfidf", "dense", "hybrid"]
+    assert [row["strategy"] for row in report["reports"]] == ["tfidf", "dense", "hybrid", "hybrid_rerank"]
     assert all(len(row["cases"]) == 23 and 0 < row["metrics"]["recall_at_5"] <= 1
                and row["metrics"]["average_ms"] > 0 for row in report["reports"])
     assert all(report["agent"]["checks"].values())
@@ -240,3 +240,25 @@ def test_provider_benchmark_job_is_persisted(client, monkeypatch):
     assert job["id"] == response.json()["id"]
     assert job["status"] == "complete" and job["benchmark_id"] == benchmark["id"]
     assert benchmark["payload"] == {"questions": 1, "provider_enabled": True}
+
+
+def test_index_worker_publishes_chunks_only_after_processing(client, monkeypatch):
+    from study import indexing
+
+    monkeypatch.setenv("STUDY_ASYNC_INGEST", "1")
+    response = client.post("/api/session/signup", json={
+        "email": "worker-check@example.com", "password": "local-test-password",
+    })
+    assert response.status_code == 201
+    path = "/api/courses/" + client.post("/api/courses", json={"name": "Indexing"}).json()["id"]
+    response = client.post(path + "/documents", files={
+        "files": ("notes.txt", b"Worker-generated passages are searchable after processing.", "text/plain"),
+    })
+    item = response.json()["documents"][0]
+    assert item["status"] == "queued"
+    assert client.get(path).json()["documents"][0]["passages"] == 0
+    assert indexing.run_one()
+    indexed = client.get(path).json()["documents"][0]
+    assert indexed["status"] == "indexed" and indexed["passages"] == 1
+    assert client.delete(path + "/documents/" + item["id"]).status_code == 204
+    assert not indexing.run_one()

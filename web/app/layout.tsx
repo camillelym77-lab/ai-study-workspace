@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Study Workspace",
+  title: "StudyPilot — Agentic Learning Workspace",
   description: "A course workspace for grounded answers, planning, and active recall.",
 };
 

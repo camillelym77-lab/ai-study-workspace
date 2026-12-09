@@ -14,11 +14,11 @@ from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, File, Form, HT
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import ai, auth, db, demo, documents, evaluation, learning
+from . import ai, auth, db, demo, documents, evaluation, indexing, learning
 
 api = APIRouter(prefix="/api")
 User = Annotated[dict, Depends(auth.current_user)]
-Strategy = Literal["tfidf", "dense", "hybrid"]
+Strategy = Literal["tfidf", "dense", "hybrid", "hybrid_rerank"]
 
 
 class Credentials(BaseModel):
@@ -117,7 +117,9 @@ def create_demo(conn, user_id):
     for name, text in demo.DOCUMENTS.items():
         data = text.encode()
         mime, passages = documents.extract(name, data)
-        insert_document(conn, course_id, name, mime, data, passages)
+        document_id = insert_document(conn, course_id, name, mime, data, [] if indexing.enabled() else passages)
+        if indexing.enabled():
+            indexing.enqueue(conn, document_id, data, "eng", 500)
 
 
 @asynccontextmanager
@@ -240,9 +242,11 @@ def get_course(course_id: str, user: User):
         course = auth.owned_course(conn, course_id, user)
         progress = learning.get_learning_progress(conn, course_id)
         docs = db.many(conn, """
-            SELECT d.id, d.name, d.mime, d.created, COUNT(c.id) AS passages FROM documents d
-            LEFT JOIN chunks c ON c.document_id=d.id WHERE d.course_id=?
-            GROUP BY d.id, d.name, d.mime, d.created ORDER BY d.created DESC
+            SELECT d.id, d.name, d.mime, d.created, COUNT(c.id) AS passages,
+                   COALESCE(j.status, 'indexed') AS status, j.error
+            FROM documents d LEFT JOIN chunks c ON c.document_id=d.id
+            LEFT JOIN document_index j ON j.document_id=d.id WHERE d.course_id=?
+            GROUP BY d.id, d.name, d.mime, d.created, j.status, j.error ORDER BY d.created DESC
         """, (course_id,))
         messages = db.many(conn, """SELECT * FROM messages WHERE course_id=?
                                    ORDER BY created DESC LIMIT 30""", (course_id,))
@@ -287,6 +291,9 @@ def add_documents(course_id: str, user: User, files: Annotated[list[UploadFile],
         counts = db.one(conn, """SELECT COUNT(DISTINCT d.id) AS docs, COUNT(c.id) AS passages FROM documents d
                                 LEFT JOIN chunks c ON c.document_id=d.id WHERE d.course_id=?""", (course_id,))
         limit = 12 if user["demo"] else 60
+        if db.POSTGRES:
+            db.run(conn, "SELECT id FROM courses WHERE id=? FOR UPDATE", (course_id,))
+            counts = db.one(conn, "SELECT COUNT(*) AS docs FROM documents WHERE course_id=?", (course_id,)) | {"passages": counts["passages"]}
         if counts["docs"] + len(files) > limit:
             raise HTTPException(422, f"This course is limited to {limit} documents")
         auth.charge(conn, user, len(files) * 2)
@@ -295,6 +302,16 @@ def add_documents(course_id: str, user: User, files: Annotated[list[UploadFile],
         for file in files:
             name = safe_file_name(file.filename)
             data = file.file.read(documents.MAX_UPLOAD + 1)
+            if indexing.enabled():
+                mime = documents.TYPES.get(PurePath(name).suffix.lower())
+                if mime is None or not 0 < len(data) <= documents.MAX_UPLOAD:
+                    failed.append({"name": name, "detail": "Unsupported file type or size"})
+                    continue
+                item = import_one(conn, course_id, name, data, mime, [],
+                                  use_external_storage=auth.SUPABASE_STORAGE and not user["demo"])
+                indexing.enqueue(conn, item["id"], data, language, 500 if user["demo"] else 2000)
+                results.append({**item, "status": "queued"})
+                continue
             try:
                 mime, passages = documents.extract(name, data, language)
                 if len(passages) > remaining:
@@ -309,6 +326,20 @@ def add_documents(course_id: str, user: User, files: Annotated[list[UploadFile],
             results.append(item)
             remaining -= item["passages"]
         return {"documents": results, "errors": failed}
+
+
+@api.post("/courses/{course_id}/documents/{document_id}/retry", status_code=202)
+def retry_index(course_id: str, document_id: str, user: User):
+    with db.connection() as conn:
+        auth.owned_course(conn, course_id, user)
+        if not db.one(conn, "SELECT id FROM documents WHERE id=? AND course_id=?", (document_id, course_id)):
+            raise HTTPException(404, "Document not found")
+        updated = db.run(conn, """UPDATE document_index SET status='queued', attempts=0, available=0, error=NULL
+                                 WHERE document_id=? AND status='failed'""", (document_id,))
+        if not updated.rowcount:
+            raise HTTPException(409, "Only failed indexing jobs can be retried")
+        auth.charge(conn, user)
+    return {"status": "queued"}
 
 
 @api.get("/courses/{course_id}/documents/{document_id}")

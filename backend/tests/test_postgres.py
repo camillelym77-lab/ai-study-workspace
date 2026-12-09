@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
-from study import ai, auth, db
+from study import ai, auth, db, indexing
 from study.api import app
 
 POSTGRES_URL = os.getenv("STUDY_TEST_POSTGRES")
@@ -24,6 +24,7 @@ def test_pgvector_query_and_tenant_isolation(monkeypatch):
                                 make_conninfo(POSTGRES_URL, options=f"-c search_path={schema},public"))
             monkeypatch.setattr(db, "POSTGRES", True)
             monkeypatch.setenv("STUDY_AUTO_MIGRATE", "1")
+            monkeypatch.setenv("STUDY_ASYNC_INGEST", "1")
             monkeypatch.setattr(ai, "API_KEY", "mock-adapter-test-only")
             monkeypatch.setattr(auth, "SUPABASE_STORAGE", False)
 
@@ -39,6 +40,8 @@ def test_pgvector_query_and_tenant_isolation(monkeypatch):
                 assert client.get("/api/health").json()["database"] == "postgres+pgvector"
                 assert client.post("/api/session/demo").status_code == 201
                 course = client.get("/api/courses").json()[0]["id"]
+                for _ in range(4):
+                    assert indexing.run_one()
                 with db.connection() as conn:
                     citations, engine = ai.retrieve(conn, course, "How does hybrid search work?", "dense")
                     assert engine == ai.EMBEDDING_MODEL

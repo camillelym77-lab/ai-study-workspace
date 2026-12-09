@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Check, CheckCircle2, Clock3,
   FileText, FolderOpen, GraduationCap, RotateCcw, Send, Sparkles, Trash2, Upload, X } from "lucide-react";
 import { Empty, Hero, IconBox, Notice, Section, SourceChips, STRATEGY_NAMES } from "./components";
@@ -63,6 +63,19 @@ export function Library({ workspace, api, execute, refresh, busy, openDocument }
   const [selected, setSelected] = useState<File[]>([]);
   const [language, setLanguage] = useState("eng");
   const [confirm, setConfirm] = useState<string | null>(null);
+  const indexing = workspace.documents.some(doc => doc.status === "queued" || doc.status === "processing");
+
+  useEffect(() => {
+    if (!indexing) return;
+    const timer = window.setInterval(() => { void refresh().catch(() => {}); }, 1800);
+    return () => window.clearInterval(timer);
+  }, [indexing, refresh]);
+
+  async function retry(id: string) {
+    await execute(() => api(`/documents/${id}/retry`, { method: "POST" }));
+    await refresh();
+  }
+
 
   async function upload() {
     if (!selected.length) return;
@@ -109,8 +122,12 @@ export function Library({ workspace, api, execute, refresh, busy, openDocument }
         <div className="document-row" key={doc.id}>
           <IconBox><FileText size={18} /></IconBox>
           <button type="button" className="document-link" onClick={() => openDocument(doc)}>
-            <strong>{doc.name}</strong><span>{doc.passages} {doc.passages === 1 ? "passage" : "passages"}</span>
+            <strong>{doc.name}</strong><span>{doc.status && doc.status !== "indexed"
+              ? doc.error ? `${doc.status}: ${doc.error}` : doc.status
+              : `${doc.passages} ${doc.passages === 1 ? "passage" : "passages"}`}</span>
           </button>
+          {doc.status === "failed" && <button type="button" className="button secondary small" disabled={busy}
+            onClick={() => void retry(doc.id)}>Retry indexing</button>}
           <a href={`/api/courses/${workspace.id}/documents/${doc.id}/original`} className="icon-button" title="Download original" aria-label={`Download ${doc.name}`}><ArrowDownToLine size={17} /></a>
           {confirm === doc.id
             ? <><button className="button danger small" disabled={busy} onClick={() => void remove(doc.id)}>Remove</button>

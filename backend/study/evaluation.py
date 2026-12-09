@@ -1,3 +1,6 @@
+from math import log2
+from hashlib import sha256
+import os
 from datetime import date, timedelta
 from statistics import mean
 from time import perf_counter
@@ -11,12 +14,22 @@ def retrieval_metrics(ranked, expected, k=5):
     return {
         "recall_at_5": len(seen & expected) / len(expected),
         "precision_at_5": len(set(ranked[:k]) & expected) / k,
-        "mrr": next((1 / rank for rank, item in enumerate(ranked, 1) if item in expected), 0),
+        "mrr": next((1 / rank for rank, item in enumerate(ranked[:k], 1) if item in expected), 0),
+        "ndcg_at_5": (sum(1 / log2(rank + 1) for rank, item in enumerate(ranked[:k], 1) if item in expected)
+                      / sum(1 / log2(rank + 1) for rank in range(1, min(k, len(expected)) + 1))),
     }
 
 
 def run_benchmark(conn, course_id, cases, use_provider):
     trace = ai.Trace("Benchmark")
+    corpus = ai.indexed_chunks(conn, course_id)
+    provenance = {
+        "dataset_sha256": sha256(db.encode(cases).encode()).hexdigest(),
+        "corpus_sha256": sha256(db.encode([(row["document"], row["location"], row["text"]) for row in corpus]).encode()).hexdigest(),
+        "code_commit": os.getenv("STUDY_RELEASE_SHA"),
+        "generation_model": ai.CHAT_MODEL if use_provider else None,
+        "embedding_model": ai.EMBEDDING_MODEL if use_provider else None,
+    }
     started = perf_counter()
     for case in cases:
         unknown = set(case["documents"]) - {
@@ -67,7 +80,7 @@ def run_benchmark(conn, course_id, cases, use_provider):
         term_values = [row["reference_term_coverage"] for row in details if row["reference_term_coverage"] is not None]
         refusal_cases = [row for row in details if not row["expected"]]
         summary = {key: round(mean(row[key] for row in metrics), 4) if metrics else None
-                   for key in ("recall_at_5", "precision_at_5", "mrr")}
+                   for key in ("recall_at_5", "precision_at_5", "mrr", "ndcg_at_5")}
         summary.update(
             citation_label_precision=round(mean(values), 4) if values else None,
             reference_term_coverage=round(mean(term_values), 4) if term_values else None,
@@ -99,7 +112,7 @@ def run_benchmark(conn, course_id, cases, use_provider):
         trace.tokens[key] += value
     result = {"questions": len(cases), "reports": reports, "agent": agent,
               "source_labels": "Document-level human labels. Citation precision measures label agreement; review claims separately.",
-              "provider_enabled": use_provider}
+              "provider_enabled": use_provider, "provenance": provenance}
     trace.step("Run retrieval and answer benchmark", started, inputs={"cases": len(cases)},
                output={"strategies": len(reports), "agent_checks": len(checks)})
     result["trace_id"] = trace.save(conn, course_id)

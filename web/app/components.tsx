@@ -4,7 +4,7 @@ import { ArrowDownToLine, ArrowUpRight, BookOpen, CircleAlert, FileText, LoaderC
 import type { Citation, Health, SourceDetail, Strategy } from "./types";
 
 export const STRATEGY_NAMES: Record<Strategy, string> = {
-  tfidf: "V1 TF-IDF", dense: "Dense retrieval", hybrid: "Hybrid + reranking",
+  tfidf: "V1 TF-IDF", dense: "Dense retrieval", hybrid: "Hybrid (RRF)", hybrid_rerank: "Hybrid + reranking",
 };
 
 export function IconBox({ children, color = "purple" }: { children: ReactNode; color?: string }) {
@@ -28,7 +28,7 @@ export function Section({ title, text, action }: { title: string; text?: string;
 
 export function Brand() {
   return <div className="brand"><span className="brand-mark"><BookOpen size={21} strokeWidth={2.2} /></span>
-    <div><strong>Study Workspace</strong><span>AI learning studio</span></div></div>;
+    <div><strong>StudyPilot</strong><span>Agentic Learning Workspace</span></div></div>;
 }
 
 export function SourceChips({ citations, open }: { citations: Citation[]; open: (source: Citation) => void }) {

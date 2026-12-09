@@ -1,5 +1,5 @@
 export type Course = { id: string; name: string };
-export type Document = { id: string; name: string; mime: string; passages: number };
+export type Document = { id: string; name: string; mime: string; passages: number; status?: "queued" | "processing" | "indexed" | "failed"; error?: string | null };
 export type Citation = {
   id: string; document_id: string; document: string; location: string; text: string;
   number?: number; score?: number;
@@ -10,7 +10,7 @@ export type SourceDetail = {
 export type Profile = { preference?: string; goal?: string; weak_topics?: string[] };
 export type Session = { email: string | null; demo: boolean; remaining: number };
 export type Health = { database: string; model_configured: boolean; storage: string; supabase_auth: boolean };
-export type Strategy = "tfidf" | "dense" | "hybrid";
+export type Strategy = "tfidf" | "dense" | "hybrid" | "hybrid_rerank";
 export type Answer = {
   answer: string; citations: Citation[]; mode: "insufficient" | "llm" | "extractive";
   strategy: Strategy; engine: string; trace_id: string;

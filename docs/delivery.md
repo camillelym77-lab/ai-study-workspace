@@ -13,3 +13,9 @@
 3. Review the pending SQL, then separately authorize applying it to a staging database. Confirm protected Preview deployment before configuring production secrets or publishing a public URL.
 
 An approved staging rollout starts with a fresh Preview migration and a private smoke test. The public release requires a separate approval. Roll back by reactivating the previous frontend/API image and stopping the new worker. Retain migration records and take a database backup before a schema rollout.
+
+## Milestone 1 local acceptance
+
+The API queues document parsing and embedding for PostgreSQL. The worker claims jobs with leases, retries provider failures, and publishes chunks only under a valid lease. The Knowledge Hub shows status and allows authorized retries. Hybrid uses RRF and exposes a separate reranking strategy. Provider-backed answers can require a second, cited-evidence groundedness check.
+
+The local PostgreSQL/pgvector suite returned 11 passed, including the queue publication, synthetic vector adapter, and tenant isolation checks. Provider integration requires a securely bound key. Local tests use real parsing, local retrieval or test doubles for the provider boundary. No Preview has been deployed.
