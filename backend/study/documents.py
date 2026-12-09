@@ -1,4 +1,5 @@
 import io
+import os
 import re
 import subprocess
 import tempfile
@@ -36,6 +37,7 @@ def ocr(data, language):
                 result = subprocess.run(
                     ["tesseract", str(path), "stdout", "-l", language],
                     check=True, capture_output=True, timeout=12,
+                    env={**os.environ, "OMP_THREAD_LIMIT": "1"},
                 )
             except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
                 raise ValueError("OCR is unavailable or could not process this page") from exc
