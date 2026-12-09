@@ -76,3 +76,11 @@ test("mobile navigation and course creation work without horizontal overflow", a
   await page.getByRole("button", { name: "Create course" }).click();
   await expect(page.getByRole("heading", { name: "Learning Design" })).toBeVisible();
 });
+
+test("reviewers can open the measured showcase without a course account", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Technical showcase" }).click();
+  await expect(page.getByRole("heading", { name: "Measured retrieval comparison" })).toBeVisible();
+  await expect(page.getByText("This run used no hosted model.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: "Hybrid + reranking" })).toBeVisible();
+});

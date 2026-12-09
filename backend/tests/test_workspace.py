@@ -301,3 +301,16 @@ def test_durable_benchmark_claim_survives_worker_restart(client, monkeypatch):
     assert benchmark_worker.run_one()
     assert client.get(path + "/benchmark-jobs").json()[0]["status"] == "complete"
     assert len(client.get(path + "/benchmarks").json()) == 1
+
+
+def test_planning_intent_surfaces_missing_constraints(client, monkeypatch):
+    start = date.today()
+    path = open_demo(client) + "/planning-intent"
+    payload = {"goal": "Study for 30 minutes every day", "start": start.isoformat()}
+    assert client.post(path, json=payload).status_code == 503
+    monkeypatch.setattr(ai, "API_KEY", "mock-intent-provider")
+    monkeypatch.setattr(ai, "chat_json", lambda *args: {"deadline": None, "minutes_per_day": 30})
+    result = client.post(path, json=payload).json()
+    assert result["deadline"] is None
+    assert result["minutes_per_day"] == 30
+    assert result["missing"] == ["deadline"]

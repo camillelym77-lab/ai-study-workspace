@@ -35,3 +35,9 @@ Course memory can be cleared independently of documents and plans. Evaluation ru
 PostgreSQL migration policies constrain tenant data using transaction-scoped user identity. The test switches to a real non-owner role and checks that unbound and foreign users see no rows while the owner can see their own. The dedicated worker can reclaim expired document and benchmark leases. Model-call traces retain status, token counts, duration and rate-based estimates while replacing free-text inputs with summaries. Production worker/API commands and the approval-dependent rollout are in the Preview runbook.
 
 The PostgreSQL-inclusive suite returned 13 passed and the desktop/mobile browser suite returned 2 passed on the local configuration. Live Supabase Auth/Storage, real provider results, and hosting remain external acceptance gates.
+
+## Milestone 5 local portfolio acceptance
+
+The standalone `/showcase` route can be viewed without a course account. It shows the measured four-strategy comparison and its run ID, separate from the learning workspace. The portfolio includes bilingual introductions and résumé language, Mermaid architecture/ER/workflow diagrams, browser screenshots, and a case-level local report. A separately delivered 3-minute-18-second narrated walkthrough uses captures from the same local workflow.
+
+Final local tests returned 14 passed in Pytest with PostgreSQL enabled, 3 passed in Playwright, and no broken Python requirements. The production Next.js build succeeded. A public Demo and an end-to-end hosted-provider validation remain pending. The existing hosted project identifiers and protected deployment credentials have not been supplied in this session.

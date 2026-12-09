@@ -1,0 +1,98 @@
+{
+  "questions": 30,
+  "provenance": {
+    "dataset_sha256": "1d406745ba21a10645e3278dcc3ce4cc708fa8945eeb2bd5c2526a8c5fde42e0",
+    "corpus_sha256": "4f980632e416b4de63bc1401f709b2a4fb340819fd41040e9a7311a03a6527a3",
+    "code_commit": "c916cc674288e56c63d4130e8c971debbf9104b2",
+    "generation_model": null,
+    "embedding_model": null
+  },
+  "provider_enabled": false,
+  "run_id": "473638a3ff9c4a6cb9476bfb1edfdbb6",
+  "retrieval": [
+    {
+      "strategy": "tfidf",
+      "engine": "V1 TF-IDF",
+      "metrics": {
+        "recall_at_5": 0.9545,
+        "precision_at_5": 0.2182,
+        "mrr": 0.9318,
+        "ndcg_at_5": 0.9341,
+        "citation_label_precision": 0.5667,
+        "reference_term_coverage": null,
+        "answerability_accuracy": 0.8333,
+        "refusal_accuracy": 0.5,
+        "average_ms": 1.36,
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "strategy": "dense",
+      "engine": "Local latent vectors",
+      "metrics": {
+        "recall_at_5": 0.9545,
+        "precision_at_5": 0.2182,
+        "mrr": 0.9545,
+        "ndcg_at_5": 0.9545,
+        "citation_label_precision": 0.5467,
+        "reference_term_coverage": null,
+        "answerability_accuracy": 0.8333,
+        "refusal_accuracy": 0.5,
+        "average_ms": 5.63,
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "strategy": "hybrid",
+      "engine": "Local latent vectors",
+      "metrics": {
+        "recall_at_5": 0.9545,
+        "precision_at_5": 0.2182,
+        "mrr": 0.9545,
+        "ndcg_at_5": 0.9509,
+        "citation_label_precision": 0.5333,
+        "reference_term_coverage": null,
+        "answerability_accuracy": 0.8333,
+        "refusal_accuracy": 0.5,
+        "average_ms": 5.52,
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "engine": "Local latent vectors",
+      "metrics": {
+        "recall_at_5": 0.9545,
+        "precision_at_5": 0.2182,
+        "mrr": 0.9545,
+        "ndcg_at_5": 0.9509,
+        "citation_label_precision": 0.5267,
+        "reference_term_coverage": null,
+        "answerability_accuracy": 0.8333,
+        "refusal_accuracy": 0.5,
+        "average_ms": 5.54,
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "estimated_cost_usd": null
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { FormEvent, ReactNode } from "react";
+import Link from "next/link";
 import { ArrowDownToLine, ArrowUpRight, BookOpen, CircleAlert, FileText, LoaderCircle, Sparkles, X } from "lucide-react";
 import type { Citation, Health, SourceDetail, Strategy } from "./types";
 
@@ -84,7 +85,8 @@ export function AuthScreen({ busy, error, health, mode, setMode, demo, submit }:
   setMode: (mode: "welcome" | "login" | "signup") => void;
   demo: () => void; submit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
-  return <main className="auth-wrap"><div className="auth-top"><Brand /></div>
+  return <main className="auth-wrap"><div className="auth-top"><Brand />
+    <Link className="text-button" href="/showcase">Technical showcase <ArrowUpRight size={15} /></Link></div>
     <div className="auth-grid"><div>
       <Hero title="Your course notes. Ready to study."
         subtitle="Build a course knowledge base, get answers with sources, and turn what you learn into a study plan.">
@@ -107,7 +109,7 @@ export function AuthScreen({ busy, error, health, mode, setMode, demo, submit }:
       </form>
       {error && <Notice error>{error}</Notice>}
       <button type="button" className="text-button" onClick={() => setMode(mode === "signup" ? "login" : "signup")}>
-        {mode === "signup" ? "Already have an account? Sign in" : "New to Study Workspace? Create an account"}
+        {mode === "signup" ? "Already have an account? Sign in" : "New to StudyPilot? Create an account"}
       </button>
       {health?.supabase_auth && <p className="muted">Authentication provided by Supabase.</p>}
     </section></div>
