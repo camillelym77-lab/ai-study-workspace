@@ -130,6 +130,10 @@ def create_demo(conn, user_id):
 
 @asynccontextmanager
 async def lifespan(app):
+    if os.getenv("STUDY_REQUIRE_DEPLOYMENT_CONFIG") == "1":
+        await run_in_threadpool(db.assert_runtime_role, "studypilot_app")
+        if not all((auth.SUPABASE_AUTH, auth.SUPABASE_STORAGE, auth.SECURE, ai.API_KEY, indexing.enabled())):
+            raise RuntimeError("Configure Supabase, secure session cookies, model access, and the indexing queue")
     await run_in_threadpool(db.initialize)
     yield
 

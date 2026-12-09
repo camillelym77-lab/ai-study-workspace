@@ -57,6 +57,21 @@ def many(conn, query, params=()):
     return [dict(row) for row in run(conn, query, params).fetchall()]
 
 
+def assert_runtime_role(expected):
+    if os.getenv("STUDY_REQUIRE_DEPLOYMENT_CONFIG") != "1":
+        return
+    if not POSTGRES or os.getenv("STUDY_AUTO_MIGRATE") == "1":
+        raise RuntimeError("The deployment requires PostgreSQL with automatic migrations disabled")
+    with connection() as conn:
+        role = one(conn, """SELECT rolname, rolsuper, rolbypassrls
+                            FROM pg_roles WHERE rolname=current_user""")
+        owner = one(conn, """SELECT pg_get_userbyid(c.relowner) AS owner FROM pg_class c
+                             WHERE c.oid = 'courses'::regclass""")
+        if (role["rolname"] != expected or role["rolsuper"] or role["rolbypassrls"]
+                or owner["owner"] == role["rolname"]):
+            raise RuntimeError(f"Expected non-owner database runtime role {expected}")
+
+
 def migrations():
     for path in sorted(MIGRATIONS.glob("*.sql")):
         if path.name.endswith(".pg.sql"):

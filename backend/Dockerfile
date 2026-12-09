@@ -9,7 +9,7 @@ RUN --mount=type=secret,id=build_ca \
     if test -s /run/secrets/build_ca; then export PIP_CERT=/run/secrets/build_ca; fi; \
     python -m pip install --disable-pip-version-check --no-cache-dir -r backend/requirements.txt
 COPY --chown=10001:10001 backend/study backend/study
-COPY backend/migrations backend/migrations
+COPY --chown=10001:10001 backend/migrations backend/migrations
 RUN useradd --system --uid 10001 workspace && mkdir -p /app/.data && chown workspace /app/.data
 USER workspace
 EXPOSE 7861

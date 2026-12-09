@@ -45,6 +45,15 @@ test("demo uploads sources, cites them, approves a plan, grades practice and ben
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
 
+  await nav.getByRole("button", { name: "Learning agent" }).click();
+  await page.getByRole("textbox", { name: "Study goal" }).fill("Review retrieval and improve my weakest topics");
+  await page.getByRole("button", { name: "Replan from progress" }).click();
+  await expect(page.getByText("Tasks this draft will replace")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /Review document retrieval/ })).toBeChecked();
+  await page.getByRole("button", { name: "Approve and save" }).click();
+  await expect(page.getByRole("heading", { name: "Review proposed plan" })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: /Review document retrieval/ })).toBeChecked();
+
   await nav.getByRole("button", { name: "Evaluation lab" }).click();
   await page.getByRole("button", { name: "Run benchmark" }).click();
   await expect(page.getByRole("heading", { name: "Retrieval comparison" })).toBeVisible({ timeout: 25000 });
@@ -60,7 +69,7 @@ test("demo uploads sources, cites them, approves a plan, grades practice and ben
   await expect(page.getByText("Run retrieval and answer benchmark")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "AI Product Fundamentals" })).toBeVisible();
-  await expect(page.getByText("1/7")).toBeVisible();
+  await expect(page.getByText("1/8")).toBeVisible();
 });
 
 test("mobile navigation and course creation work without horizontal overflow", async ({ page }) => {

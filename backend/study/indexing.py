@@ -107,7 +107,10 @@ def run_one():
 def main():
     if db.POSTGRES and os.getenv("STUDY_WORKER_DATABASE_URL"):
         db.DATABASE_URL = os.environ["STUDY_WORKER_DATABASE_URL"]
+    db.assert_runtime_role("studypilot_worker")
     db.initialize()
+    if os.getenv("STUDY_REQUIRE_DEPLOYMENT_CONFIG") == "1" and not (ai.API_KEY and auth.SUPABASE_STORAGE):
+        raise RuntimeError("Configure the worker embedding provider and private Storage access")
     while True:
         indexed = run_one()
         evaluated = benchmark_worker.run_one()
