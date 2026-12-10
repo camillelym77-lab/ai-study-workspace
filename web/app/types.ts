@@ -75,6 +75,9 @@ export type Benchmark = {
   id: string; created?: string; grades?: HumanGrade[];
   payload: {
     questions: number; provider_enabled: boolean; source_labels: string; trace_id: string;
+    environment?: string;
+    provenance?: { dataset_sha256?: string; corpus_sha256?: string; code_commit?: string;
+      generation_model?: string; embedding_model?: string };
     reports: { strategy: Strategy; engine: string; metrics: Metrics; cases: CaseResult[] }[];
     agent: { checks: Record<string, boolean>; passing_rate: number; ms: number };
   };

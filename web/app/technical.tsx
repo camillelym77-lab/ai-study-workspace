@@ -49,6 +49,8 @@ export function Evaluation({ api, execute, busy, health, session, navigate }: {
 }) {
   const [reports, setReports] = useState<Benchmark[]>([]);
   const [current, setCurrent] = useState<Benchmark | null>(null);
+  const [comparison, setComparison] = useState("");
+  const [caseStrategy, setCaseStrategy] = useState<Strategy | "all">("all");
   const [casesText, setCasesText] = useState("");
   const [provider, setProvider] = useState(false);
   const [job, setJob] = useState<BenchmarkJob | null>(null);
@@ -147,7 +149,9 @@ export function Evaluation({ api, execute, busy, health, session, navigate }: {
     </section>
     {current ? <>
       <section className="card section-card">
-        <Section title="Retrieval comparison" text={`${current.payload.questions} labeled questions · ${current.payload.provider_enabled ? "Provider enabled" : "Local run"}`}
+        <Section title="Retrieval comparison" text={`${current.payload.questions} labeled questions · ${current.payload.provider_enabled ?
+          (current.payload.environment === "production" ? "Production provider run" :
+            current.payload.environment === "protected_preview" ? "Protected preview provider run" : "Local provider run") : "Local run"}`}
           action={<label className="inline-label">Run<select value={current.id} onChange={event =>
             setCurrent(reports.find(report => report.id === event.target.value) ?? null)}>
             {reports.map(report => <option value={report.id} key={report.id}>{dateText(report.created)}</option>)}</select></label>} />
@@ -162,7 +166,25 @@ export function Evaluation({ api, execute, busy, health, session, navigate }: {
             <td>{metrics.mrr?.toFixed(2) ?? "—"}</td><td>{metrics.ndcg_at_5?.toFixed(2) ?? "—"}</td><td>{percent(metrics.citation_label_precision)}</td>
             <td>{percent(metrics.reference_term_coverage)}</td><td>{percent(metrics.answerability_accuracy)} / {percent(metrics.refusal_accuracy)}</td>
             <td>{metrics.average_ms} ms</td><td>{metrics.tokens.input + metrics.tokens.output + (metrics.tokens.embedding ?? 0)} / {metrics.estimated_cost_usd === null
-              ? "—" : `$${metrics.estimated_cost_usd.toFixed(5)}`}</td></tr>)}</tbody></table></div>
+              ? "Unknown" : `Est. $${metrics.estimated_cost_usd.toFixed(5)}`}</td></tr>)}</tbody></table></div>
+        {reports.some(report => report.id !== current.id) && <label>Compare saved run
+          <select value={comparison} onChange={event => setComparison(event.target.value)}>
+            <option value="">Choose another run</option>
+            {reports.filter(report => report.id !== current.id).map(report =>
+              <option key={report.id} value={report.id}>{dateText(report.created)} · {report.id.slice(0, 8)}</option>)}
+          </select></label>}
+        {reports.filter(report => report.id === comparison && report.id !== current.id).map(previous =>
+          <div key={previous.id} className="case-row">
+            {!current.payload.provenance?.dataset_sha256 ||
+              current.payload.provenance.dataset_sha256 !== previous.payload.provenance?.dataset_sha256 ||
+              current.payload.provenance.corpus_sha256 !== previous.payload.provenance?.corpus_sha256
+              ? <p>These runs use different or unrecorded datasets or corpora. Inspect the results independently.</p>
+              : current.payload.reports.map(row => {
+                const prior = previous.payload.reports.find(item => item.strategy === row.strategy);
+                return prior && <p key={row.strategy}>{STRATEGY_NAMES[row.strategy]} · Recall@5 {percent(prior.metrics.recall_at_5)} → {percent(row.metrics.recall_at_5)}
+                  {" · "}Average {prior.metrics.average_ms} → {row.metrics.average_ms} ms</p>;
+              })}
+          </div>)}
         <button className="button secondary small" type="button" onClick={() => {
           void execute(async () => {
             const report = await api(`/benchmarks/${current.id}/export`);
@@ -180,12 +202,20 @@ export function Evaluation({ api, execute, busy, health, session, navigate }: {
           {" · "}Groundedness {percent(current.grades.reduce((n, row) => n + row.groundedness, 0) / current.grades.length)}
           {" · "}Citation accuracy {percent(current.grades.reduce((n, row) => n + row.citations, 0) / current.grades.length)}
         </p>}
-        {current.payload.reports.map(({ strategy, cases }) => <details key={strategy} className="compact-details">
+        <label>Inspect cases<select value={caseStrategy} onChange={event => setCaseStrategy(event.target.value as Strategy | "all")}>
+          <option value="all">All strategies</option>
+          {current.payload.reports.map(({ strategy }) => <option key={strategy} value={strategy}>{STRATEGY_NAMES[strategy]}</option>)}
+        </select></label>
+        {current.payload.reports.filter(row => caseStrategy === "all" || row.strategy === caseStrategy)
+          .map(({ strategy, cases }) => <details key={strategy} className="compact-details">
           <summary>{STRATEGY_NAMES[strategy]} · case results</summary>
           <div className="case-list">{cases.map((item, index) => <div key={index} className="case-row">
             <strong>{item.question}</strong>
             <small>Expected: {item.expected.join(", ") || "No supporting source"} · Retrieved: {item.retrieved.join(", ") || "None"}</small>
             <small>Cited: {item.cited.join(", ") || "None"} · {item.ms} ms · {item.answerability_correct ? "Answerability matched" : "Answerability mismatch"}</small>
+            {!!item.expected.some(label => !item.retrieved.includes(label)) && <small>Retrieval missed a reference source.</small>}
+            {!!item.cited.some(label => !item.expected.includes(label)) && <small>A citation differs from the reference labels.</small>}
+            {!item.answerability_correct && <small>{item.expected.length ? "False refusal" : "False acceptance"}</small>}
             <p className="preline">{item.answer}</p>
             <CaseGrade key={`${current.id}-${strategy}-${index}`} busy={busy}
               grade={current.grades?.find(grade => grade.strategy === strategy && grade.case_index === index)}
@@ -245,7 +275,7 @@ export function Observability({ api, execute, health }: { api: Api; execute: Act
           <div className="trace-meta"><span>{trace.status.replaceAll("_", " ")}</span><b>{trace.payload.ms} ms</b>
             {trace.payload.run_id && <b>Run {trace.payload.run_id}</b>}
             <b>{trace.payload.tokens.input} input / {trace.payload.tokens.output} output / {trace.payload.tokens.embedding ?? 0} embedding tokens</b>
-            <b>{trace.payload.estimated_cost_usd === null ? "No configured cost estimate" : `Estimated $${trace.payload.estimated_cost_usd}`}</b></div>
+            <b>{trace.payload.estimated_cost_usd === null ? "Cost unknown" : `Estimated $${trace.payload.estimated_cost_usd}`}</b></div>
           <div className="trace-list">{trace.payload.steps.map((step, index) => <details key={index}>
             <summary><Activity size={15} /><strong>{step.name}</strong><span>{step.status.replaceAll("_", " ")} · {step.ms} ms</span></summary>
             {step.input !== null && <div><b>Input</b><pre>{JSON.stringify(step.input, null, 2)}</pre></div>}
@@ -261,7 +291,7 @@ export function Observability({ api, execute, health }: { api: Api; execute: Act
           { icon: Layers3, title: "Retrieval engine", text: "TF-IDF baseline · dense vectors · hybrid reranking · citations" },
           { icon: GitBranch, title: "Agent workflow", text: "LangGraph · course tools · constraint checks · approval" },
           { icon: Database, title: "Data & storage", text: `${health?.database ?? "Unknown"} · ${health?.storage ?? "unknown"} original files` },
-          { icon: ChartNoAxesCombined, title: "Evaluation", text: "Human-labeled cases · metrics · feedback · traces" },
+          { icon: ChartNoAxesCombined, title: "Evaluation", text: "Reference labels · metrics · independent review · traces" },
         ].map(({ icon: Icon, title, text }) => <div key={title}><IconBox><Icon size={18} /></IconBox><div><strong>{title}</strong><span>{text}</span></div></div>)}
       </div>
     </section>

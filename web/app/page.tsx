@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import type { FormEvent } from "react";
 import { Activity, ArrowRight, BookOpen, CalendarDays, ChevronDown, CircleHelp, FlaskConical,
   FolderOpen, GraduationCap, LayoutDashboard, LoaderCircle, LogOut, PanelLeft, Plus, Sparkles } from "lucide-react";
@@ -222,7 +223,7 @@ export default function Page() {
       <header className="topbar">
         <div><button className="icon-button hamburger" aria-label="Open navigation" onClick={() => setShowNavigation(true)}><PanelLeft size={20} /></button>
           <span>{activeCourse?.name ?? "Workspace"}</span><span className="slash">/</span><strong>{sectionName}</strong></div>
-        <button className="button secondary small tech-link" type="button" onClick={() => navigate("traces")}><CircleHelp size={16} /> How it works</button>
+        <Link className="button secondary small tech-link" href="/showcase"><CircleHelp size={16} /> How it works</Link>
       </header>
       <main className="content">
         {error && <Notice error>{error}</Notice>}

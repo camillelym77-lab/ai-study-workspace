@@ -1,0 +1,248 @@
+{
+  "dataset": "bilingual-v1.0.0",
+  "run": "3f3f041b33c44f858616efb3702918da",
+  "baselineRun": "906d6c63bbc74a5eb9f91340b3244e8d",
+  "commit": "8999db08125255411dd3002e0c802cfcb7af5803",
+  "grade": "Author references. Independent human support grades pending.",
+  "validation": [
+    {
+      "strategy": "tfidf",
+      "before": {
+        "cases": 8,
+        "answerable": 5,
+        "recall_at_5": 0.3,
+        "precision_at_5": 0.08,
+        "mrr": 0.4,
+        "ndcg_at_5": 0.3226,
+        "correct_refusal": 0.6667,
+        "false_refusal": 0.6,
+        "reference_term_match": 0.2,
+        "citation_label_precision": 0.6667,
+        "latency_ms": 0.96,
+        "actual_cost_usd": null,
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "errors": {
+          "retrieval_miss": 4,
+          "false_refusal": 3,
+          "reference_term_mismatch": 1,
+          "false_accept": 1,
+          "citation_label_mismatch": 1
+        }
+      },
+      "after": {
+        "cases": 8,
+        "answerable": 5,
+        "recall_at_5": 0.3,
+        "precision_at_5": 0.08,
+        "mrr": 0.4,
+        "ndcg_at_5": 0.3226,
+        "correct_refusal": 0.6667,
+        "false_refusal": 0.6,
+        "reference_term_match": 0.2,
+        "citation_label_precision": 0.6667,
+        "latency_ms": 0.9663,
+        "actual_cost_usd": null,
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "errors": {
+          "retrieval_miss": 4,
+          "false_refusal": 3,
+          "reference_term_mismatch": 1,
+          "false_accept": 1,
+          "citation_label_mismatch": 1
+        }
+      }
+    },
+    {
+      "strategy": "dense",
+      "before": {
+        "cases": 8,
+        "answerable": 5,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.24,
+        "mrr": 0.8,
+        "ndcg_at_5": 0.8278,
+        "correct_refusal": 0.6667,
+        "false_refusal": 0.6,
+        "reference_term_match": 0.4,
+        "citation_label_precision": 0.6667,
+        "latency_ms": 958.225,
+        "actual_cost_usd": null,
+        "tokens": {
+          "input": 2169,
+          "output": 395,
+          "embedding": 116
+        },
+        "errors": {
+          "false_refusal": 3,
+          "false_accept": 1,
+          "citation_label_mismatch": 1
+        }
+      },
+      "after": {
+        "cases": 8,
+        "answerable": 5,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.24,
+        "mrr": 0.8,
+        "ndcg_at_5": 0.8278,
+        "correct_refusal": 0.3333,
+        "false_refusal": 0.4,
+        "reference_term_match": 0.4,
+        "citation_label_precision": 0.5,
+        "latency_ms": 1030.0825,
+        "actual_cost_usd": null,
+        "tokens": {
+          "input": 2663,
+          "output": 435,
+          "embedding": 116
+        },
+        "errors": {
+          "reference_term_mismatch": 1,
+          "citation_label_mismatch": 3,
+          "false_refusal": 2,
+          "false_accept": 2
+        }
+      }
+    },
+    {
+      "strategy": "hybrid",
+      "before": {
+        "cases": 8,
+        "answerable": 5,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.24,
+        "mrr": 0.8,
+        "ndcg_at_5": 0.8278,
+        "correct_refusal": 0.3333,
+        "false_refusal": 0.6,
+        "reference_term_match": 0.4,
+        "citation_label_precision": 0.5,
+        "latency_ms": 819.75,
+        "actual_cost_usd": null,
+        "tokens": {
+          "input": 2276,
+          "output": 405,
+          "embedding": 116
+        },
+        "errors": {
+          "false_refusal": 3,
+          "false_accept": 2,
+          "citation_label_mismatch": 2
+        }
+      },
+      "after": {
+        "cases": 8,
+        "answerable": 5,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.24,
+        "mrr": 0.9,
+        "ndcg_at_5": 0.9016,
+        "correct_refusal": 0.6667,
+        "false_refusal": 0.4,
+        "reference_term_match": 0.6,
+        "citation_label_precision": 0.625,
+        "latency_ms": 1184.9625,
+        "actual_cost_usd": null,
+        "tokens": {
+          "input": 3035,
+          "output": 581,
+          "embedding": 116
+        },
+        "errors": {
+          "citation_label_mismatch": 2,
+          "false_refusal": 2,
+          "false_accept": 1
+        }
+      }
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "before": {
+        "cases": 8,
+        "answerable": 5,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.24,
+        "mrr": 0.8,
+        "ndcg_at_5": 0.8278,
+        "correct_refusal": 0.3333,
+        "false_refusal": 0.6,
+        "reference_term_match": 0.4,
+        "citation_label_precision": 0.5,
+        "latency_ms": 783.7362,
+        "actual_cost_usd": null,
+        "tokens": {
+          "input": 2276,
+          "output": 405,
+          "embedding": 116
+        },
+        "errors": {
+          "false_refusal": 3,
+          "false_accept": 2,
+          "citation_label_mismatch": 2
+        }
+      },
+      "after": {
+        "cases": 8,
+        "answerable": 5,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.24,
+        "mrr": 1.0,
+        "ndcg_at_5": 0.9754,
+        "correct_refusal": 0.6667,
+        "false_refusal": 0.4,
+        "reference_term_match": 0.6,
+        "citation_label_precision": 0.75,
+        "latency_ms": 1225.8837,
+        "actual_cost_usd": null,
+        "tokens": {
+          "input": 2987,
+          "output": 596,
+          "embedding": 116
+        },
+        "errors": {
+          "false_refusal": 2,
+          "false_accept": 1,
+          "citation_label_mismatch": 1
+        }
+      }
+    }
+  ],
+  "recovery": {
+    "run": "98acc5b5fe3d4a569cc4a940cbb947f8",
+    "events": [
+      "queued",
+      "running",
+      "resuming",
+      "awaiting_approval",
+      "deciding",
+      "resuming_decision",
+      "approved"
+    ],
+    "retrievalSteps": 1,
+    "savedTasks": 7,
+    "tokens": {
+      "input": 709,
+      "output": 401,
+      "embedding": 519
+    }
+  },
+  "adaptive": {
+    "run": "4d477079666049e6b90dda010ee5eb47",
+    "review": {
+      "topic": "Hybrid search",
+      "attempts": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "replaced": 6,
+    "keptCompleted": true
+  }
+}

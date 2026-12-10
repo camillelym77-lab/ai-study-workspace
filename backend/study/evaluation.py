@@ -115,7 +115,8 @@ def run_benchmark(conn, course_id, cases, use_provider):
         trace.tokens[key] += value
     result = {"questions": len(cases), "reports": reports, "agent": agent,
               "source_labels": "Document-level reference labels. Citation precision measures label agreement; review claims separately.",
-              "provider_enabled": use_provider, "provenance": provenance}
+              "provider_enabled": use_provider, "provenance": provenance,
+              "environment": os.getenv("STUDY_EVALUATION_ENVIRONMENT", "local")}
     trace.step("Run retrieval and answer benchmark", started, inputs={"cases": len(cases)},
                output={"strategies": len(reports), "agent_checks": len(checks)})
     result["trace_id"] = trace.save(conn, course_id)
