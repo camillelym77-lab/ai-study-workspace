@@ -2,6 +2,8 @@ import json
 import os
 import re
 from time import perf_counter
+from urllib.parse import urlsplit
+import ipaddress
 
 import httpx
 import numpy as np
@@ -19,6 +21,7 @@ API_BASE = os.getenv("STUDY_MODEL_BASE_URL", "https://api.openai.com/v1").rstrip
 API_KEY = os.getenv("OPENAI_API_KEY", "")
 EMBEDDING_API_BASE = os.getenv("STUDY_EMBEDDING_BASE_URL", API_BASE).rstrip("/")
 EMBEDDING_API_KEY = os.getenv("STUDY_EMBEDDING_API_KEY")
+EMBEDDING_DIMENSIONS = int(os.getenv("STUDY_EMBEDDING_DIMENSIONS", "0"))
 STOP_WORDS = frozenset("the a is to of and how what which why can on in for are be this with by do i you does it where when from about explain compare describe use using or".split())
 EMPTY_ANSWER = "I couldn’t find enough evidence in this course’s sources to answer that question."
 
@@ -73,6 +76,24 @@ def price_usage(tokens):
         return round(sum(tokens[key] * float(rate) / 1_000_000 for key, rate in used.items()), 8)
     except ValueError:
         return None
+
+
+def validate_remote_endpoints():
+    for base in {API_BASE, EMBEDDING_API_BASE}:
+        url = urlsplit(base)
+        hostname = url.hostname or ""
+        if url.scheme != "https" or "." not in hostname or hostname.endswith(".localhost") or url.username or url.query or url.fragment:
+            raise RuntimeError("Hosted inference endpoints must use remote HTTPS origins without embedded credentials")
+        try:
+            address = ipaddress.ip_address(hostname)
+        except ValueError:
+            continue
+        if not address.is_global:
+            raise RuntimeError("Hosted inference cannot use a loopback or private IP literal")
+    if EMBEDDING_API_BASE != API_BASE and not EMBEDDING_API_KEY:
+        raise RuntimeError("A separate hosted embedding provider requires its own secret")
+    if EMBEDDING_DIMENSIONS < 1:
+        raise RuntimeError("Configure the expected hosted embedding dimensions")
 
 
 def request_model(endpoint, body):
@@ -138,6 +159,8 @@ def embeddings(texts, trace=None):
     array = np.asarray(vectors, dtype=float)
     if array.ndim != 2 or not array.shape[1] or not np.isfinite(array).all():
         raise ModelError("The embedding response was invalid")
+    if EMBEDDING_DIMENSIONS and array.shape[1] != EMBEDDING_DIMENSIONS:
+        raise ModelError("The embedding provider returned an unexpected vector dimension")
     return vectors
 
 
@@ -276,9 +299,9 @@ def provider_dense(conn, course_id, question, chunks, trace):
         rows = many(conn, """
             SELECT c.id, 1 - (c.embedding <=> ?::vector) AS similarity
             FROM chunks c JOIN documents d ON d.id=c.document_id
-            WHERE d.course_id=? AND c.embedding_model=? AND c.embedding IS NOT NULL
+            WHERE d.course_id=? AND c.embedding_model=? AND vector_dims(c.embedding)=?
             ORDER BY c.embedding <=> ?::vector
-        """, (encode(query_vector), course_id, EMBEDDING_MODEL, encode(query_vector)))
+        """, (encode(query_vector), course_id, EMBEDDING_MODEL, len(query_vector), encode(query_vector)))
         by_id = {row["id"]: row["similarity"] for row in rows}
         return np.array([by_id.get(row["id"]) or 0 for row in chunks])
     return cosine_similarity([query_vector], [json.loads(row["embedding_json"]) for row in chunks]).ravel()
@@ -339,6 +362,30 @@ def retrieve(conn, course_id, question, strategy, trace=None, k=5, *, use_provid
     return citations, source
 
 
+QUOTE_REQUEST = re.compile(r"\b(?:quote|verbatim|exact wording)\b|引用原文|逐字", re.I)
+QUOTE_BOILERPLATE = frozenset({
+    "quote", "verbatim", "exact", "wording", "source", "sentence", "explain", "explains", "that",
+    "result", "passage", "please", "proof", "proves", "give", "show",
+})
+
+
+def find_quote(question, citations):
+    terms = words(question) - QUOTE_BOILERPLATE
+    if len(terms) < 2:
+        return None
+    best_match = None
+    best_coverage = 0
+    for citation in citations:
+        for sentence in re.split(r"(?<=[.!?。！？])\s+|\n+", citation["text"]):
+            sentence = sentence.strip()
+            hits = len(terms & words(sentence))
+            coverage = hits / len(terms)
+            if hits >= 2 and coverage >= 0.8 and coverage > best_coverage:
+                best_match = (sentence, citation)
+                best_coverage = coverage
+    return best_match
+
+
 def answer(conn, course_id, question, strategy, history, trace, *, use_provider=True,
            retrieved=None):
     started = perf_counter()
@@ -372,10 +419,20 @@ def answer(conn, course_id, question, strategy, history, trace, *, use_provider=
         return result
 
     started = perf_counter()
+    if QUOTE_REQUEST.search(question):
+        quote = find_quote(question, citations)
+        if quote:
+            sentence, source = quote
+            trace.step("Verbatim quote", started, output={"sources": 1})
+            return dict(result, answer=f"{sentence} [1]", citations=[dict(source, number=1)], mode="extractive")
+        trace.step("Verbatim quote", started, status="insufficient")
+        return result
+
     if use_provider and API_KEY and strategy != "tfidf":
         try:
             context_limit = max(1, min(5, int(os.getenv("STUDY_RAG_CONTEXT_PASSAGES", "5"))))
             context = citations[:context_limit]
+            trace.step("Context assembly", started, output={"candidate_count": len(citations), "sent_count": len(context)})
             anchors = set(re.findall(r"\b(?:[A-Z]{2,}|(?:19|20)\d{2})\b", question))
             context_terms = words(" ".join(source["text"] for source in context))
             if not {anchor.casefold() for anchor in anchors} <= context_terms:

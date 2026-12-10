@@ -1,0 +1,290 @@
+{
+  "version": "2026-12-10.1",
+  "corpus": "study.demo.DOCUMENTS",
+  "label_scope": "document-level human labels; an empty list is unanswerable",
+  "cases": [
+    {
+      "id": "development-01",
+      "split": "development",
+      "question": "How are language models generating text?",
+      "documents": [
+        "Language Models.txt"
+      ]
+    },
+    {
+      "id": "development-02",
+      "split": "development",
+      "question": "What does lower temperature change?",
+      "documents": [
+        "Language Models.txt"
+      ]
+    },
+    {
+      "id": "development-03",
+      "split": "development",
+      "question": "Why can a model not read unlimited tokens in a single request?",
+      "documents": [
+        "Language Models.txt"
+      ]
+    },
+    {
+      "id": "development-04",
+      "split": "development",
+      "question": "Which parts belong in a good prompt instruction?",
+      "documents": [
+        "Language Models.txt"
+      ]
+    },
+    {
+      "id": "development-05",
+      "split": "development",
+      "question": "How can the application validate structured output?",
+      "documents": [
+        "Language Models.txt"
+      ]
+    },
+    {
+      "id": "development-06",
+      "split": "development",
+      "question": "What is retrieval-augmented generation?",
+      "documents": [
+        "Retrieval & Grounding.txt"
+      ]
+    },
+    {
+      "id": "development-07",
+      "split": "development",
+      "question": "What does an embedding represent?",
+      "documents": [
+        "Retrieval & Grounding.txt"
+      ]
+    },
+    {
+      "id": "development-08",
+      "split": "development",
+      "question": "How does hybrid search compare keyword matching and vector similarity?",
+      "documents": [
+        "Retrieval & Grounding.txt"
+      ]
+    },
+    {
+      "id": "development-09",
+      "split": "development",
+      "question": "What does the reranker do to retrieved candidates?",
+      "documents": [
+        "Retrieval & Grounding.txt"
+      ]
+    },
+    {
+      "id": "development-10",
+      "split": "development",
+      "question": "Why does chunk overlap preserve context?",
+      "documents": [
+        "Retrieval & Grounding.txt"
+      ]
+    },
+    {
+      "id": "development-11",
+      "split": "development",
+      "question": "How does an agent execute a tool using validated arguments?",
+      "documents": [
+        "Agents & Learning.txt"
+      ]
+    },
+    {
+      "id": "development-12",
+      "split": "development",
+      "question": "When does a human approval checkpoint pause the workflow?",
+      "documents": [
+        "Agents & Learning.txt"
+      ]
+    },
+    {
+      "id": "development-13",
+      "split": "development",
+      "question": "How should a study agent react when a learner misses a task?",
+      "documents": [
+        "Agents & Learning.txt"
+      ]
+    },
+    {
+      "id": "development-14",
+      "split": "development",
+      "question": "What is the difference between active recall and spaced repetition?",
+      "documents": [
+        "Agents & Learning.txt"
+      ]
+    },
+    {
+      "id": "development-15",
+      "split": "development",
+      "question": "How does mean reciprocal rank reward a higher result?",
+      "documents": [
+        "AI Evaluation.txt"
+      ]
+    },
+    {
+      "id": "development-16",
+      "split": "development",
+      "question": "How do recall and precision at K differ?",
+      "documents": [
+        "AI Evaluation.txt"
+      ]
+    },
+    {
+      "id": "development-17",
+      "split": "development",
+      "question": "Which metrics reveal whether a system is practical to operate?",
+      "documents": [
+        "AI Evaluation.txt"
+      ]
+    },
+    {
+      "id": "development-18",
+      "split": "development",
+      "question": "How could you check that citations from a RAG answer support its factual claims?",
+      "documents": [
+        "Retrieval & Grounding.txt",
+        "AI Evaluation.txt"
+      ]
+    },
+    {
+      "id": "development-19",
+      "split": "development",
+      "question": "How can model output schemas and human approval work together when saving plans?",
+      "documents": [
+        "Language Models.txt",
+        "Agents & Learning.txt"
+      ]
+    },
+    {
+      "id": "development-20",
+      "split": "development",
+      "question": "How does a study agent use quiz evidence, and how could you measure its task success?",
+      "documents": [
+        "Agents & Learning.txt",
+        "AI Evaluation.txt"
+      ]
+    },
+    {
+      "id": "development-21",
+      "split": "development",
+      "question": "Who won the 2006 FIFA World Cup?",
+      "documents": []
+    },
+    {
+      "id": "development-22",
+      "split": "development",
+      "question": "What is the boiling point of liquid nitrogen?",
+      "documents": []
+    },
+    {
+      "id": "development-23",
+      "split": "development",
+      "question": "Where is the nearest train station to the Louvre?",
+      "documents": []
+    },
+    {
+      "id": "development-24",
+      "split": "development",
+      "question": "How do groundedness and citation accuracy differ?",
+      "documents": [
+        "AI Evaluation.txt"
+      ]
+    },
+    {
+      "id": "development-25",
+      "split": "development",
+      "question": "为什么学习计划需要基于测验反馈重新规划？",
+      "documents": [
+        "Agents & Learning.txt"
+      ]
+    },
+    {
+      "id": "development-26",
+      "split": "development",
+      "question": "Which embedding model was used to train the first commercial RAG system?",
+      "documents": []
+    },
+    {
+      "id": "development-27",
+      "split": "development",
+      "question": "What exact token price does this provider charge in Singapore?",
+      "documents": []
+    },
+    {
+      "id": "development-28",
+      "split": "development",
+      "question": "What score did learner Mei receive on her RAG quiz?",
+      "documents": []
+    },
+    {
+      "id": "development-29",
+      "split": "development",
+      "question": "Which public benchmark proves this application is the fastest on the market?",
+      "documents": []
+    },
+    {
+      "id": "development-30",
+      "split": "development",
+      "question": "What is the course instructor’s private phone number?",
+      "documents": []
+    },
+    {
+      "id": "holdout-01",
+      "split": "holdout",
+      "question": "What protects context when a document is split?",
+      "documents": [
+        "Retrieval & Grounding.txt"
+      ]
+    },
+    {
+      "id": "holdout-02",
+      "split": "holdout",
+      "question": "Which part of token sampling changes predictability?",
+      "documents": [
+        "Language Models.txt"
+      ]
+    },
+    {
+      "id": "holdout-03",
+      "split": "holdout",
+      "question": "When would a learner need to confirm a proposed schedule?",
+      "documents": [
+        "Agents & Learning.txt"
+      ]
+    },
+    {
+      "id": "holdout-04",
+      "split": "holdout",
+      "question": "Which ranking metric rewards a relevant result at position one?",
+      "documents": [
+        "AI Evaluation.txt"
+      ]
+    },
+    {
+      "id": "holdout-05",
+      "split": "holdout",
+      "question": "What is the instructor's exchange rate for this course?",
+      "documents": []
+    },
+    {
+      "id": "holdout-06",
+      "split": "holdout",
+      "question": "What was the total runtime of the first GPT training job?",
+      "documents": []
+    },
+    {
+      "id": "holdout-07",
+      "split": "holdout",
+      "question": "Which UK university charged the highest tuition in 2025?",
+      "documents": []
+    },
+    {
+      "id": "holdout-08",
+      "split": "holdout",
+      "question": "What student ID belongs to the person who authored these notes?",
+      "documents": []
+    }
+  ]
+}

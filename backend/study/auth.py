@@ -13,6 +13,7 @@ COOKIE = "study_workspace"
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.getenv("SUPABASE_ANON_KEY", "")
 SUPABASE_STORAGE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+AUTH_REDIRECT_URL = os.getenv("STUDY_AUTH_REDIRECT_URL", "")
 SUPABASE_BUCKET = os.getenv("SUPABASE_STORAGE_BUCKET", "")
 SUPABASE_AUTH = bool(SUPABASE_URL and SUPABASE_KEY)
 SUPABASE_STORAGE = bool(SUPABASE_URL and SUPABASE_STORAGE_KEY and SUPABASE_BUCKET)
@@ -92,6 +93,7 @@ def external_auth(email, password, signup):
     endpoint = "signup" if signup else "token?grant_type=password"
     try:
         response = httpx.post(f"{SUPABASE_URL}/auth/v1/{endpoint}", headers={"apikey": SUPABASE_KEY},
+                              params={"redirect_to": AUTH_REDIRECT_URL} if signup and AUTH_REDIRECT_URL else None,
                               json={"email": email, "password": password}, timeout=12)
         if response.status_code in {400, 401, 422}:
             raise HTTPException(401, "Supabase could not authenticate this account")

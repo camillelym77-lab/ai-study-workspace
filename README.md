@@ -40,6 +40,10 @@ npm --prefix web run test:e2e
 
 Set `STUDY_TEST_POSTGRES` to a disposable database with pgvector to enable the PostgreSQL integration test. It creates and removes a uniquely named test schema. The GitHub Actions workflow runs the SQLite and PostgreSQL API checks, builds the web app, and exercises the production build in Chromium.
 
+### Protected cloud Preview
+
+Use the [cloud setup checklist](docs/cloud-preview.md) for Vercel, Render, Supabase, and the HTTPS model service. See the [acceptance matrix](docs/release-acceptance.md) for tested and remaining capabilities.
+
 ### Deploy
 
 See the [Preview and rollback runbook](docs/deployment.md), [delivery evidence](docs/delivery.md), and [portfolio walkthrough](docs/portfolio.md).

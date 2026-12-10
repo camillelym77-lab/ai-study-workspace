@@ -1,4 +1,5 @@
-from math import log2
+from collections import Counter
+from math import ceil, log2
 from hashlib import sha256
 import os
 from datetime import date, timedelta
@@ -78,13 +79,18 @@ def run_benchmark(conn, course_id, cases, use_provider):
         refusal_cases = [row for row in details if not row["expected"]]
         summary = {key: round(mean(row[key] for row in metrics), 4) if metrics else None
                    for key in ("recall_at_5", "precision_at_5", "mrr", "ndcg_at_5")}
+        elapsed = sorted(row["ms"] for row in details)
         summary.update(
+            mode_counts=dict(Counter(row["mode"] for row in details)),
             citation_label_precision=round(mean(values), 4) if values else None,
             reference_term_coverage=round(mean(term_values), 4) if term_values else None,
             answerability_accuracy=round(mean(row["answerability_correct"] for row in details), 4),
             refusal_accuracy=round(mean(row["answerability_correct"] for row in refusal_cases), 4) if refusal_cases else None,
-            average_ms=round(mean(row["ms"] for row in details), 2), tokens=total_tokens,
+            average_ms=round(mean(elapsed), 2),
+            p95_ms=elapsed[max(0, ceil(0.95 * len(elapsed)) - 1)],
+            tokens=total_tokens,
             estimated_cost_usd=round(sum(costs), 8) if costs else None,
+            mean_estimated_cost_per_case_usd=round(sum(costs) / len(elapsed), 8) if costs else None,
         )
         reports.append({"strategy": strategy, "engine": engine, "metrics": summary, "cases": details})
     today = date.today()
@@ -102,7 +108,7 @@ def run_benchmark(conn, course_id, cases, use_provider):
         "trace_contains_tool_results": any(step["name"] == "retrieve_documents" and step["status"] == "completed"
                                            for step in agent_trace.steps),
     }
-    agent = {"checks": checks, "passing_rate": round(mean(checks.values()), 4),
+    agent = {"checks": checks, "draft_mode": plan["mode"], "approval_exercised": False, "passing_rate": round(mean(checks.values()), 4),
              "ms": round((perf_counter() - agent_started) * 1000, 2), "tokens": agent_trace.tokens,
              "estimated_cost_usd": agent_trace.cost()}
     for key, value in agent_trace.tokens.items():

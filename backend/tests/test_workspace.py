@@ -331,3 +331,18 @@ def test_answer_with_unmatched_provider_claim_is_refused(client, monkeypatch):
     assert response.json()["result"]["mode"] == "insufficient"
     response = client.post(path + "/ask", json={"question": "Who won the 2006 FIFA World Cup?"})
     assert response.json()["result"]["mode"] == "insufficient"
+
+
+@pytest.mark.parametrize("strategy", ["tfidf", "dense", "hybrid", "hybrid_rerank"])
+def test_verbatim_request_has_deterministic_citation_and_refusal(client, strategy):
+    path = open_demo(client)
+    answer = client.post(path + "/ask", json={
+        "question": "Quote the source sentence that explains what hybrid search combines.", "strategy": strategy,
+    }).json()["result"]
+    assert answer["mode"] == "extractive"
+    assert answer["answer"] == "Hybrid search combines keyword matching with vector similarity. [1]"
+    assert answer["citations"][0]["document"] == "Retrieval & Grounding.txt"
+    answer = client.post(path + "/ask", json={
+        "question": "Quote the result that proves hybrid search guarantees perfect recall.", "strategy": strategy,
+    }).json()["result"]
+    assert answer["mode"] == "insufficient"

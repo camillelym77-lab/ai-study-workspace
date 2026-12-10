@@ -1,4 +1,5 @@
 import json
+import hmac
 import os
 import re
 import sqlite3
@@ -7,9 +8,12 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import PurePath
 from time import perf_counter
 from typing import Annotated, Literal
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import psycopg
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.responses import JSONResponse
+
 from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
@@ -128,14 +132,36 @@ def create_demo(conn, user_id):
             indexing.enqueue(conn, document_id, data, "eng", 500)
 
 
+PREVIEW_PROXY_KEY = os.getenv("STUDY_PREVIEW_PROXY_KEY", "")
+WEB_ORIGINS = [origin.strip().rstrip("/") for origin in os.getenv("STUDY_WEB_ORIGINS", "").split(",") if origin.strip()]
+
+
+def validate_hosted_config():
+    db.assert_runtime_role("studypilot_app")
+    if not all((auth.SUPABASE_AUTH, auth.SUPABASE_STORAGE, auth.SECURE, ai.API_KEY, indexing.enabled())):
+        raise RuntimeError("Configure Supabase, secure session cookies, model access, and the indexing queue")
+    if not WEB_ORIGINS or any(
+        urlsplit(origin).scheme != "https" or not urlsplit(origin).hostname
+        or urlsplit(origin).path or urlsplit(origin).query for origin in WEB_ORIGINS
+    ):
+        raise RuntimeError("Configure exact authorized HTTPS browser origins")
+    if not auth.AUTH_REDIRECT_URL or auth.AUTH_REDIRECT_URL.partition("?")[0].rstrip("/") not in WEB_ORIGINS:
+        raise RuntimeError("Auth redirect must target an authorized browser origin")
+    if len(PREVIEW_PROXY_KEY) < 32:
+        raise RuntimeError("Configure a randomly generated private Preview proxy key of at least 32 characters")
+    ai.validate_remote_endpoints()
+
+
 @asynccontextmanager
 async def lifespan(app):
-    if os.getenv("STUDY_REQUIRE_DEPLOYMENT_CONFIG") == "1":
-        await run_in_threadpool(db.assert_runtime_role, "studypilot_app")
-        if not all((auth.SUPABASE_AUTH, auth.SUPABASE_STORAGE, auth.SECURE, ai.API_KEY, indexing.enabled())):
-            raise RuntimeError("Configure Supabase, secure session cookies, model access, and the indexing queue")
-    await run_in_threadpool(db.initialize)
-    yield
+    await run_in_threadpool(db.open_pool)
+    try:
+        if os.getenv("STUDY_REQUIRE_DEPLOYMENT_CONFIG") == "1":
+            await run_in_threadpool(validate_hosted_config)
+        await run_in_threadpool(db.initialize)
+        yield
+    finally:
+        await run_in_threadpool(db.close_pool)
 
 
 @api.get("/health")
@@ -145,6 +171,24 @@ def health():
     return {"status": "ok", "database": "postgres+pgvector" if db.POSTGRES else "sqlite",
             "model_configured": bool(ai.API_KEY), "supabase_auth": auth.SUPABASE_AUTH,
             "storage": "supabase" if auth.SUPABASE_STORAGE else "database"}
+
+
+@api.get("/ready")
+def ready():
+    """Cheap local readiness. Live provider probes run independently of platform health checks."""
+    try:
+        with db.connection() as conn:
+            expected = {migration.stem for migration, _ in db.migrations()}
+            present = {row["version"] for row in db.many(conn, "SELECT version FROM schema_migrations")}
+            if not expected or not expected <= present:
+                return JSONResponse({"status": "unavailable", "component": "migrations"}, status_code=503)
+            if os.getenv("STUDY_READINESS_WORKER") == "1":
+                worker = db.one(conn, "SELECT heartbeat FROM worker_readiness WHERE name='ingestion'")
+                if not worker or datetime.now(timezone.utc).timestamp() - worker["heartbeat"] > 45:
+                    return JSONResponse({"status": "unavailable", "component": "worker"}, status_code=503)
+    except Exception:
+        return JSONResponse({"status": "unavailable", "component": "database"}, status_code=503)
+    return {"status": "ready"}
 
 
 @api.post("/session/demo", status_code=201)
@@ -455,17 +499,19 @@ def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool =
         auth.owned_course(conn, course_id, user)
         auth.charge(conn, user, 2)
         trace = ai.Trace("Replanning" if replan else "Learning plan")
+        parent = None
+        if replan:
+            parent = db.one(conn, """SELECT id FROM plans WHERE course_id=? AND status='approved'
+                                     ORDER BY created DESC, id DESC LIMIT 1""", (course_id,))
+            if not parent:
+                raise HTTPException(409, "Approve an initial plan before replanning")
         plan_id = db.uid()
         with checkpoints.open_saver() as saver:
             result = learning.build_plan(conn, course_id, payload.goal, payload.start.isoformat(),
                                          payload.deadline.isoformat(), payload.minutes_per_day, trace,
                                          saver=saver, plan_id=plan_id)
         result["replan"] = replan
-        if replan:
-            parent = db.one(conn, """SELECT id FROM plans WHERE course_id=? AND status='approved'
-                                     ORDER BY created DESC LIMIT 1""", (course_id,))
-            if not parent:
-                raise HTTPException(409, "Approve an initial plan before replanning")
+        if parent:
             result["previous_plan_id"] = parent["id"]
             result["replaces"] = db.many(conn, """SELECT title,topic,day,minutes FROM tasks
                                     WHERE course_id=? AND plan_id=? AND day>=? AND done=0 ORDER BY day,id""",
@@ -485,6 +531,8 @@ def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User)
             db.run(conn, "BEGIN IMMEDIATE")
         auth.owned_course(conn, course_id, user)
         lock = " FOR UPDATE" if db.POSTGRES else ""
+        if db.POSTGRES:
+            db.one(conn, "SELECT id FROM courses WHERE id=? FOR UPDATE", (course_id,))
         plan = db.one(conn, "SELECT * FROM plans WHERE id=? AND course_id=?" + lock, (plan_id, course_id))
         if not plan:
             raise HTTPException(404, "Plan not found")
@@ -493,6 +541,11 @@ def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User)
         content = json.loads(plan["payload"])
         status = "approved" if payload.action == "approve" else "rejected"
         if status == "approved":
+            if content.get("previous_plan_id"):
+                active = db.one(conn, """SELECT id FROM plans WHERE course_id=? AND status='approved'
+                                        ORDER BY created DESC, id DESC LIMIT 1""", (course_id,))
+                if not active or active["id"] != content["previous_plan_id"]:
+                    raise HTTPException(409, "The approved plan has changed. Create a new replan.")
             tasks = [item.model_dump(mode="json") for item in payload.tasks] if payload.tasks is not None else content["tasks"]
             validation = learning.validate_constraints(tasks, content["start"], content["deadline"],
                                                        content["minutes_per_day"])
@@ -724,3 +777,22 @@ def add_feedback(course_id: str, payload: Feedback, user: User):
 
 app = FastAPI(title="AI Study Workspace", version="2.0", lifespan=lifespan)
 app.include_router(api)
+
+if WEB_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware, allow_origins=WEB_ORIGINS, allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type"],
+    )
+
+
+@app.middleware("http")
+async def require_trusted_origin(request, call_next):
+    path = request.url.path
+    if (PREVIEW_PROXY_KEY and path.startswith("/api/") and path not in {"/api/health", "/api/ready"}):
+        provided = request.headers.get("x-study-preview-key", "")
+        if not hmac.compare_digest(provided.encode(), PREVIEW_PROXY_KEY.encode()):
+            return JSONResponse({"detail": "Preview gateway authentication required"}, status_code=403)
+    origin = request.headers.get("origin")
+    if WEB_ORIGINS and origin and request.method not in {"GET", "HEAD", "OPTIONS"} and origin not in WEB_ORIGINS:
+        return JSONResponse({"detail": "Browser origin is not permitted"}, status_code=403)
+    return await call_next(request)

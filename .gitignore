@@ -11,3 +11,5 @@ web/next-env.d.ts
 *.tsbuildinfo
 playwright-report/
 test-results/
+/deploy/inference/models/
+/deploy/inference/secrets/

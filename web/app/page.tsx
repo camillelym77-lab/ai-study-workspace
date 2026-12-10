@@ -56,6 +56,9 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("auth") === "confirmed" && window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
     const controller = new AbortController();
     request<Health>("/health", { signal: controller.signal }).then(setHealth).catch(() => {});
     request<Session>("/session", { signal: controller.signal })

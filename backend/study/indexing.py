@@ -1,5 +1,7 @@
 import hashlib
 import os
+import logging
+from threading import Thread, Event
 import time
 
 from . import ai, auth, benchmark_worker, db, documents
@@ -104,18 +106,48 @@ def run_one():
     return True
 
 
+def heartbeat():
+    with db.connection() as conn:
+        db.run(conn, """INSERT INTO worker_readiness (name,heartbeat) VALUES ('ingestion',?)
+                        ON CONFLICT(name) DO UPDATE SET heartbeat=excluded.heartbeat""", (int(time.time()),))
+
+
+def run_heartbeat(stop):
+    while not stop.is_set():
+        try:
+            heartbeat()
+        except Exception:
+            logging.warning("Worker readiness heartbeat failed")
+        stop.wait(10)
+
+
 def main():
-    if db.POSTGRES and os.getenv("STUDY_WORKER_DATABASE_URL"):
+    if os.getenv("STUDY_WORKER_DATABASE_URL"):
         db.DATABASE_URL = os.environ["STUDY_WORKER_DATABASE_URL"]
-    db.assert_runtime_role("studypilot_worker")
-    db.initialize()
-    if os.getenv("STUDY_REQUIRE_DEPLOYMENT_CONFIG") == "1" and not (ai.API_KEY and auth.SUPABASE_STORAGE):
-        raise RuntimeError("Configure the worker embedding provider and private Storage access")
-    while True:
-        indexed = run_one()
-        evaluated = benchmark_worker.run_one()
-        if not indexed and not evaluated:
-            time.sleep(1)
+        db.POSTGRES = True
+    db.open_pool()
+    stop = Event()
+    monitor = None
+    try:
+        db.assert_runtime_role("studypilot_worker")
+        db.initialize()
+        if os.getenv("STUDY_REQUIRE_DEPLOYMENT_CONFIG") == "1":
+            if not (ai.API_KEY and auth.SUPABASE_STORAGE):
+                raise RuntimeError("Configure hosted models and private Storage access for the worker")
+            ai.validate_remote_endpoints()
+        heartbeat()
+        monitor = Thread(target=run_heartbeat, args=(stop,), daemon=True)
+        monitor.start()
+        while True:
+            indexed = run_one()
+            evaluated = benchmark_worker.run_one()
+            if not indexed and not evaluated:
+                time.sleep(1)
+    finally:
+        stop.set()
+        if monitor is not None:
+            monitor.join(timeout=10)
+        db.close_pool()
 
 
 if __name__ == "__main__":

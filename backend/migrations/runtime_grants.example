@@ -13,3 +13,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON chunks, document_index TO studypilot_wor
 GRANT SELECT ON attempts, tasks TO studypilot_worker;
 GRANT SELECT, UPDATE ON benchmark_jobs TO studypilot_worker;
 GRANT INSERT ON benchmarks, traces TO studypilot_worker;
+GRANT SELECT ON worker_readiness TO studypilot_app;
+GRANT SELECT, INSERT, UPDATE ON worker_readiness TO studypilot_worker;

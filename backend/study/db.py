@@ -24,13 +24,50 @@ def encode(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False)
 
 
+_pool = None
+
+
+def open_pool():
+    global _pool
+    maximum = int(os.getenv("STUDY_DB_POOL_MAX_SIZE", "0"))
+    if not POSTGRES or not maximum:
+        return
+    if maximum < 2:
+        raise RuntimeError("The PostgreSQL pool must support at least two connections")
+    from psycopg.rows import dict_row
+    from psycopg_pool import ConnectionPool
+
+    pool = ConnectionPool(
+        DATABASE_URL, min_size=1, max_size=maximum, timeout=8,
+        kwargs={"row_factory": dict_row, "prepare_threshold": None}, open=False,
+    )
+    pool.open()
+    try:
+        pool.wait(timeout=12)
+    except Exception:
+        pool.close()
+        raise
+    _pool = pool
+
+
+def close_pool():
+    global _pool
+    if _pool is not None:
+        _pool.close()
+        _pool = None
+
+
 @contextmanager
 def connection():
     if POSTGRES:
+        if _pool is not None:
+            with _pool.connection() as conn:
+                yield conn
+            return
         import psycopg
         from psycopg.rows import dict_row
 
-        with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        with psycopg.connect(DATABASE_URL, row_factory=dict_row, prepare_threshold=None) as conn:
             yield conn
         return
 

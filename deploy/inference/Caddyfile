@@ -1,0 +1,13 @@
+{$MODEL_DOMAIN} {
+    handle /chat/v1/chat/completions {
+        uri strip_prefix /chat
+        reverse_proxy chat:8080
+    }
+    handle /embed/v1/embeddings {
+        uri strip_prefix /embed
+        reverse_proxy embed:8080
+    }
+    handle {
+        respond 404
+    }
+}
