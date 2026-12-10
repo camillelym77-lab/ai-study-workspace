@@ -26,7 +26,16 @@ TYPES = {
 }
 
 
+class OcrError(ValueError):
+    pass
+
+
+OCR_LANGUAGE = re.compile(r"[a-z]{3}(?:_[a-z]{3,5})?(?:\+[a-z]{3}(?:_[a-z]{3,5})?){0,2}")
+
+
 def ocr(data, language):
+    if not OCR_LANGUAGE.fullmatch(language):
+        raise OcrError("Choose a valid OCR language")
     with Image.open(io.BytesIO(data)) as image:
         if image.width * image.height > 25_000_000:
             raise ValueError("Image is too large for OCR")
@@ -40,8 +49,11 @@ def ocr(data, language):
                     env={**os.environ, "OMP_THREAD_LIMIT": "1"},
                 )
             except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
-                raise ValueError("OCR is unavailable or could not process this page") from exc
-    return result.stdout.decode("utf-8", errors="replace")
+                raise OcrError(f"OCR with {language} failed. Check the installed language pack and retry.") from exc
+    text = result.stdout.decode("utf-8", errors="replace")
+    if not text.strip():
+        raise OcrError("OCR found no text. Try a clearer scan or a different language.")
+    return text
 
 
 def validate_archive(data):
@@ -55,6 +67,11 @@ def validate_archive(data):
 
 
 def extract(name, data, language="eng"):
+    mime, chunks, _ = extract_detailed(name, data, language)
+    return mime, chunks
+
+
+def extract_detailed(name, data, language="eng"):
     extension = Path(name).suffix.lower()
     mime = TYPES.get(extension)
     if not mime:
@@ -62,6 +79,7 @@ def extract(name, data, language="eng"):
     if not data or len(data) > MAX_UPLOAD:
         raise ValueError("Each file must be between 1 byte and 12 MB")
 
+    warnings = []
     if extension == ".txt":
         sections = [("Text", data.decode("utf-8-sig"))]
     elif extension == ".pdf":
@@ -76,7 +94,11 @@ def extract(name, data, language="eng"):
                     scanned_pages += 1
                     if scanned_pages > 12:
                         raise ValueError("A PDF can contain up to 12 scanned pages per upload")
-                    text = ocr(page.get_pixmap(dpi=150).tobytes("png"), language)
+                    try:
+                        text = ocr(page.get_pixmap(dpi=180).tobytes("png"), language)
+                    except OcrError as error:
+                        warnings.append(f"Page {index + 1}: {error}")
+                        continue
                 sections.append((f"Page {index + 1}", text))
     elif extension in {".docx", ".pptx"}:
         validate_archive(data)
@@ -118,6 +140,8 @@ def extract(name, data, language="eng"):
             if stop == len(clean):
                 break
             start = stop - 120
+    if not chunks and warnings:
+        raise OcrError(" ".join(warnings[:3]))
     if not chunks:
         raise ValueError("No readable text was found")
-    return mime, chunks
+    return mime, chunks, warnings

@@ -63,6 +63,8 @@ export function SourceDialog({ source, courseId, selected, close }: {
       <a className="button secondary small" href={`/api/courses/${courseId}/documents/${source.id}/original`}>
         <ArrowDownToLine size={15} />Download original
       </a>
+      {selected && !source.passages.some(passage => passage.id === selected) &&
+        <p className="muted" role="status">This cited passage changed during reindexing. Review the original document below.</p>}
       <div className="passages">
         {source.passages.map(passage => <article key={passage.id} ref={selected === passage.id ? highlighted : null}
           className={selected === passage.id ? "highlight" : ""}>

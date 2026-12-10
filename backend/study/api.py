@@ -368,7 +368,7 @@ def import_one(conn, course_id, file_name, data, mime, passages, use_external_st
 @api.post("/courses/{course_id}/documents", status_code=201)
 def add_documents(course_id: str, user: User, files: Annotated[list[UploadFile], File()],
                   language: Annotated[str, Form()] = "eng"):
-    if not 1 <= len(files) <= 8 or not re.fullmatch(r"[a-z]{3}(?:_[a-z]{3,5})?(?:\+[a-z]{3}(?:_[a-z]{3,5})?){0,2}", language):
+    if not 1 <= len(files) <= 8 or not documents.OCR_LANGUAGE.fullmatch(language):
         raise HTTPException(422, "Upload one to eight files and choose a valid OCR language")
     with db.connection() as conn:
         auth.owned_course(conn, course_id, user)
@@ -397,9 +397,17 @@ def add_documents(course_id: str, user: User, files: Annotated[list[UploadFile],
                 results.append({**item, "status": "queued"})
                 continue
             try:
-                mime, passages = documents.extract(name, data, language)
+                mime, passages, warnings = documents.extract_detailed(name, data, language)
                 if len(passages) > remaining:
                     raise ValueError("This upload would exceed the course’s passage limit")
+            except documents.OcrError as exc:
+                mime = documents.TYPES[PurePath(name).suffix.lower()]
+                item = import_one(conn, course_id, name, data, mime, [], use_external_storage=False)
+                indexing.enqueue(conn, item["id"], data, language, 500 if user["demo"] else 2000)
+                db.run(conn, "UPDATE document_index SET status='failed', error=? WHERE document_id=?",
+                       (str(exc), item["id"]))
+                results.append({**item, "status": "failed", "error": str(exc)})
+                continue
             except Exception as exc:
                 # Parser-specific exception text can contain internal filenames.
                 failed.append({"name": name, "detail": str(exc) if isinstance(exc, ValueError)
@@ -407,22 +415,34 @@ def add_documents(course_id: str, user: User, files: Annotated[list[UploadFile],
                 continue
             item = import_one(conn, course_id, name, data, mime, passages,
                               use_external_storage=auth.SUPABASE_STORAGE and not user["demo"])
+            if warnings:
+                indexing.enqueue(conn, item["id"], data, language, 500 if user["demo"] else 2000)
+                detail = " ".join(warnings[:3])
+                db.run(conn, "UPDATE document_index SET status='partial', error=? WHERE document_id=?",
+                       (detail, item["id"]))
+                item.update(status="partial", error=detail)
             results.append(item)
             remaining -= item["passages"]
         return {"documents": results, "errors": failed}
 
 
 @api.post("/courses/{course_id}/documents/{document_id}/retry", status_code=202)
-def retry_index(course_id: str, document_id: str, user: User):
+def retry_index(course_id: str, document_id: str, user: User, background: BackgroundTasks,
+                language: str | None = None):
+    if language is not None and not documents.OCR_LANGUAGE.fullmatch(language):
+        raise HTTPException(422, "Choose a valid OCR language")
     with db.connection() as conn:
         auth.owned_course(conn, course_id, user)
         if not db.one(conn, "SELECT id FROM documents WHERE id=? AND course_id=?", (document_id, course_id)):
             raise HTTPException(404, "Document not found")
-        updated = db.run(conn, """UPDATE document_index SET status='queued', attempts=0, available=0, error=NULL
-                                 WHERE document_id=? AND status='failed'""", (document_id,))
+        updated = db.run(conn, """UPDATE document_index SET status='queued', attempts=0, available=0, error=NULL,
+                                 language=COALESCE(?, language) WHERE document_id=? AND status IN ('failed','partial')""",
+                         (language, document_id))
         if not updated.rowcount:
             raise HTTPException(409, "Only failed indexing jobs can be retried")
         auth.charge(conn, user)
+    if not indexing.enabled():
+        background.add_task(indexing.run_one, document_id)
     return {"status": "queued"}
 
 

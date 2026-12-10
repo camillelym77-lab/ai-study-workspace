@@ -21,7 +21,7 @@ def enqueue(conn, document_id, data, language, passage_limit):
            (document_id, language, hashlib.sha256(data).hexdigest(), passage_limit))
 
 
-def claim(conn, timestamp):
+def claim(conn, timestamp, document_id=None):
     if not db.POSTGRES:
         db.run(conn, "BEGIN IMMEDIATE")
     db.run(conn, """UPDATE document_index SET status='failed', lease=NULL, lease_until=NULL,
@@ -29,11 +29,12 @@ def claim(conn, timestamp):
                    WHERE status='processing' AND lease_until<=? AND attempts>=?""",
            (timestamp, MAX_ATTEMPTS))
     lock = " FOR UPDATE SKIP LOCKED" if db.POSTGRES else ""
+    scope = " AND document_id=?" if document_id else ""
+    parameters = (MAX_ATTEMPTS, timestamp, timestamp, document_id) if document_id else (MAX_ATTEMPTS, timestamp, timestamp)
     job = db.one(conn, """SELECT document_id,language,sha256,passage_limit,attempts FROM document_index
                          WHERE attempts<? AND ((status='queued' AND available<=?)
                              OR (status='processing' AND lease_until<=?))
-                         ORDER BY available,document_id LIMIT 1""" + lock,
-                 (MAX_ATTEMPTS, timestamp, timestamp))
+                         """ + scope + " ORDER BY available,document_id LIMIT 1" + lock, parameters)
     if not job:
         return None
     job.update(lease=db.uid(), attempts=job["attempts"] + 1)
@@ -43,10 +44,10 @@ def claim(conn, timestamp):
     return job
 
 
-def finish(conn, job, document, passages, vectors):
-    touched = db.run(conn, """UPDATE document_index SET status='indexed', lease=NULL, lease_until=NULL, error=NULL
+def finish(conn, job, document, passages, vectors, warnings=()):
+    touched = db.run(conn, """UPDATE document_index SET status=?, lease=NULL, lease_until=NULL, error=?
                              WHERE document_id=? AND lease=? AND status='processing'""",
-                     (job["document_id"], job["lease"]))
+                     ("partial" if warnings else "indexed", " ".join(warnings[:3]) or None, job["document_id"], job["lease"]))
     if not touched.rowcount:
         return
     if db.POSTGRES:
@@ -56,9 +57,11 @@ def finish(conn, job, document, passages, vectors):
                    (document["course_id"], job["document_id"]))
     if count["passages"] + len(passages) > job["passage_limit"]:
         raise ValueError("This file would exceed the course passage limit")
+    existing = {(row["location"], row["text"]): row["id"] for row in db.many(
+        conn, "SELECT id,location,text FROM chunks WHERE document_id=? ORDER BY position DESC", (job["document_id"],))}
     db.run(conn, "DELETE FROM chunks WHERE document_id=?", (job["document_id"],))
     for position, (location, text) in enumerate(passages, 1):
-        chunk_id = db.uid()
+        chunk_id = existing.pop((location, text), None) or db.uid()
         embedding = db.encode(vectors[position - 1]) if vectors is not None else None
         db.run(conn, """INSERT INTO chunks (id,document_id,location,position,text,embedding_json,embedding_model)
                         VALUES (?,?,?,?,?,?,?)""",
@@ -80,9 +83,9 @@ def fail(conn, job, error):
             job["document_id"], job["lease"]))
 
 
-def run_one():
+def run_one(document_id=None):
     with db.connection() as conn:
-        job = claim(conn, int(time.time()))
+        job = claim(conn, int(time.time()), document_id)
     if job is None:
         return False
     try:
@@ -94,12 +97,12 @@ def run_one():
                 else bytes(document["original"]))
         if hashlib.sha256(data).hexdigest() != job["sha256"]:
             raise ValueError("Stored file failed the integrity check")
-        _, passages = documents.extract(document["name"], data, job["language"])
+        _, passages, warnings = documents.extract_detailed(document["name"], data, job["language"])
         vectors = ai.embeddings([text for _, text in passages]) if ai.API_KEY else None
         if db.POSTGRES and vectors is None:
             raise ai.ModelError("An embedding provider is required for PostgreSQL indexing")
         with db.connection() as conn:
-            finish(conn, job, document, passages, vectors)
+            finish(conn, job, document, passages, vectors, warnings)
     except Exception as error:
         with db.connection() as conn:
             fail(conn, job, error)

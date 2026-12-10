@@ -1,5 +1,5 @@
 export type Course = { id: string; name: string };
-export type Document = { id: string; name: string; mime: string; passages: number; status?: "queued" | "processing" | "indexed" | "failed"; error?: string | null };
+export type Document = { id: string; name: string; mime: string; passages: number; status?: "queued" | "processing" | "indexed" | "failed" | "partial"; error?: string | null };
 export type Citation = {
   id: string; document_id: string; document: string; location: string; text: string;
   number?: number; score?: number;

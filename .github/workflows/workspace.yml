@@ -40,7 +40,7 @@ jobs:
       - name: Install Python and OCR
         run: |
           sudo apt-get update
-          sudo apt-get install -y tesseract-ocr
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-chi-sim fonts-noto-cjk
           python -m pip install -r backend/requirements.txt
       - name: Test API
         env:

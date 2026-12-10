@@ -72,7 +72,7 @@ export function Library({ workspace, api, execute, refresh, busy, openDocument }
   }, [indexing, refresh]);
 
   async function retry(id: string) {
-    await execute(() => api(`/documents/${id}/retry`, { method: "POST" }));
+    await execute(() => api(`/documents/${id}/retry?language=${encodeURIComponent(language)}`, { method: "POST" }));
     await refresh();
   }
 
@@ -128,7 +128,7 @@ export function Library({ workspace, api, execute, refresh, busy, openDocument }
               ? doc.error ? `${doc.status}: ${doc.error}` : doc.status
               : `${doc.passages} ${doc.passages === 1 ? "passage" : "passages"}`}</span>
           </button>
-          {doc.status === "failed" && <button type="button" className="button secondary small" disabled={busy}
+          {(doc.status === "failed" || doc.status === "partial") && <button type="button" className="button secondary small" disabled={busy}
             onClick={() => void retry(doc.id)}>Retry indexing</button>}
           <a href={`/api/courses/${workspace.id}/documents/${doc.id}/original`} className="icon-button" title="Download original" aria-label={`Download ${doc.name}`}><ArrowDownToLine size={17} /></a>
           {confirm === doc.id
