@@ -1,0 +1,28 @@
+{
+  "version": "bilingual-v1.0.0",
+  "labels": "Author-written references. Independent human grading pending.",
+  "corpus": {
+    "Harbor collection.txt": "采样方案规定，每四小时记录一次海湾水温。遇到盐雾时，传感器外部使用防护罩。湾口站点的主要观察指标是浊度。",
+    "Harbor analysis.txt": "Harbor analysts review turbidity first. The orange indicator signals that a water sample requires a repeat measurement. An orange indicator does not imply contamination.",
+    "Archive review.txt": "藏书馆的修复流程采用低温干燥。湿度异常时先记录时间，再联系值班管理员。书页上的浅色痕迹通常与潮气有关。",
+    "Archive operations.txt": "The archive usually closes on Mondays. Emergency access requires permission from the duty supervisor. The reading area and restoration room operate under different rules.",
+    "Training guide.txt": "In this exercise, a learner drafts an outline before peer feedback. The reviewer comments on the evidence before suggesting changes. The final rubric covers clarity and evidence.",
+    "园区交通.txt": "园区的东门仅供步行者使用。访客自行车应停在南门旁的公共停车区。园区接驳车在西门停靠。"
+  },
+  "cases": [
+    {"id":"D01","split":"development","question":"多久记录一次海湾水温？","references":[["Harbor collection.txt","Text"]],"answer":"每四小时记录一次。","terms":[["四小时","4小时","four hours"]]},
+    {"id":"D02","split":"development","question":"What does the orange indicator require?","references":[["Harbor analysis.txt","Text"]],"answer":"Repeat the water-sample measurement.","terms":[["repeat","重测","重新测量"]]},
+    {"id":"D03","split":"development","question":"哪一天通常闭馆？","references":[["Archive operations.txt","Text"]],"answer":"周一。","terms":[["周一","星期一","Monday"]]},
+    {"id":"D04","split":"development","question":"Which office prints the annual archive attendance figures?","references":[],"answer":null,"terms":[]},
+    {"id":"D05","split":"development","question":"Which indicator is observed at the harbor entrance and which metric gets reviewed first?","references":[["Harbor collection.txt","Text"],["Harbor analysis.txt","Text"]],"answer":"Both refer to turbidity.","terms":[["turbidity","浊度"]]},
+    {"id":"D06","split":"development","question":"What maximum salt concentration is considered safe at the harbor?","references":[],"answer":null,"terms":[]},
+    {"id":"V01","split":"validation","question":"What should protect the sensor in salty spray?","references":[["Harbor collection.txt","Text"]],"answer":"A protective cover.","terms":[["protective cover","shield","防护罩"]]},
+    {"id":"V02","split":"validation","question":"出现湿度异常后应该先做什么，再通知谁？","references":[["Archive review.txt","Text"]],"answer":"先记录时间，再通知值班管理员。","terms":[["记录时间","record the time"],["值班管理员","duty supervisor","duty administrator"]]},
+    {"id":"V03","split":"validation","question":"Compare the humid archive incident procedure with the separate permission rule for emergency access.","references":[["Archive review.txt","Text"],["Archive operations.txt","Text"]],"answer":"Record the time and contact the duty administrator for unusual humidity. Obtain permission from the duty supervisor for emergency access.","terms":[["record","记录"],["permission","批准","许可"]]},
+    {"id":"V04","split":"validation","question":"接驳车在哪个门停靠？","references":[["园区交通.txt","Text"]],"answer":"西门。","terms":[["西门","west gate"]]},
+    {"id":"V05","split":"validation","question":"Which two topics does the final rubric cover?","references":[["Training guide.txt","Text"]],"answer":"Clarity and evidence.","terms":[["clarity","清晰"],["evidence","证据"]]},
+    {"id":"V06","split":"validation","question":"园区接驳车每隔多少分钟发车？","references":[],"answer":null,"terms":[]},
+    {"id":"V07","split":"validation","question":"Which company manufactured the orange harbor indicator?","references":[],"answer":null,"terms":[]},
+    {"id":"V08","split":"validation","question":"藏书馆允许在阅览区饮用咖啡吗？","references":[],"answer":null,"terms":[]}
+  ]
+}
