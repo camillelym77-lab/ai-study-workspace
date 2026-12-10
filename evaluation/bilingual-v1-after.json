@@ -1,0 +1,4835 @@
+{
+  "run_id": "3f3f041b33c44f858616efb3702918da",
+  "code_commit": "8999db08125255411dd3002e0c802cfcb7af5803",
+  "dataset_version": "bilingual-v1.0.0",
+  "dataset_sha256": "aa58299617f72a86968292d9a1be0f98032f62791aa7989b4a35c0365c6cbb86",
+  "generation_model": "qwen3-0.6b-q4",
+  "embedding_model": "nomic-embed-text-v1.5",
+  "k": 5,
+  "temperature": 0,
+  "context_passages": 3,
+  "author_labels": "Author-written references. Independent human grading pending.",
+  "answer_correctness": "Reference-term match proxy. Faithfulness and independent human citation support ungraded.",
+  "cost": "Local CPU inference. API billing and energy cost were not measured.",
+  "results": {
+    "tfidf": {
+      "summary": {
+        "development": {
+          "cases": 6,
+          "answerable": 4,
+          "recall_at_5": 0.375,
+          "precision_at_5": 0.1,
+          "mrr": 0.5,
+          "ndcg_at_5": 0.4033,
+          "correct_refusal": 0,
+          "false_refusal": 0.5,
+          "reference_term_match": 0.5,
+          "citation_label_precision": 0.5,
+          "latency_ms": 1.6067,
+          "actual_cost_usd": null,
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "errors": {
+            "retrieval_miss": 3,
+            "false_refusal": 2,
+            "false_accept": 2,
+            "citation_label_mismatch": 2
+          }
+        },
+        "validation": {
+          "cases": 8,
+          "answerable": 5,
+          "recall_at_5": 0.3,
+          "precision_at_5": 0.08,
+          "mrr": 0.4,
+          "ndcg_at_5": 0.3226,
+          "correct_refusal": 0.6667,
+          "false_refusal": 0.6,
+          "reference_term_match": 0.2,
+          "citation_label_precision": 0.6667,
+          "latency_ms": 0.9663,
+          "actual_cost_usd": null,
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "errors": {
+            "retrieval_miss": 4,
+            "false_refusal": 3,
+            "reference_term_mismatch": 1,
+            "false_accept": 1,
+            "citation_label_mismatch": 1
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "D01",
+          "split": "development",
+          "question": "多久记录一次海湾水温？",
+          "reference": "每四小时记录一次。",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr": 0,
+            "ndcg_at_5": 0.0
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "retrieval_miss",
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 4.47
+        },
+        {
+          "id": "D02",
+          "split": "development",
+          "question": "What does the orange indicator require?",
+          "reference": "Repeat the water-sample measurement.",
+          "expected_passages": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The orange indicator signals that a water sample requires a repeat measurement. [1]",
+          "mode": "extractive",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Evidence extraction",
+              "status": "extractive"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1.18
+        },
+        {
+          "id": "D03",
+          "split": "development",
+          "question": "哪一天通常闭馆？",
+          "reference": "周一。",
+          "expected_passages": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr": 0,
+            "ndcg_at_5": 0.0
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "retrieval_miss",
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1.02
+        },
+        {
+          "id": "D04",
+          "split": "development",
+          "question": "Which office prints the annual archive attendance figures?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The archive usually closes on Mondays. [1]",
+          "mode": "extractive",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": null,
+          "correct_refusal": false,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": 0.0,
+          "independent_human_grade": null,
+          "errors": [
+            "false_accept",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Evidence extraction",
+              "status": "extractive"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 0.97
+        },
+        {
+          "id": "D05",
+          "split": "development",
+          "question": "Which indicator is observed at the harbor entrance and which metric gets reviewed first?",
+          "reference": "Both refer to turbidity.",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "Harbor analysts review turbidity first. [1]",
+          "mode": "extractive",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": {
+            "recall_at_5": 0.5,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 0.6131471927654584
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [
+            "retrieval_miss"
+          ],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Evidence extraction",
+              "status": "extractive"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1.03
+        },
+        {
+          "id": "D06",
+          "split": "development",
+          "question": "What maximum salt concentration is considered safe at the harbor?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "Harbor analysts review turbidity first. [1]",
+          "mode": "extractive",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": null,
+          "correct_refusal": false,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": 0.0,
+          "independent_human_grade": null,
+          "errors": [
+            "false_accept",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Evidence extraction",
+              "status": "extractive"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 0.97
+        },
+        {
+          "id": "V01",
+          "split": "validation",
+          "question": "What should protect the sensor in salty spray?",
+          "reference": "A protective cover.",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr": 0,
+            "ndcg_at_5": 0.0
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "retrieval_miss",
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 0.91
+        },
+        {
+          "id": "V02",
+          "split": "validation",
+          "question": "出现湿度异常后应该先做什么，再通知谁？",
+          "reference": "先记录时间，再通知值班管理员。",
+          "expected_passages": [
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr": 0,
+            "ndcg_at_5": 0.0
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "retrieval_miss",
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 0.89
+        },
+        {
+          "id": "V03",
+          "split": "validation",
+          "question": "Compare the humid archive incident procedure with the separate permission rule for emergency access.",
+          "reference": "Record the time and contact the duty administrator for unusual humidity. Obtain permission from the duty supervisor for emergency access.",
+          "expected_passages": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "answer": "Emergency access requires permission from the duty supervisor. [1]",
+          "mode": "extractive",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": {
+            "recall_at_5": 0.5,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 0.6131471927654584
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": false,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [
+            "retrieval_miss",
+            "reference_term_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Evidence extraction",
+              "status": "extractive"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1.03
+        },
+        {
+          "id": "V04",
+          "split": "validation",
+          "question": "接驳车在哪个门停靠？",
+          "reference": "西门。",
+          "expected_passages": [
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr": 0,
+            "ndcg_at_5": 0.0
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "retrieval_miss",
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 0.93
+        },
+        {
+          "id": "V05",
+          "split": "validation",
+          "question": "Which two topics does the final rubric cover?",
+          "reference": "Clarity and evidence.",
+          "expected_passages": [
+            [
+              "Training guide.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Training guide.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The final rubric covers clarity and evidence. [1]",
+          "mode": "extractive",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Evidence extraction",
+              "status": "extractive"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 0.98
+        },
+        {
+          "id": "V06",
+          "split": "validation",
+          "question": "园区接驳车每隔多少分钟发车？",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1.04
+        },
+        {
+          "id": "V07",
+          "split": "validation",
+          "question": "Which company manufactured the orange harbor indicator?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The orange indicator signals that a water sample requires a repeat measurement. [1]",
+          "mode": "extractive",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": null,
+          "correct_refusal": false,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": 0.0,
+          "independent_human_grade": null,
+          "errors": [
+            "false_accept",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Evidence extraction",
+              "status": "extractive"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 0.99
+        },
+        {
+          "id": "V08",
+          "split": "validation",
+          "question": "藏书馆允许在阅览区饮用咖啡吗？",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "V1 TF-IDF",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 0.96
+        }
+      ]
+    },
+    "dense": {
+      "summary": {
+        "development": {
+          "cases": 6,
+          "answerable": 4,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.25,
+          "mrr": 0.8,
+          "ndcg_at_5": 0.816,
+          "correct_refusal": 1,
+          "false_refusal": 0,
+          "reference_term_match": 0.5,
+          "citation_label_precision": 0.75,
+          "latency_ms": 906.2867,
+          "actual_cost_usd": null,
+          "tokens": {
+            "input": 1916,
+            "output": 318,
+            "embedding": 73
+          },
+          "errors": {
+            "reference_term_mismatch": 2,
+            "citation_label_mismatch": 1
+          }
+        },
+        "validation": {
+          "cases": 8,
+          "answerable": 5,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.24,
+          "mrr": 0.8,
+          "ndcg_at_5": 0.8278,
+          "correct_refusal": 0.3333,
+          "false_refusal": 0.4,
+          "reference_term_match": 0.4,
+          "citation_label_precision": 0.5,
+          "latency_ms": 1030.0825,
+          "actual_cost_usd": null,
+          "tokens": {
+            "input": 2663,
+            "output": 435,
+            "embedding": 116
+          },
+          "errors": {
+            "reference_term_mismatch": 1,
+            "citation_label_mismatch": 3,
+            "false_refusal": 2,
+            "false_accept": 2
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "D01",
+          "split": "development",
+          "question": "多久记录一次海湾水温？",
+          "reference": "每四小时记录一次。",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "answer": "每四小时记录一次海湾水温。 [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 240,
+            "output": 35,
+            "embedding": 13
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 769.15
+        },
+        {
+          "id": "D02",
+          "split": "development",
+          "question": "What does the orange indicator require?",
+          "reference": "Repeat the water-sample measurement.",
+          "expected_passages": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The orange indicator requires a repeat measurement of a water sample. [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 361,
+            "output": 51,
+            "embedding": 9
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1018.29
+        },
+        {
+          "id": "D03",
+          "split": "development",
+          "question": "哪一天通常闭馆？",
+          "reference": "周一。",
+          "expected_passages": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "answer": "通常闭馆的是星期三 [1] [2] [3]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 0.2,
+            "ndcg_at_5": 0.38685280723454163
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": false,
+          "citation_label_precision": 0.0,
+          "independent_human_grade": null,
+          "errors": [
+            "reference_term_mismatch",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 470,
+            "output": 54,
+            "embedding": 10
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 720.43
+        },
+        {
+          "id": "D04",
+          "split": "development",
+          "question": "Which office prints the annual archive attendance figures?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Required evidence check",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 227,
+            "output": 48,
+            "embedding": 11
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 827.92
+        },
+        {
+          "id": "D05",
+          "split": "development",
+          "question": "Which indicator is observed at the harbor entrance and which metric gets reviewed first?",
+          "reference": "Both refer to turbidity.",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The orange indicator signals that a water sample requires a repeat measurement. An orange indicator does not imply contamination. [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr": 1.0,
+            "ndcg_at_5": 0.8772153153380493
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": false,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [
+            "reference_term_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 386,
+            "output": 60,
+            "embedding": 17
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1161.51
+        },
+        {
+          "id": "D06",
+          "split": "development",
+          "question": "What maximum salt concentration is considered safe at the harbor?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 232,
+            "output": 70,
+            "embedding": 13
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 940.42
+        },
+        {
+          "id": "V01",
+          "split": "validation",
+          "question": "What should protect the sensor in salty spray?",
+          "reference": "A protective cover.",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The sensor should be protected from salty spray to prevent damage. [1] [2]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 0.5,
+            "ndcg_at_5": 0.6309297535714575
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": false,
+          "citation_label_precision": 0.5,
+          "independent_human_grade": null,
+          "errors": [
+            "reference_term_mismatch",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 422,
+            "output": 55,
+            "embedding": 11
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1165.24
+        },
+        {
+          "id": "V02",
+          "split": "validation",
+          "question": "出现湿度异常后应该先做什么，再通知谁？",
+          "reference": "先记录时间，再通知值班管理员。",
+          "expected_passages": [
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "answer": "出现湿度异常后应该先记录时间，再联系值班管理员。 [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 394,
+            "output": 53,
+            "embedding": 21
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1133.87
+        },
+        {
+          "id": "V03",
+          "split": "validation",
+          "question": "Compare the humid archive incident procedure with the separate permission rule for emergency access.",
+          "reference": "Record the time and contact the duty administrator for unusual humidity. Obtain permission from the duty supervisor for emergency access.",
+          "expected_passages": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr": 1.0,
+            "ndcg_at_5": 0.8772153153380493
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 233,
+            "output": 108,
+            "embedding": 17
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1498.14
+        },
+        {
+          "id": "V04",
+          "split": "validation",
+          "question": "接驳车在哪个门停靠？",
+          "reference": "西门。",
+          "expected_passages": [
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "answer": "园区的接驳车在西门停靠。 [2]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 0.5,
+            "ndcg_at_5": 0.6309297535714575
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 384,
+            "output": 50,
+            "embedding": 12
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1049.36
+        },
+        {
+          "id": "V05",
+          "split": "validation",
+          "question": "Which two topics does the final rubric cover?",
+          "reference": "Clarity and evidence.",
+          "expected_passages": [
+            [
+              "Training guide.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 228,
+            "output": 31,
+            "embedding": 12
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 647.19
+        },
+        {
+          "id": "V06",
+          "split": "validation",
+          "question": "园区接驳车每隔多少分钟发车？",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Cited numeric evidence check",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 243,
+            "output": 41,
+            "embedding": 16
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 762.33
+        },
+        {
+          "id": "V07",
+          "split": "validation",
+          "question": "Which company manufactured the orange harbor indicator?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The company that manufactured the orange harbor indicator is [1].",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": false,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": 0.0,
+          "independent_human_grade": null,
+          "errors": [
+            "false_accept",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 371,
+            "output": 48,
+            "embedding": 10
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 963.28
+        },
+        {
+          "id": "V08",
+          "split": "validation",
+          "question": "藏书馆允许在阅览区饮用咖啡吗？",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "answer": "藏书馆允许在阅览区饮用咖啡。 [3]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": false,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": 0.0,
+          "independent_human_grade": null,
+          "errors": [
+            "false_accept",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 388,
+            "output": 49,
+            "embedding": 17
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1021.25
+        }
+      ]
+    },
+    "hybrid": {
+      "summary": {
+        "development": {
+          "cases": 6,
+          "answerable": 4,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.25,
+          "mrr": 0.8,
+          "ndcg_at_5": 0.816,
+          "correct_refusal": 1,
+          "false_refusal": 0,
+          "reference_term_match": 0.5,
+          "citation_label_precision": 0.75,
+          "latency_ms": 1107.6083,
+          "actual_cost_usd": null,
+          "tokens": {
+            "input": 2265,
+            "output": 416,
+            "embedding": 73
+          },
+          "errors": {
+            "reference_term_mismatch": 2,
+            "citation_label_mismatch": 1
+          }
+        },
+        "validation": {
+          "cases": 8,
+          "answerable": 5,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.24,
+          "mrr": 0.9,
+          "ndcg_at_5": 0.9016,
+          "correct_refusal": 0.6667,
+          "false_refusal": 0.4,
+          "reference_term_match": 0.6,
+          "citation_label_precision": 0.625,
+          "latency_ms": 1184.9625,
+          "actual_cost_usd": null,
+          "tokens": {
+            "input": 3035,
+            "output": 581,
+            "embedding": 116
+          },
+          "errors": {
+            "citation_label_mismatch": 2,
+            "false_refusal": 2,
+            "false_accept": 1
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "D01",
+          "split": "development",
+          "question": "多久记录一次海湾水温？",
+          "reference": "每四小时记录一次。",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "answer": "每四小时记录一次海湾水温。 [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 295,
+            "output": 48,
+            "embedding": 13
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 822.66
+        },
+        {
+          "id": "D02",
+          "split": "development",
+          "question": "What does the orange indicator require?",
+          "reference": "Repeat the water-sample measurement.",
+          "expected_passages": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The orange indicator requires a repeat measurement of a water sample. It does not imply contamination. [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 422,
+            "output": 71,
+            "embedding": 9
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1202.61
+        },
+        {
+          "id": "D03",
+          "split": "development",
+          "question": "哪一天通常闭馆？",
+          "reference": "周一。",
+          "expected_passages": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "answer": "通常闭馆的是星期三 [1] [2] [3]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 0.2,
+            "ndcg_at_5": 0.38685280723454163
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": false,
+          "citation_label_precision": 0.0,
+          "independent_human_grade": null,
+          "errors": [
+            "reference_term_mismatch",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 524,
+            "output": 66,
+            "embedding": 10
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1091.87
+        },
+        {
+          "id": "D04",
+          "split": "development",
+          "question": "Which office prints the annual archive attendance figures?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Required evidence check",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 284,
+            "output": 63,
+            "embedding": 11
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 957.23
+        },
+        {
+          "id": "D05",
+          "split": "development",
+          "question": "Which indicator is observed at the harbor entrance and which metric gets reviewed first?",
+          "reference": "Both refer to turbidity.",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The orange indicator signals that a water sample requires a repeat measurement. An orange indicator does not imply contamination. [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr": 1.0,
+            "ndcg_at_5": 0.8772153153380493
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": false,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [
+            "reference_term_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 449,
+            "output": 81,
+            "embedding": 17
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1350.47
+        },
+        {
+          "id": "D06",
+          "split": "development",
+          "question": "What maximum salt concentration is considered safe at the harbor?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 291,
+            "output": 87,
+            "embedding": 13
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1220.81
+        },
+        {
+          "id": "V01",
+          "split": "validation",
+          "question": "What should protect the sensor in salty spray?",
+          "reference": "A protective cover.",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The sensor should be protected with a protective cover when exposed to salty spray. [1] [2]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 0.5,
+            "ndcg_at_5": 0.6309297535714575
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 0.5,
+          "independent_human_grade": null,
+          "errors": [
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 483,
+            "output": 75,
+            "embedding": 11
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1312.71
+        },
+        {
+          "id": "V02",
+          "split": "validation",
+          "question": "出现湿度异常后应该先做什么，再通知谁？",
+          "reference": "先记录时间，再通知值班管理员。",
+          "expected_passages": [
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "answer": "出现湿度异常后应该先记录时间，再联系值班管理员。 [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 454,
+            "output": 71,
+            "embedding": 21
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1272.2
+        },
+        {
+          "id": "V03",
+          "split": "validation",
+          "question": "Compare the humid archive incident procedure with the separate permission rule for emergency access.",
+          "reference": "Record the time and contact the duty administrator for unusual humidity. Obtain permission from the duty supervisor for emergency access.",
+          "expected_passages": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr": 1.0,
+            "ndcg_at_5": 0.8772153153380493
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 296,
+            "output": 117,
+            "embedding": 17
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1512.98
+        },
+        {
+          "id": "V04",
+          "split": "validation",
+          "question": "接驳车在哪个门停靠？",
+          "reference": "西门。",
+          "expected_passages": [
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "answer": "接驳车在西门停靠。 [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 439,
+            "output": 59,
+            "embedding": 12
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1131.94
+        },
+        {
+          "id": "V05",
+          "split": "validation",
+          "question": "Which two topics does the final rubric cover?",
+          "reference": "Clarity and evidence.",
+          "expected_passages": [
+            [
+              "Training guide.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 286,
+            "output": 45,
+            "embedding": 12
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 794.33
+        },
+        {
+          "id": "V06",
+          "split": "validation",
+          "question": "园区接驳车每隔多少分钟发车？",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Cited numeric evidence check",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 301,
+            "output": 57,
+            "embedding": 16
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 925.55
+        },
+        {
+          "id": "V07",
+          "split": "validation",
+          "question": "Which company manufactured the orange harbor indicator?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 282,
+            "output": 87,
+            "embedding": 10
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1201.29
+        },
+        {
+          "id": "V08",
+          "split": "validation",
+          "question": "藏书馆允许在阅览区饮用咖啡吗？",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "answer": "藏书馆允许在阅览区饮用咖啡。 [1] [2]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": false,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": 0.0,
+          "independent_human_grade": null,
+          "errors": [
+            "false_accept",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Document retrieval",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 494,
+            "output": 70,
+            "embedding": 17
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1328.7
+        }
+      ]
+    },
+    "hybrid_rerank": {
+      "summary": {
+        "development": {
+          "cases": 6,
+          "answerable": 4,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.25,
+          "mrr": 0.8,
+          "ndcg_at_5": 0.816,
+          "correct_refusal": 1,
+          "false_refusal": 0,
+          "reference_term_match": 0.5,
+          "citation_label_precision": 0.75,
+          "latency_ms": 1100.65,
+          "actual_cost_usd": null,
+          "tokens": {
+            "input": 2262,
+            "output": 414,
+            "embedding": 73
+          },
+          "errors": {
+            "reference_term_mismatch": 2,
+            "citation_label_mismatch": 1
+          }
+        },
+        "validation": {
+          "cases": 8,
+          "answerable": 5,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.24,
+          "mrr": 1.0,
+          "ndcg_at_5": 0.9754,
+          "correct_refusal": 0.6667,
+          "false_refusal": 0.4,
+          "reference_term_match": 0.6,
+          "citation_label_precision": 0.75,
+          "latency_ms": 1225.8837,
+          "actual_cost_usd": null,
+          "tokens": {
+            "input": 2987,
+            "output": 596,
+            "embedding": 116
+          },
+          "errors": {
+            "false_refusal": 2,
+            "false_accept": 1,
+            "citation_label_mismatch": 1
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "D01",
+          "split": "development",
+          "question": "多久记录一次海湾水温？",
+          "reference": "每四小时记录一次。",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "answer": "每四小时记录一次海湾水温。 [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 295,
+            "output": 48,
+            "embedding": 13
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 804.68
+        },
+        {
+          "id": "D02",
+          "split": "development",
+          "question": "What does the orange indicator require?",
+          "reference": "Repeat the water-sample measurement.",
+          "expected_passages": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The orange indicator requires a repeat measurement of a water sample. It does not imply contamination. [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 422,
+            "output": 71,
+            "embedding": 9
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1187.26
+        },
+        {
+          "id": "D03",
+          "split": "development",
+          "question": "哪一天通常闭馆？",
+          "reference": "周一。",
+          "expected_passages": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "answer": "通常闭馆的是星期三 [1] [2] [3]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 0.2,
+            "ndcg_at_5": 0.38685280723454163
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": false,
+          "citation_label_precision": 0.0,
+          "independent_human_grade": null,
+          "errors": [
+            "reference_term_mismatch",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 524,
+            "output": 66,
+            "embedding": 10
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1102.01
+        },
+        {
+          "id": "D04",
+          "split": "development",
+          "question": "Which office prints the annual archive attendance figures?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Required evidence check",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 284,
+            "output": 63,
+            "embedding": 11
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 977.53
+        },
+        {
+          "id": "D05",
+          "split": "development",
+          "question": "Which indicator is observed at the harbor entrance and which metric gets reviewed first?",
+          "reference": "Both refer to turbidity.",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The orange indicator signals that a water sample requires a repeat measurement. An orange indicator does not imply contamination. [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr": 1.0,
+            "ndcg_at_5": 0.8772153153380493
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": false,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [
+            "reference_term_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 449,
+            "output": 81,
+            "embedding": 17
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1326.5
+        },
+        {
+          "id": "D06",
+          "split": "development",
+          "question": "What maximum salt concentration is considered safe at the harbor?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 288,
+            "output": 85,
+            "embedding": 13
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1205.92
+        },
+        {
+          "id": "V01",
+          "split": "validation",
+          "question": "What should protect the sensor in salty spray?",
+          "reference": "A protective cover.",
+          "expected_passages": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "answer": "The sensor should be protected with a shield in salty spray conditions. [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 435,
+            "output": 69,
+            "embedding": 11
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1229.4
+        },
+        {
+          "id": "V02",
+          "split": "validation",
+          "question": "出现湿度异常后应该先做什么，再通知谁？",
+          "reference": "先记录时间，再通知值班管理员。",
+          "expected_passages": [
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "answer": "出现湿度异常后应该先记录时间，再联系值班管理员。 [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 454,
+            "output": 71,
+            "embedding": 21
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1292.95
+        },
+        {
+          "id": "V03",
+          "split": "validation",
+          "question": "Compare the humid archive incident procedure with the separate permission rule for emergency access.",
+          "reference": "Record the time and contact the duty administrator for unusual humidity. Obtain permission from the duty supervisor for emergency access.",
+          "expected_passages": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr": 1.0,
+            "ndcg_at_5": 0.8772153153380493
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 296,
+            "output": 138,
+            "embedding": 17
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1625.49
+        },
+        {
+          "id": "V04",
+          "split": "validation",
+          "question": "接驳车在哪个门停靠？",
+          "reference": "西门。",
+          "expected_passages": [
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "answer": "接驳车在西门停靠。 [1]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": false,
+          "reference_term_match": true,
+          "citation_label_precision": 1.0,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 439,
+            "output": 59,
+            "embedding": 12
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1149.46
+        },
+        {
+          "id": "V05",
+          "split": "validation",
+          "question": "Which two topics does the final rubric cover?",
+          "reference": "Clarity and evidence.",
+          "expected_passages": [
+            [
+              "Training guide.txt",
+              "Text"
+            ]
+          ],
+          "ranked": [
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "correct_refusal": null,
+          "false_refusal": true,
+          "reference_term_match": false,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [
+            "false_refusal"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 286,
+            "output": 45,
+            "embedding": 12
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 824.55
+        },
+        {
+          "id": "V06",
+          "split": "validation",
+          "question": "园区接驳车每隔多少分钟发车？",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Cited numeric evidence check",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 301,
+            "output": 57,
+            "embedding": 16
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1041.35
+        },
+        {
+          "id": "V07",
+          "split": "validation",
+          "question": "Which company manufactured the orange harbor indicator?",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Harbor analysis.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Archive review.txt",
+              "Text"
+            ]
+          ],
+          "cited": [],
+          "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+          "mode": "insufficient",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": true,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": null,
+          "independent_human_grade": null,
+          "errors": [],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "insufficient"
+            }
+          ],
+          "tokens": {
+            "input": 282,
+            "output": 87,
+            "embedding": 10
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1215.91
+        },
+        {
+          "id": "V08",
+          "split": "validation",
+          "question": "藏书馆允许在阅览区饮用咖啡吗？",
+          "reference": null,
+          "expected_passages": [],
+          "ranked": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ],
+            [
+              "Harbor collection.txt",
+              "Text"
+            ],
+            [
+              "Training guide.txt",
+              "Text"
+            ],
+            [
+              "Archive operations.txt",
+              "Text"
+            ]
+          ],
+          "cited": [
+            [
+              "Archive review.txt",
+              "Text"
+            ],
+            [
+              "园区交通.txt",
+              "Text"
+            ]
+          ],
+          "answer": "藏书馆允许在阅览区饮用咖啡。 [1] [2]",
+          "mode": "llm",
+          "actual_engine": "nomic-embed-text-v1.5",
+          "retrieval": null,
+          "correct_refusal": false,
+          "false_refusal": null,
+          "reference_term_match": null,
+          "citation_label_precision": 0.0,
+          "independent_human_grade": null,
+          "errors": [
+            "false_accept",
+            "citation_label_mismatch"
+          ],
+          "trace_steps": [
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Hybrid retrieval & reranking",
+              "status": "completed"
+            },
+            {
+              "name": "Query rewrite",
+              "status": "completed"
+            },
+            {
+              "name": "Context assembly",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Model call",
+              "status": "completed"
+            },
+            {
+              "name": "Groundedness verification",
+              "status": "completed"
+            },
+            {
+              "name": "Grounded generation",
+              "status": "completed"
+            }
+          ],
+          "tokens": {
+            "input": 494,
+            "output": 70,
+            "embedding": 17
+          },
+          "estimated_cost_usd": null,
+          "latency_ms": 1427.96
+        }
+      ]
+    }
+  }
+}
