@@ -41,6 +41,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y tesseract-ocr tesseract-ocr-chi-sim fonts-noto-cjk
+          python -m pip install --upgrade "pip>=26.2,<27"
           python -m pip install -r backend/requirements.txt
       - name: Test API
         env:

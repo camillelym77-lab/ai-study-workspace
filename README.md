@@ -2,13 +2,15 @@
 
 A course workspace for grounding answers in your own documents, turning a deadline into a study plan, and measuring what you can recall.
 
+[简体中文](README.zh-CN.md) · [3:50 product walkthrough](docs/media/studypilot-walkthrough.mp4) · [Architecture](docs/system-architecture.md) · [Evaluation case study](docs/rag-case-study.md)
+
 ## V2 workspace
 
 - **Knowledge base** — separate course workspaces for TXT, PDF, Word, PowerPoint, and images. Scanned PDF pages and images use Tesseract OCR. Indexed passages keep their document and page, slide, or section location, and originals are available to their owner.
 - **Ask workspace** — compare V1 TF-IDF, dense retrieval, and hybrid retrieval with reranking. Responses keep their citations linked to the original passage. Follow-up questions can use recent context.
 - **Learning agent** — confirm dates, time zones and daily budgets from Chinese or English goals. Review editable priorities, generate a constrained plan, and approve or reject the draft. An interrupted run can resume its saved LangGraph state from the course. Approved replans replace the listed unfinished tasks while preserving completed work.
 - **Practice and memory** — grounded quizzes, mistake review, observed accuracy, spaced review dates, and persistent learning preferences. Course owners can remove conversation turns and choose which learning records, planning copies and checkpoints to clear.
-- **Technical showcase** — run the same 30 human-labeled demo questions against four retrieval strategies, or import a custom dataset. Review case-level retrieval and answers, record human grades for correctness, groundedness, and citation accuracy, and see measured latency and configured token-cost estimates. Execution traces show recorded tool calls, results, validation and fallbacks.
+- **Technical showcase** — compare four retrieval strategies on the same reference-labeled questions or a custom dataset. Review cases, compare saved runs and export results. Historical metrics and recovery evidence are presented separately from live runs. Execution traces show tool calls, validation, latency, token usage and fallback states.
 - **Try the demo** — starts a no-registration workspace with four sample sources. Demo accounts and records are isolated, have usage limits, and expire after one day.
 
 ### Run locally
@@ -17,6 +19,7 @@ Use Python 3.12 and Node 22 or later. Install Tesseract and the language packs n
 
 ```sh
 python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade "pip>=26.2,<27"
 .venv/bin/python -m pip install -r backend/requirements.txt
 npm --prefix web ci
 ./scripts/dev.sh
@@ -30,11 +33,18 @@ By default, retrieval runs locally with TF-IDF and corpus-derived latent vectors
 
 These images were captured from the running workspace. The anonymous Evaluation Lab and Technical Showcase identify their benchmark sources.
 
+![StudyPilot course overview](docs/screenshots/02-overview.png)
+
+![StudyPilot cited answer with actual Nomic retrieval](docs/screenshots/11-rag-answer.png)
+
+![StudyPilot human approval before task writes](docs/screenshots/05-approval.png)
+
 | Learning workspace | Planning and practice | Evaluation |
 | --- | --- | --- |
 | [Overview](docs/screenshots/02-overview.png) | [Agent planning](docs/screenshots/10-planning.png) | [Evaluation Lab](docs/screenshots/07-evaluation.png) |
 | [Knowledge Hub](docs/screenshots/03-knowledge.png) | [Human approval](docs/screenshots/05-approval.png) | [Execution traces](docs/screenshots/08-traces.png) |
 | [RAG answer](docs/screenshots/11-rag-answer.png) · [Citation](docs/screenshots/04-citation.png) | [Practice](docs/screenshots/06-practice.png) · [Memory controls](docs/screenshots/12-memory.png) | [Technical Showcase](docs/screenshots/09-showcase.png) |
+| [Chinese OCR](docs/screenshots/13-chinese-ocr.png) | [Suggested replan](docs/screenshots/14-replan.png) | [Walkthrough transcript](docs/media/walkthrough-transcript.md) |
 
 ### Evaluate and test
 
@@ -52,13 +62,15 @@ Set `STUDY_TEST_POSTGRES` to a disposable database with pgvector to enable the P
 
 [Milestone A acceptance notes](docs/milestone-a.md) describe bilingual constraint extraction, scoped erasure, PostgreSQL permissions and the real-model process termination tests. For SQLite recovery with the local Qwen/Nomic services on ports 7866 and 7865, run `.venv/bin/python scripts/agent_recovery_probe.py`.
 
+[Milestone C recovery and adaptive evidence](docs/adaptive-acceptance.md) covers two real API terminations with automatic recovery and a Qwen feedback-to-replan exercise. The [frozen bilingual experiment](docs/rag-case-study.md) records before-and-after answers and identifies missed release thresholds. The [acceptance matrix](docs/release-acceptance.md) tracks verified behavior and cloud gates.
+
 ### Protected cloud Preview
 
 Use the [cloud setup checklist](docs/cloud-preview.md) for Vercel, Render, Supabase, and the HTTPS model service. See the [acceptance matrix](docs/release-acceptance.md) for tested and remaining capabilities.
 
 ### Deploy
 
-See the [Preview and rollback runbook](docs/deployment.md), [delivery evidence](docs/delivery.md), and [portfolio walkthrough](docs/portfolio.md).
+See the [four-tier cost and deployment comparison](docs/portfolio-deployment.md), [Preview and rollback runbook](docs/deployment.md), and [portfolio résumé copy](docs/resume.md).
 
 ## V1 · NLP baseline
 

@@ -7,6 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr t
 COPY backend/requirements.txt backend/requirements.txt
 RUN --mount=type=secret,id=build_ca \
     if test -s /run/secrets/build_ca; then export PIP_CERT=/run/secrets/build_ca; fi; \
+    python -m pip install --disable-pip-version-check --no-cache-dir --upgrade "pip>=26.2,<27" && \
     python -m pip install --disable-pip-version-check --no-cache-dir -r backend/requirements.txt
 COPY --chown=10001:10001 backend/study backend/study
 COPY --chown=10001:10001 backend/migrations backend/migrations

@@ -1,0 +1,153 @@
+{
+  "ocr": "English OCR sample.png: recognized text and opened indexed passage",
+  "rag": {
+    "mode": "llm",
+    "engine": "nomic-embed-text-v1.5",
+    "answer": "Mangrove forests protect coastlines by stabilizing sediment and absorbing wave energy. [1]",
+    "source": "Field notes.txt",
+    "tokens": {
+      "input": 133,
+      "output": 46,
+      "embedding": 548
+    }
+  },
+  "refusal": "insufficient",
+  "planningIntent": {
+    "minutesPerDay": 30,
+    "deadlineRecognized": true,
+    "missing": []
+  },
+  "plan": {
+    "mode": "llm",
+    "tasks": 7,
+    "status": "pending",
+    "validated": true,
+    "steps": [
+      {
+        "name": "get_user_profile · get_learning_progress · assess_knowledge_gaps",
+        "status": "completed",
+        "output": {
+          "tracked_topics": 0,
+          "tracked_tasks": 0
+        }
+      },
+      {
+        "name": "Model call",
+        "status": "completed",
+        "output": {
+          "input_tokens": 277,
+          "output_tokens": 40,
+          "total_tokens": 317,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "name": "Model tool request",
+        "status": "validated",
+        "output": {
+          "tool": "retrieve_documents",
+          "call_id": "HueBp7RfiWgPxPGlxWgvMHzvNDLZBwAG",
+          "argument_characters": 61
+        }
+      },
+      {
+        "name": "Select course tools",
+        "status": "completed",
+        "output": {
+          "tools_count": 1
+        }
+      },
+      {
+        "name": "Model call",
+        "status": "completed",
+        "output": {
+          "input_tokens": 17,
+          "output_tokens": null,
+          "total_tokens": 17,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "name": "Model call",
+        "status": "completed",
+        "output": {
+          "input_tokens": 28,
+          "output_tokens": null,
+          "total_tokens": 28,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "name": "Model call",
+        "status": "completed",
+        "output": {
+          "input_tokens": 69,
+          "output_tokens": 40,
+          "total_tokens": 109,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "name": "Document retrieval",
+        "status": "completed",
+        "output": {
+          "engine_characters": 21,
+          "sources_count": 5
+        }
+      },
+      {
+        "name": "retrieve_documents",
+        "status": "completed",
+        "output": {
+          "sources_count": 5
+        }
+      },
+      {
+        "name": "Model call",
+        "status": "completed",
+        "output": {
+          "input_tokens": 519,
+          "output_tokens": 400,
+          "total_tokens": 919,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "name": "create_study_plan",
+        "status": "completed",
+        "output": {
+          "items": 7,
+          "first_day_characters": 10,
+          "deadline_characters": 10
+        }
+      },
+      {
+        "name": "validate_constraints",
+        "status": "completed",
+        "output": {
+          "valid": true,
+          "total_minutes": 210,
+          "days": 7,
+          "maximum_daily_minutes": 30
+        }
+      },
+      {
+        "name": "Human approval",
+        "status": "awaiting_approval",
+        "output": null
+      }
+    ]
+  },
+  "benchmark": {
+    "mode": false,
+    "cases": 30,
+    "strategies": [
+      "tfidf",
+      "dense",
+      "hybrid",
+      "hybrid_rerank"
+    ]
+  },
+  "scope": "Actual browser run on the V2 product with local Qwen/Nomic, SQLite and synthetic course files.",
+  "interface_revision": "3549b83d082fcd79281f48cd2e2872007164a67b"
+}
