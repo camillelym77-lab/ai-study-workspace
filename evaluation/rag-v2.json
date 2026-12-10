@@ -1,7 +1,7 @@
 {
   "version": "2026-12-10.1",
   "corpus": "study.demo.DOCUMENTS",
-  "label_scope": "document-level human labels; an empty list is unanswerable",
+  "label_scope": "author-supplied document-level reference labels pending independent human review; an empty list is unanswerable",
   "cases": [
     {
       "id": "development-01",

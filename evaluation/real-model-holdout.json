@@ -728,7 +728,7 @@
       },
       "estimated_cost_usd": null
     },
-    "source_labels": "Document-level human labels. Citation precision measures label agreement; review claims separately.",
+    "source_labels": "Document-level reference labels. Citation precision measures label agreement; review claims separately.",
     "provider_enabled": true,
     "provenance": {
       "dataset_sha256": "0fdd105ece8e6b29bbf2c6a56bcb5ba05f17eb159618726bf43ce3942ca2938a",
@@ -741,6 +741,6 @@
   },
   "created": "2026-12-10T02:55:48.414612+00:00",
   "grades": [],
-  "scope": "Held-out eight manually labelled synthetic items; local real Qwen + Nomic; context limit 1; temperature 0; no paid inference",
+  "scope": "Held-out eight synthetic items with author-supplied reference labels; local real Qwen + Nomic; context limit 1; temperature 0; no paid inference",
   "dataset_version": "2026-12-10.1"
 }

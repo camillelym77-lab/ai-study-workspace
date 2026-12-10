@@ -2633,7 +2633,7 @@
       },
       "estimated_cost_usd": null
     },
-    "source_labels": "Document-level human labels. Citation precision measures label agreement; review claims separately.",
+    "source_labels": "Document-level reference labels. Citation precision measures label agreement; review claims separately.",
     "provider_enabled": true,
     "provenance": {
       "dataset_sha256": "5087237ef42814bbba265eb689e114783558ac86b0591a179e834787490a8d36",

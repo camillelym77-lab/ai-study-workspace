@@ -13,7 +13,7 @@
 | Agent · 审批、Checkpoint、重启、Replanning | 1、2、4 | 真实模型样例在审批前 0 任务、随后 2 任务、重复审批返回 409。自动化在全新 Python 进程恢复待审批断点，过时的二次规划返回 409 并保留已完成任务。当前重排由用户触发；生成途中挂掉、尚未写入可见草案时不会自动报到用户工作区。 |
 | Memory · 短期、长期、用户画像、查看改删 | 2、4 | 按课程保存对话和用户画像，可编辑或清除工作记忆与练习数据。已批准计划或历史 checkpoint 可能留存当时的内容。当前删除不能承诺跨历史产物及备份擦除。 |
 | Adaptive · 测验、错题、掌握度、间隔复习 | 2、4 | 测验按资料生成，答题事件更新正确率和复习间隔，可根据薄弱主题重排。实时自动改计划或通知调度尚未实现（5）。 |
-| Evaluation · TF-IDF、Dense、Hybrid、Hybrid + Reranking | 1、2 | 四种策略均实际执行。30 道开发题加 8 道独立留出题，含 12 道不可回答题。[版本数据](../evaluation/rag-v2.json) · [38 题离线结果](../evaluation/local-v2-result.json) · [8 题真模型留出结果](../evaluation/real-model-holdout.json) |
+| Evaluation · TF-IDF、Dense、Hybrid、Hybrid + Reranking | 1、2、4 | 四种策略均实际执行。30 道开发题加 8 道独立留出题，含 12 道不可回答题。样例和文档级参考标签本轮编写，仍待人工独立复标。[版本数据](../evaluation/rag-v2.json) · [38 题离线结果](../evaluation/local-v2-result.json) · [8 题真模型留出结果](../evaluation/real-model-holdout.json) |
 | Evaluation · Generation、Agent、Latency、Cost | 1、2、4 | 单题逐项报告区分提取、生成、拒答；有人工分级、Token、p95 和可配置估算成本。Agent 自动化守住约束和审批；尚缺更大的真实模型任务成功率基线，CPU 本地推理无按 Token 账单。 |
 | Observability · 模型、工具、审批、Token、时延、错误 | 1、2、4 | 有真实调用记录与脱敏的输入摘要，保留审批、LLM/Embedding 调用计数和延迟，异常和 fallback 可查。重试状态可通过 jobs 查看，未接入云监控告警或跨平台日志聚合。 |
 | Production · 认证、隔离、RLS、Storage、限流 | 2、3 | 本地 PostgreSQL 角色测试验证跨用户隔离，匿名会话单独限额，应用会话 SameSite/部署用 Secure；Next → API 使用专有网关密钥，原始 API 数据路径绕过网关时为 403。真实 Supabase Auth 邮件、RLS 与私有 Storage 仍待部署确认。 |
