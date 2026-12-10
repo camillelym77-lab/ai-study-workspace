@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
-from study import ai, auth, db, indexing
+from study import ai, auth, checkpoints, db, indexing
 from study.api import app
 
 POSTGRES_URL = os.getenv("STUDY_TEST_POSTGRES")
@@ -57,7 +57,7 @@ def test_pgvector_query_and_tenant_isolation(monkeypatch):
                     assert other.get(f"/api/courses/{course}").status_code == 404
                 with db.connection() as conn:
                     table_names = sql.SQL(", ").join(
-                        sql.Identifier(schema, table) for table in ("courses", "documents", "chunks")
+                        sql.Identifier(schema, table) for table in ("courses", "documents", "chunks", "agent_runs")
                     )
                     conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(
                         sql.Identifier(schema), sql.Identifier(role)))
@@ -84,6 +84,16 @@ def test_pgvector_query_and_tenant_isolation(monkeypatch):
                 assert client.post(decision, json={"action": "approve"}).status_code == 200
                 assert len(client.get(path).json()["tasks"]) == 2
                 assert client.post(decision, json={"action": "approve"}).status_code == 409
+                with db.connection() as conn:
+                    conn.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(role)))
+                    assert db.many(conn, "SELECT id FROM agent_runs") == []
+                    auth.set_actor(conn, actor)
+                    assert db.one(conn, "SELECT id FROM agent_runs")["id"] == plan_id
+                    auth.set_actor(conn, "non-owner")
+                    assert db.many(conn, "SELECT id FROM agent_runs") == []
+                assert client.delete(path + "/memory?scope=planning").status_code == 204
+                with checkpoints.open_saver() as saver:
+                    assert not list(saver.list({"configurable": {"thread_id": plan_id}}))
 
         finally:
             admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))

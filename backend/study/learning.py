@@ -30,6 +30,9 @@ class PlanningState(TypedDict, total=False):
     practice_sample: dict | None
     mode: str
     decision: dict
+    intent: dict
+    trace_steps: list
+    trace_tokens: dict
 
 
 def get_user_profile(conn, course_id):
@@ -81,12 +84,17 @@ def assess_knowledge_gaps(progress, profile):
 
 def validate_constraints(tasks, start, deadline, minutes_per_day):
     duration = Counter()
+    first_day, final_day = date.fromisoformat(start), date.fromisoformat(deadline)
     for task in tasks:
-        if not start <= task["day"] < deadline:
+        try:
+            day = date.fromisoformat(task["day"])
+        except (TypeError, ValueError):
+            return {"valid": False, "reason": "Each task needs a calendar date in YYYY-MM-DD format."}
+        if day.isoformat() != task["day"] or not first_day <= day < final_day:
             return {"valid": False, "reason": "Tasks must be scheduled before the deadline."}
         if task["minutes"] < 5 or not task["title"].strip() or not task["topic"].strip():
             return {"valid": False, "reason": "Each task needs a topic, a title, and at least five minutes."}
-        duration[task["day"]] += task["minutes"]
+        duration[day] += task["minutes"]
     if not tasks or max(duration.values(), default=0) > minutes_per_day:
         return {"valid": False, "reason": "The proposed tasks exceed the daily time budget or the plan is empty."}
     return {"valid": True, "total_minutes": sum(duration.values()), "days": len(duration),
@@ -94,7 +102,8 @@ def validate_constraints(tasks, start, deadline, minutes_per_day):
 
 
 def plan_locally(state):
-    topics = [row["topic"] for row in state["mastery"] if row["accuracy"] is None or row["accuracy"] < 0.8]
+    topics = list(state.get("intent", {}).get("priorities", []))
+    topics.extend(row["topic"] for row in state["mastery"] if row["accuracy"] is None or row["accuracy"] < 0.8)
     topics.extend(row["topic"] for row in state["progress"]["tasks"] if not row["done"])
     topics.extend(row["document"].rsplit(".", 1)[0] for row in state["sources"])
     topics = list(dict.fromkeys(topics))[:12] or ["Course material"]
@@ -191,6 +200,7 @@ def planning_graph(conn, course_id, trace, *, use_provider=True, saver=None):
                     "Every task has title, topic, day (ISO YYYY-MM-DD), minutes (integer). Respect the daily budget "
                     "and exclusive deadline. Use the allowed dates. Cover prerequisites before practice.",
                     {**{key: state[key] for key in ("goal", "minutes_per_day", "profile", "mastery")},
+                     "priorities": state.get("intent", {}).get("priorities", []),
                      "allowed_days": allowed_days, "sources": [
                          {"document": row["document"], "excerpt": row["text"][:360]} for row in state["sources"][:3]
                      ]}, trace, schema,
@@ -216,13 +226,21 @@ def planning_graph(conn, course_id, trace, *, use_provider=True, saver=None):
                    status="completed" if validated["valid"] else "failed")
         return {"validation": validated}
 
+    def record_node(node):
+        def recorded(state):
+            result = node(state)
+            if saver is not None:
+                result.update(trace_steps=list(trace.steps), trace_tokens=dict(trace.tokens))
+            return result
+        return recorded
+
     workflow = StateGraph(PlanningState)
-    workflow.add_node("profile", load_context)
-    workflow.add_node("select_tools", select_tools)
-    workflow.add_node("retrieve", retrieve_documents)
-    workflow.add_node("practice", practice_example)
-    workflow.add_node("plan", create_study_plan)
-    workflow.add_node("validate", constraints)
+    workflow.add_node("profile", record_node(load_context))
+    workflow.add_node("select_tools", record_node(select_tools))
+    workflow.add_node("retrieve", record_node(retrieve_documents))
+    workflow.add_node("practice", record_node(practice_example))
+    workflow.add_node("plan", record_node(create_study_plan))
+    workflow.add_node("validate", record_node(constraints))
     workflow.add_edge(START, "profile")
     workflow.add_edge("profile", "select_tools")
     workflow.add_edge("select_tools", "retrieve")
@@ -246,11 +264,25 @@ def planning_graph(conn, course_id, trace, *, use_provider=True, saver=None):
 
 
 def build_plan(conn, course_id, goal, start, deadline, minutes_per_day, trace, *,
-               use_provider=True, saver=None, plan_id=None):
+               use_provider=True, saver=None, plan_id=None, intent=None):
     graph = planning_graph(conn, course_id, trace, use_provider=use_provider, saver=saver)
     config = {"configurable": {"thread_id": plan_id}} if saver is not None else None
-    state = graph.invoke({"course_id": course_id, "goal": goal, "start": start,
-                          "deadline": deadline, "minutes_per_day": minutes_per_day}, config)
+    initial = {"course_id": course_id, "goal": goal, "start": start,
+               "deadline": deadline, "minutes_per_day": minutes_per_day, "intent": intent or {}}
+    if saver is None:
+        state = graph.invoke(initial, config)
+    else:
+        snapshot = graph.get_state(config)
+        if not snapshot.values:
+            state = graph.invoke(initial, config, durability="sync")
+        else:
+            if snapshot.values.get("course_id") != course_id:
+                raise ValueError("Planning checkpoint belongs to another course")
+            trace.steps.extend(snapshot.values.get("trace_steps", []))
+            trace.tokens.update(snapshot.values.get("trace_tokens", {}))
+            paused = any(task.interrupts for task in snapshot.tasks)
+            state = (graph.invoke(None, config, durability="sync")
+                     if snapshot.next and not paused else snapshot.values)
     result = {key: state[key] for key in ("goal", "start", "deadline", "minutes_per_day", "sources", "tasks",
                                           "validation", "mastery", "mode")}
     result["practice_sample"] = state.get("practice_sample")
@@ -266,7 +298,8 @@ def resume_planning(conn, course_id, plan_id, trace, saver, decision):
         raise ValueError("Planning checkpoint is unavailable")
     if snapshot.next and snapshot.next != ("approval",):
         raise ValueError("The plan has not reached the approval checkpoint")
-    result = graph.invoke(Command(resume=decision), config) if snapshot.next else snapshot.values
+    result = (graph.invoke(Command(resume=decision), config, durability="sync")
+              if snapshot.next else snapshot.values)
     if result.get("decision") != decision:
         raise ValueError("Planning checkpoint has a different decision")
 

@@ -243,6 +243,7 @@ export function Observability({ api, execute, health }: { api: Api; execute: Act
         <><label>Run<select value={active ?? ""} onChange={event => setActive(event.target.value)}>
           {traces.map(row => <option key={row.id} value={row.id}>{row.kind} · {dateText(row.created)}</option>)}</select></label>
           <div className="trace-meta"><span>{trace.status.replaceAll("_", " ")}</span><b>{trace.payload.ms} ms</b>
+            {trace.payload.run_id && <b>Run {trace.payload.run_id}</b>}
             <b>{trace.payload.tokens.input} input / {trace.payload.tokens.output} output / {trace.payload.tokens.embedding ?? 0} embedding tokens</b>
             <b>{trace.payload.estimated_cost_usd === null ? "No configured cost estimate" : `Estimated $${trace.payload.estimated_cost_usd}`}</b></div>
           <div className="trace-list">{trace.payload.steps.map((step, index) => <details key={index}>

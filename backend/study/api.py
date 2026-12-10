@@ -1,5 +1,6 @@
 import json
 import hmac
+import hashlib
 import os
 import re
 import sqlite3
@@ -14,15 +15,16 @@ import psycopg
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 
-from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import ai, auth, checkpoints, db, demo, documents, evaluation, indexing, learning
+from . import agent_runs, ai, auth, checkpoints, db, demo, documents, evaluation, indexing, learning, memory, planning_intent
 
 api = APIRouter(prefix="/api")
 User = Annotated[dict, Depends(auth.current_user)]
 Strategy = Literal["tfidf", "dense", "hybrid", "hybrid_rerank"]
+RequestKey = Annotated[str | None, Header(alias="Idempotency-Key", min_length=8, max_length=100)]
 
 
 class Credentials(BaseModel):
@@ -48,6 +50,7 @@ class Question(BaseModel):
 class PlanningIntentRequest(BaseModel):
     goal: str = Field(min_length=3, max_length=1200)
     start: date
+    timezone: str | None = Field(default=None, max_length=80)
 
 
 class PlanRequest(BaseModel):
@@ -55,6 +58,9 @@ class PlanRequest(BaseModel):
     start: date
     deadline: date
     minutes_per_day: int = Field(ge=5, le=720)
+    exam_date: date | None = None
+    timezone: str | None = Field(default=None, max_length=80)
+    priorities: list[Annotated[str, Field(min_length=1, max_length=120)]] = Field(default_factory=list, max_length=5)
 
 
 class TaskInput(BaseModel):
@@ -310,12 +316,17 @@ def get_course(course_id: str, user: User):
         return {"id": course_id, "name": course["name"], "profile": json.loads(course["profile"]),
                 "documents": docs, "messages": messages[::-1],
                 "tasks": db.many(conn, "SELECT * FROM tasks WHERE course_id=? ORDER BY day, id", (course_id,)),
-                "mastery": progress["mastery"], "practice": learning.practice_history(conn, course_id), "plans": db.rows_with_payload(conn, "plans", course_id)}
+                "mastery": progress["mastery"], "practice": learning.practice_history(conn, course_id),
+                "plans": db.rows_with_payload(conn, "plans", course_id),
+                "agent_runs": [agent_runs.public_run(row) for row in db.many(
+                    conn, """SELECT * FROM agent_runs WHERE course_id=?
+                             ORDER BY CASE WHEN status IN ('queued', 'running', 'resuming', 'failed', 'deciding')
+                                           THEN 0 ELSE 1 END, updated DESC LIMIT 20""", (course_id,))]}
 
 
 @api.put("/courses/{course_id}/profile")
 def update_profile(course_id: str, payload: Profile, user: User):
-    with db.connection() as conn:
+    with agent_runs.guard(course_id, user), db.connection() as conn:
         auth.owned_course(conn, course_id, user)
         profile = payload.model_dump()
         profile["weak_topics"] = list(dict.fromkeys(s.strip() for s in payload.weak_topics if s.strip()))
@@ -325,12 +336,21 @@ def update_profile(course_id: str, payload: Profile, user: User):
 
 
 @api.delete("/courses/{course_id}/memory", status_code=204)
-def clear_learning_memory(course_id: str, user: User):
-    with db.connection() as conn:
+def clear_learning_memory(course_id: str, user: User,
+                          scope: Literal["learning", "profile", "conversation", "practice", "planning"] = "learning"):
+    with agent_runs.guard(course_id, user), db.connection() as conn:
         auth.owned_course(conn, course_id, user)
-        db.run(conn, "UPDATE courses SET profile='{}' WHERE id=?", (course_id,))
-        for table in ("attempts", "practice_reviews", "quizzes", "messages"):
-            db.run(conn, f"DELETE FROM {table} WHERE course_id=?", (course_id,))
+        memory.clear(conn, course_id, scope)
+
+
+@api.delete("/courses/{course_id}/memory/messages/{message_id}", status_code=204)
+def clear_conversation_suffix(course_id: str, message_id: str, user: User):
+    with agent_runs.guard(course_id, user), db.connection() as conn:
+        auth.owned_course(conn, course_id, user)
+        row = db.one(conn, "SELECT created FROM messages WHERE id=? AND course_id=?", (message_id, course_id))
+        if not row:
+            raise HTTPException(404, "Conversation turn not found")
+        memory.remove_conversation_from(conn, course_id, row["created"])
 
 def safe_file_name(name):
     name = PurePath((name or "").replace("\\", "/")).name
@@ -446,7 +466,7 @@ def delete_document(course_id: str, document_id: str, user: User):
 def ask(course_id: str, payload: Question, user: User):
     if len(payload.question.strip()) < 2:
         raise HTTPException(422, "Enter a question")
-    with db.connection() as conn:
+    with agent_runs.guard(course_id, user), db.connection() as conn:
         auth.owned_course(conn, course_id, user)
         auth.charge(conn, user)
         trace = ai.Trace("Question answering")
@@ -462,71 +482,77 @@ def ask(course_id: str, payload: Question, user: User):
 
 @api.post("/courses/{course_id}/planning-intent")
 def extract_planning_intent(course_id: str, payload: PlanningIntentRequest, user: User):
-    if not ai.API_KEY:
-        raise HTTPException(503, "Model-assisted extraction is unavailable. Enter the schedule directly.")
-    with db.connection() as conn:
+    with agent_runs.guard(course_id, user), db.connection() as conn:
         auth.owned_course(conn, course_id, user)
-        auth.charge(conn, user)
         trace = ai.Trace("Planning intent")
-        try:
-            result = ai.chat_json(
-                "Extract only explicitly stated constraints from this learner goal. Resolve relative dates from "
-                "the supplied local start date. Return a JSON object with deadline as YYYY-MM-DD or null, "
-                "and minutes_per_day as an integer or null. Do not assume a deadline or time budget.",
-                {"goal": payload.goal, "start_date": payload.start.isoformat()}, trace,
-            )
-        except ai.ModelError as exc:
-            raise HTTPException(502, "The model could not extract constraints. Enter the schedule directly.") from exc
-        try:
-            deadline = date.fromisoformat(result.get("deadline", ""))
-            if not 1 <= (deadline - payload.start).days <= 31:
-                deadline = None
-        except (TypeError, ValueError):
-            deadline = None
-        minutes = result.get("minutes_per_day")
-        if type(minutes) is not int or not 5 <= minutes <= 720:
-            minutes = None
-        missing = [field for field, value in (("deadline", deadline), ("daily time budget", minutes)) if value is None]
-        trace_id = trace.save(conn, course_id, "needs_clarification" if missing else "complete")
-        return {"deadline": deadline, "minutes_per_day": minutes, "missing": missing, "trace_id": trace_id}
+        result = planning_intent.extract(payload.goal, payload.start, payload.timezone)
+        result["goal"] = {"value": payload.goal, "source": "explicit"}
+        result["priorities"] = planning_intent.explicit_priorities(payload.goal)
+        if ai.API_KEY:
+            auth.charge(conn, user)
+            try:
+                priorities = ai.chat_json(
+                    "Suggest up to three short study priorities based on the learner's goal. Dates and durations "
+                    "are handled separately. Return JSON with a priorities array of short strings.",
+                    {"goal": payload.goal}, trace,
+                    {"type": "object", "properties": {"priorities": {"type": "array", "minItems": 1, "maxItems": 3,
+                     "items": {"type": "string"}}}, "required": ["priorities"], "additionalProperties": False},
+                ).get("priorities", [])
+                if isinstance(priorities, list):
+                    stated = {item["value"].casefold() for item in result["priorities"]}
+                    for item in priorities[:3]:
+                        suggestion = item.strip()[:120] if isinstance(item, str) else ""
+                        if suggestion and suggestion.casefold() not in stated:
+                            stated.add(suggestion.casefold())
+                            result["priorities"].append({"value": suggestion, "source": "inferred_by_model"})
+            except ai.ModelError:
+                trace.step("Priority suggestion", perf_counter(), status="fallback")
+        result["trace_id"] = trace.save(conn, course_id,
+            "needs_clarification" if result["missing"] or result["conflicts"] else "complete")
+        return result
 
 
 @api.post("/courses/{course_id}/plans", status_code=201)
-def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool = False):
+def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool = False, request_key: RequestKey = None):
     if not 1 <= (payload.deadline - payload.start).days <= 31 or not payload.goal.strip():
         raise HTTPException(422, "Set a goal and a deadline 1 to 31 days after the start date")
+    if payload.exam_date and payload.deadline > payload.exam_date:
+        raise HTTPException(422, "The task deadline cannot be later than the exam date")
+    zone = planning_intent.timezone_name(payload.timezone) if payload.timezone else None
+    if payload.timezone and not zone:
+        raise HTTPException(422, "Confirm a timezone such as Asia/Shanghai or UTC+08:00")
+    request = payload.model_dump(mode="json", include={"goal", "start", "deadline", "minutes_per_day"})
+    source = planning_intent.extract(payload.goal, payload.start, zone)
+    stated = planning_intent.explicit_priorities(payload.goal)
+    priorities = payload.priorities if "priorities" in payload.model_fields_set else [item["value"] for item in stated]
+    intent = {"priorities": list(dict.fromkeys(item.strip() for item in priorities if item.strip())),
+              "exam_date": payload.exam_date.isoformat() if payload.exam_date else None, "timezone": zone,
+              "source_fields": source["fields"], "conflicts_at_extraction": source["conflicts"],
+              "stated_priorities": stated,
+              "schedule_source": "user_confirmed"}
+    request.update(intent=intent, replan=replan)
+    with agent_runs.guard(course_id, user):
+        with db.connection() as conn:
+            auth.owned_course(conn, course_id, user)
+            run = agent_runs.reserve(conn, course_id, user, request, request_key)
+        return agent_runs.execute(course_id, user, run["id"])
+
+
+@api.post("/courses/{course_id}/plan-runs/{run_id}/resume")
+def resume_plan_run(course_id: str, run_id: str, user: User):
     with db.connection() as conn:
         auth.owned_course(conn, course_id, user)
-        auth.charge(conn, user, 2)
-        trace = ai.Trace("Replanning" if replan else "Learning plan")
-        parent = None
-        if replan:
-            parent = db.one(conn, """SELECT id FROM plans WHERE course_id=? AND status='approved'
-                                     ORDER BY created DESC, id DESC LIMIT 1""", (course_id,))
-            if not parent:
-                raise HTTPException(409, "Approve an initial plan before replanning")
-        plan_id = db.uid()
-        with checkpoints.open_saver() as saver:
-            result = learning.build_plan(conn, course_id, payload.goal, payload.start.isoformat(),
-                                         payload.deadline.isoformat(), payload.minutes_per_day, trace,
-                                         saver=saver, plan_id=plan_id)
-        result["replan"] = replan
-        if parent:
-            result["previous_plan_id"] = parent["id"]
-            result["replaces"] = db.many(conn, """SELECT title,topic,day,minutes FROM tasks
-                                    WHERE course_id=? AND plan_id=? AND day>=? AND done=0 ORDER BY day,id""",
-                                    (course_id, parent["id"], payload.start.isoformat()))
-        result["trace_id"] = trace.save(conn, course_id, "awaiting_approval")
-        result["checkpoint"] = True
-        result["checkpoint_version"] = 2
-        db.run(conn, "INSERT INTO plans VALUES (?, ?, ?, ?, ?)",
-               (plan_id, course_id, db.encode(result), "pending", db.now()))
-        return {"id": plan_id, "payload": result, "status": "pending"}
+        run = agent_runs.lookup(conn, course_id, run_id)
+    if run and run["status"] == "deciding":
+        return decide_plan(course_id, run_id, PlanDecision.model_validate_json(run["decision_request"]),
+                           user, run["decision_key"])
+    with agent_runs.guard(course_id, user):
+        return agent_runs.execute(course_id, user, run_id)
 
 
 @api.post("/courses/{course_id}/plans/{plan_id}/decision")
-def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User):
-    with db.connection() as conn:
+def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User, request_key: RequestKey = None):
+    with agent_runs.guard(course_id, user), db.connection() as conn:
         if not db.POSTGRES:
             db.run(conn, "BEGIN IMMEDIATE")
         auth.owned_course(conn, course_id, user)
@@ -536,7 +562,14 @@ def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User)
         plan = db.one(conn, "SELECT * FROM plans WHERE id=? AND course_id=?" + lock, (plan_id, course_id))
         if not plan:
             raise HTTPException(404, "Plan not found")
+        run = agent_runs.lookup(conn, course_id, plan_id)
+        body = payload.model_dump_json()
+        fingerprint = hashlib.sha256(body.encode()).hexdigest()
+        if run and run["decision_hash"] and (run["decision_hash"] != fingerprint or run["decision_key"] != request_key):
+            raise HTTPException(409, "This plan has a different saved decision. Resume the original action.")
         if plan["status"] != "pending":
+            if run and request_key and run["decision_key"] == request_key:
+                return {"id": plan_id, "payload": json.loads(plan["payload"]), "status": plan["status"]}
             raise HTTPException(409, "This plan already has a decision")
         content = json.loads(plan["payload"])
         status = "approved" if payload.action == "approve" else "rejected"
@@ -553,6 +586,17 @@ def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User)
                 raise HTTPException(422, validation["reason"])
             content.update(tasks=tasks, validation=validation)
         trace = ai.Trace("Plan approval")
+        trace.run_id = plan_id
+        if run:
+            resumed = run["status"] == "deciding"
+            db.run(conn, "UPDATE agent_runs SET decision_key=?,decision_hash=?,decision_request=? WHERE id=?",
+                   (request_key, fingerprint, body, plan_id))
+            agent_runs.transition(conn, run, "deciding", attempt_id=db.uid(),
+                                  event_status="resuming_decision" if resumed else None)
+            conn.commit()
+            auth.set_actor(conn, user["id"])
+            if resumed:
+                trace.step("Recover saved decision", perf_counter(), output={"decision": status})
         if content.get("checkpoint"):
             decision = {"status": status}
             if status == "approved":
@@ -583,7 +627,10 @@ def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User)
             trace.step("save_tasks", started, output={"saved": len(content["tasks"]), "replaced": replaced})
         else:
             trace.step("Human review", perf_counter(), status="rejected")
-        trace.save(conn, course_id, status)
+        trace_id = trace.save(conn, course_id, status)
+        if run:
+            agent_runs.transition(conn, run, status, trace_id=trace_id)
+            db.run(conn, "UPDATE agent_runs SET decision_request=NULL WHERE id=?", (plan_id,))
         return {"id": plan_id, "payload": content, "status": status}
 
 
@@ -600,7 +647,7 @@ def update_task(course_id: str, task_id: str, payload: UpdateTask, user: User):
 
 @api.post("/courses/{course_id}/quizzes", status_code=201)
 def create_quiz(course_id: str, payload: QuizRequest, user: User):
-    with db.connection() as conn:
+    with agent_runs.guard(course_id, user), db.connection() as conn:
         auth.owned_course(conn, course_id, user)
         auth.charge(conn, user)
         trace = ai.Trace("Practice")
@@ -616,7 +663,7 @@ def create_quiz(course_id: str, payload: QuizRequest, user: User):
 
 @api.post("/courses/{course_id}/quizzes/{quiz_id}/answer")
 def grade_quiz(course_id: str, quiz_id: str, payload: QuizAnswer, user: User):
-    with db.connection() as conn:
+    with agent_runs.guard(course_id, user), db.connection() as conn:
         auth.owned_course(conn, course_id, user)
         row = db.one(conn, "SELECT * FROM quizzes WHERE id=? AND course_id=?", (quiz_id, course_id))
         if not row:
@@ -781,7 +828,7 @@ app.include_router(api)
 if WEB_ORIGINS:
     app.add_middleware(
         CORSMiddleware, allow_origins=WEB_ORIGINS, allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type", "Idempotency-Key"],
     )
 
 

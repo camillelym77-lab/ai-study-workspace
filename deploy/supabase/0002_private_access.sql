@@ -3,7 +3,7 @@
 BEGIN;
 REVOKE ALL ON users, sessions, auth_limits, courses, documents, chunks, document_index,
     messages, plans, tasks, attempts, practice_reviews, quizzes, traces, benchmarks, benchmark_jobs,
-    benchmark_grades, feedback, schema_migrations, worker_readiness, checkpoints, checkpoint_blobs,
+    benchmark_grades, feedback, schema_migrations, worker_readiness, agent_runs, checkpoints, checkpoint_blobs,
     checkpoint_writes, checkpoint_migrations FROM PUBLIC, anon, authenticated;
 INSERT INTO storage.buckets (id, name, public, file_size_limit)
 VALUES ('study-assets', 'study-assets', false, 12582912)

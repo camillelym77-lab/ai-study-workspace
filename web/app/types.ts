@@ -20,6 +20,16 @@ export type TaskInput = { title: string; topic: string; minutes: number; day: st
 export type Task = TaskInput & { id: string; done: number; plan_id: string };
 export type Mastery = { topic: string; attempts: number; correct: number; accuracy: number | null };
 export type PlanRequest = { goal: string; start: string; deadline: string; minutes_per_day: number };
+export type PlanningIntent = {
+  start: string | null; deadline: string | null; exam_date: string | null; timezone: string | null;
+  minutes_per_day: number | null; missing: string[]; conflicts: string[];
+  priorities: { value: string; source: string }[];
+  fields: Record<string, { value: string | number; source: string; evidence: string | null }>;
+};
+export type AgentRun = {
+  id: string; status: string; attempts: number; created: string; updated: string;
+  events: { at: string; status: string; attempt_id?: string; trace_id?: string }[];
+};
 export type Plan = {
   id: string; status: "pending" | "approved" | "rejected";
   payload: PlanRequest & {
@@ -33,14 +43,15 @@ export type PracticeHistory = {
   schedule: { topic: string; due: string; interval_days: number }[];
 };
 export type Workspace = Course & {
-  documents: Document[]; profile: Profile; messages: Message[]; plans: Plan[]; tasks: Task[]; mastery: Mastery[]; practice: PracticeHistory;
+  documents: Document[]; profile: Profile; messages: Message[]; plans: Plan[]; tasks: Task[]; mastery: Mastery[];
+  practice: PracticeHistory; agent_runs: AgentRun[];
 };
 export type Quiz = { id: string; available: boolean; topic: string; question: string; options: string[] };
 export type QuizResult = { correct: boolean; answer: string; citation: Citation };
 export type Trace = {
   id: string; kind: string; status: string; created: string;
   payload: {
-    ms: number; tokens: { input: number; output: number; embedding: number }; estimated_cost_usd: number | null;
+    ms: number; run_id?: string; tokens: { input: number; output: number; embedding: number }; estimated_cost_usd: number | null;
     steps: { name: string; ms: number; status: string; input: unknown; output: unknown }[];
   };
 };

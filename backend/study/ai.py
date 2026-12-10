@@ -53,6 +53,7 @@ class Trace:
         self.steps = []
         self.start = perf_counter()
         self.tokens = {"input": 0, "output": 0, "embedding": 0}
+        self.run_id = None
 
     def step(self, name, started, *, inputs=None, output=None, status="completed"):
         self.steps.append({"name": name, "ms": round((perf_counter() - started) * 1000, 2),
@@ -64,6 +65,8 @@ class Trace:
     def save(self, conn, course_id, status="completed"):
         payload = {"steps": self.steps, "ms": round((perf_counter() - self.start) * 1000, 2),
                    "tokens": self.tokens, "estimated_cost_usd": self.cost(), "at": now()}
+        if self.run_id:
+            payload["run_id"] = self.run_id
         return record(conn, "traces", course_id, payload, kind=self.kind, status=status)
 
 

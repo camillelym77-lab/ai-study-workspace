@@ -13,6 +13,7 @@ def open_saver():
             yield saver
     else:
         with SqliteSaver.from_conn_string(str(db.DATA_DIR / "agent-checkpoints.sqlite3")) as saver:
+            saver.conn.execute("PRAGMA secure_delete = ON")
             yield saver
 
 
@@ -20,6 +21,13 @@ def initialize():
     if db.POSTGRES:
         with open_saver() as saver:
             saver.setup()
+
+
+def remove_threads(thread_ids):
+    if thread_ids:
+        with open_saver() as saver:
+            for thread_id in sorted(thread_ids):
+                saver.delete_thread(thread_id)
 
 
 def approval_graph(saver):

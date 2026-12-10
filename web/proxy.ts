@@ -8,7 +8,7 @@ export function proxy(request: NextRequest) {
   }
   const target = new URL(request.nextUrl.pathname + request.nextUrl.search, origin);
   const headers = new Headers();
-  for (const name of ["accept", "content-type", "cookie", "origin"] as const) {
+  for (const name of ["accept", "content-type", "cookie", "origin", "idempotency-key"] as const) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }

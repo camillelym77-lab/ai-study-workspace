@@ -156,3 +156,133 @@ def test_render_origin_cannot_bypass_preview_gateway(workspace, monkeypatch):
     assert client.get("/api/courses", headers={
         "X-Study-Preview-Key": "preview-gateway-fixture-value-example-only",
     }).status_code == 200
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("Review retrieval for the exam on 2026-12-17. I can study 30 minutes per day.",
+     (None, "2026-12-17", "2026-12-17", 30, "UTC")),
+    ("Start December 10; exam December 18; task due December 17; 1 hour 15 minutes each day; UTC+08:00",
+     ("2026-12-10", "2026-12-18", "2026-12-17", 75, "UTC+08:00")),
+    ("从2026年12月10日开始，12月18日考试，每天一个半小时，北京时间",
+     ("2026-12-10", "2026-12-18", "2026-12-18", 90, "Asia/Shanghai")),
+    ("12月18日前完成，明天开始，每天30分钟", ("2026-12-11", None, "2026-12-18", 30, "UTC")),
+    ("Exam next Friday; 25 minutes daily.", (None, "2026-12-18", "2026-12-18", 25, "UTC")),
+    ("下周一考试，每天半小时", (None, "2026-12-14", "2026-12-14", 30, "UTC")),
+])
+def test_planning_intent_dates_are_grounded(workspace, text, expected):
+    client, path = workspace
+    result = client.post(path + "/planning-intent", json={
+        "goal": text, "start": "2026-12-10", "timezone": "UTC",
+    }).json()
+    assert not result["conflicts"] and not result["missing"]
+    assert tuple(result[key] for key in ("start", "exam_date", "deadline", "minutes_per_day", "timezone")) == expected
+    assert result["fields"]["deadline"]["evidence"] in text
+
+
+@pytest.mark.parametrize("text", [
+    "Exam December 16; deadline December 19; 30 minutes daily",
+    "Deadline December 18 or December 19; 30 minutes daily",
+    "任务截止到12月32日，每天半小时",
+    "Deadline 12/11; 30 minutes daily",
+    "Start December 19; exam December 18; 30 minutes daily",
+])
+def test_planning_intent_flags_conflicts(workspace, text):
+    client, path = workspace
+    result = client.post(path + "/planning-intent", json={"goal": text, "start": "2026-12-10"}).json()
+    assert result["conflicts"]
+
+
+def test_agent_run_request_and_approval_idempotency(workspace):
+    client, path = workspace
+    request_key = {"Idempotency-Key": "request-fixture-001"}
+    first = client.post(path + "/plans", headers=request_key, json=plan_payload())
+    assert first.status_code == 201
+    plan_id = first.json()["id"]
+    assert client.post(path + "/plans", headers=request_key, json=plan_payload()).json()["id"] == plan_id
+    changed = dict(plan_payload(), goal="Review a different topic")
+    assert client.post(path + "/plans", headers=request_key, json=changed).status_code == 409
+    decision = f"{path}/plans/{plan_id}/decision"
+    approval_key = {"Idempotency-Key": "decision-fixture-001"}
+    for _ in range(2):
+        assert client.post(decision, headers=approval_key, json={"action": "approve"}).status_code == 200
+    view = client.get(path).json()
+    assert len(view["tasks"]) == len(first.json()["payload"]["tasks"])
+    assert [event["status"] for event in view["agent_runs"][0]["events"]] == [
+        "queued", "running", "awaiting_approval", "deciding", "approved",
+    ]
+    assert client.post(decision, headers=approval_key, json={"action": "reject"}).status_code == 409
+
+
+def test_erasure_removes_scoped_checkpoints_and_forbids_other_user(workspace):
+    from study import checkpoints
+
+    client, path = workspace
+    course = path.rsplit("/", 1)[1]
+    assert client.put(path + "/profile", json={"goal": "Owner history fixture"}).status_code == 200
+    approved = draft(client, path)
+    assert client.post(f"{path}/plans/{approved['id']}/decision", json={"action": "approve"}).status_code == 200
+    pending = draft(client, path)
+    with checkpoints.open_saver() as saver:
+        assert any(saver.list({"configurable": {"thread_id": pending["id"]}}))
+    with TestClient(app) as outsider:
+        assert outsider.post("/api/session/demo").status_code == 201
+        other = outsider.get("/api/courses").json()[0]["id"]
+        other_plan = draft(outsider, f"/api/courses/{other}")
+        assert outsider.delete(path + "/memory?scope=profile").status_code == 404
+        assert outsider.post(f"{path}/plan-runs/{pending['id']}/resume").status_code == 404
+    assert client.delete(path + "/memory?scope=profile").status_code == 204
+    state = client.get(path).json()
+    assert state["profile"] == {} and not state["agent_runs"]
+    assert [row["id"] for row in state["plans"]] == [approved["id"]]
+    assert len(state["tasks"]) == len(approved["payload"]["tasks"])
+    assert "Owner history fixture" not in str(state)
+    assert not any(row["kind"] in {"Learning plan", "Plan approval"} for row in client.get(path + "/traces").json())
+    with checkpoints.open_saver() as saver:
+        for prior in (pending, approved):
+            assert not list(saver.list({"configurable": {"thread_id": prior["id"]}}))
+        assert any(saver.list({"configurable": {"thread_id": other_plan["id"]}}))
+    assert client.delete(f"/api/courses/{course}/memory?scope=planning").status_code == 204
+    assert client.get(path).json()["tasks"] == []
+
+
+def test_delete_conversation_turn_removes_its_dependent_history(workspace):
+    client, path = workspace
+    ids = []
+    for question in ("What is hybrid search?", "How do citations work?", "Why does it matter?"):
+        reply = client.post(path + "/ask", json={"question": question}).json()
+        ids.append((reply["id"], reply["result"]["trace_id"]))
+    assert client.delete(f"{path}/memory/messages/{ids[1][0]}").status_code == 204
+    assert [row["id"] for row in client.get(path).json()["messages"]] == [ids[0][0]]
+    assert [row["id"] for row in client.get(path + "/traces").json()] == [ids[0][1]]
+
+
+def test_failed_plan_can_resume_the_same_run(workspace, monkeypatch):
+    from study import learning
+
+    client, path = workspace
+
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("Synthetic transient failure")
+
+    with monkeypatch.context() as scope:
+        scope.setattr(learning, "build_plan", unavailable)
+        assert client.post(path + "/plans", json=plan_payload()).status_code == 503
+    state = client.get(path).json()
+    [run] = state["agent_runs"]
+    assert run["status"] == "failed" and not state["tasks"] and not state["plans"]
+    recovered = client.post(f"{path}/plan-runs/{run['id']}/resume")
+    assert recovered.status_code == 200
+    assert recovered.json()["id"] == run["id"]
+    assert client.get(path).json()["agent_runs"][0]["attempts"] == 2
+
+
+def test_explicit_priorities_and_invalid_calendar_entries(workspace):
+    from study import learning
+
+    client, path = workspace
+    intent = client.post(path + "/planning-intent", json={
+        "goal": "每天30分钟，优先复习混合检索；12月18日考试。", "start": "2026-12-10",
+    }).json()
+    assert intent["priorities"] == [{"value": "混合检索", "source": "explicit", "evidence": "优先复习混合检索"}]
+    bad = {"day": "2026-12-1a", "topic": "RAG", "minutes": 30, "title": "Review retrieval"}
+    assert not learning.validate_constraints([bad], "2026-12-10", "2026-12-19", 30)["valid"]

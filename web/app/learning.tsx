@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Check, CheckCircle2, Clock3,
   FileText, FolderOpen, GraduationCap, RotateCcw, Send, Sparkles, Trash2, Upload, X } from "lucide-react";
 import { Empty, Hero, IconBox, Notice, Section, SourceChips, STRATEGY_NAMES } from "./components";
-import type { Citation, Document, Health, Message, Plan, Profile, Quiz, QuizResult,
+import type { Citation, Document, Health, Message, Plan, PlanningIntent, Profile, Quiz, QuizResult,
   Strategy, TaskInput, Workspace } from "./types";
 
 export type Action = <T>(operation: () => Promise<T>) => Promise<T | undefined>;
@@ -163,6 +163,14 @@ export function Chat({ workspace, api, execute, refresh, openSource, busy, healt
     }
   }
 
+  async function removeTurn(message: Message) {
+    if (!window.confirm("Delete this conversation turn and all later turns that may refer to it?")) return;
+    await execute(async () => {
+      await api(`/memory/messages/${message.id}`, { method: "DELETE" });
+      await refresh();
+    });
+  }
+
   return <>
     <Section title="Ask your workspace" text="Ask a question about your course material and verify the answer against its sources."
       action={<label className="inline-label">Retrieval strategy<select value={strategy}
@@ -177,7 +185,9 @@ export function Chat({ workspace, api, execute, refresh, openSource, busy, healt
             <button type="button" key={prompt} onClick={() => void send(prompt)} disabled={busy}>{prompt}<ArrowUpRight size={14} /></button>)}</div>}
         </div>}
         {workspace.messages.map(message => <article className="message" key={message.id}>
-          <p className="user-question">{message.question}</p>
+          <p className="user-question">{message.question}{" "}
+            <button type="button" className="text-button" disabled={busy}
+              onClick={() => void removeTurn(message)}>Delete from here</button></p>
           <div className="assistant-answer"><IconBox><Sparkles size={17} /></IconBox>
             <div><div className="answer-label">{message.result.mode === "llm" ? "Grounded answer" :
               message.result.mode === "extractive" ? "Relevant passages" : "Insufficient evidence"}
@@ -208,16 +218,20 @@ function localDay(offset: number) {
 
 function ReviewPlan({ plan, execute, api, refresh, openSource, busy }: Pick<Shared, "execute" | "api" | "refresh" | "openSource" | "busy"> & { plan: Plan }) {
   const [tasks, setTasks] = useState(plan.payload.tasks);
+  const submission = useRef<{ body: string; key: string } | null>(null);
 
   function change<K extends keyof TaskInput>(index: number, key: K, value: TaskInput[K]) {
     setTasks(current => current.map((task, i) => i === index ? { ...task, [key]: value } : task));
   }
 
   async function decide(action: "approve" | "reject") {
-    const result = await execute(() => api<Plan>(`/plans/${plan.id}/decision`, {
-      method: "POST", body: JSON.stringify({ action, tasks: action === "approve" ? tasks : undefined }),
+    const body = JSON.stringify({ action, tasks: action === "approve" ? tasks : undefined });
+    if (submission.current?.body !== body) submission.current = { body, key: crypto.randomUUID() };
+    const key = submission.current.key;
+    await execute(() => api<Plan>(`/plans/${plan.id}/decision`, {
+      method: "POST", body, headers: { "Idempotency-Key": key },
     }));
-    if (result) await refresh();
+    await refresh().catch(() => {});
   }
 
   return <section className="card section-card"><Section title="Review proposed plan"
@@ -254,24 +268,44 @@ export function Planner(props: Shared) {
   const [goal, setGoal] = useState(workspace.profile.goal ?? "");
   const [start, setStart] = useState(localDay(0));
   const [deadline, setDeadline] = useState(localDay(7));
-  const [minutes, setMinutes] = useState(45);
-
+  const [minutes, setMinutes] = useState<number | "">(45);
+  const [exam, setExam] = useState("");
+  const [timezone, setTimezone] = useState("");
+  const [priorities, setPriorities] = useState("");
+  const [intent, setIntent] = useState<PlanningIntent | null>(null);
   const [clarification, setClarification] = useState("");
+  const request = useRef<{ body: string; replan: boolean; key: string } | null>(null);
+  const form = useRef<HTMLFormElement>(null);
 
   async function applyGoalConstraints() {
-    const result = await execute(() => api<{ deadline: string | null; minutes_per_day: number | null; missing: string[] }>(
-      "/planning-intent", { method: "POST", body: JSON.stringify({ goal, start }) }));
+    const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const result = await execute(() => api<PlanningIntent>(
+      "/planning-intent", { method: "POST", body: JSON.stringify({ goal, start: start || localDay(0), timezone: timezone || browserTimezone }) }));
     if (!result) return;
-    if (result.deadline) setDeadline(result.deadline);
-    if (result.minutes_per_day) setMinutes(result.minutes_per_day);
+    if (result.start) setStart(result.start);
+    setDeadline(result.conflicts.some(item => /deadline|exam/i.test(item)) ? "" : result.deadline ?? "");
+    setMinutes(result.minutes_per_day ?? "");
+    setExam(result.exam_date ?? "");
+    if (result.timezone) setTimezone(result.timezone);
+    setPriorities(result.priorities.map(item => item.value).join(", "));
+    setIntent(result);
     setClarification(result.missing.length ? `Please confirm or enter your ${result.missing.join(" and ")}.`
-      : "Review the extracted deadline and time budget before generating a plan.");
+      : "Review and confirm the extracted schedule before drafting.");
   }
 
   async function draft(replan: boolean) {
-    const payload = { goal, start, deadline, minutes_per_day: minutes };
-    const result = await execute(() => api<Plan>(`/plans?replan=${replan}`, { method: "POST", body: JSON.stringify(payload) }));
-    if (result) await refresh();
+    if (!form.current?.reportValidity() || minutes === "") return;
+    const body = JSON.stringify({ goal, start, deadline, minutes_per_day: minutes, exam_date: exam || null,
+      timezone: timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+      priorities: priorities.split(/[,，]/).map(item => item.trim()).filter(Boolean).slice(0, 5) });
+    if (request.current?.body !== body || request.current.replan !== replan) {
+      request.current = { body, replan, key: crypto.randomUUID() };
+    }
+    const key = request.current.key;
+    const result = await execute(() => api<Plan>(`/plans?replan=${replan}`,
+      { method: "POST", body, headers: { "Idempotency-Key": key } }));
+    if (result) request.current = null;
+    await refresh().catch(() => {});
   }
 
   async function toggle(id: string, done: boolean) {
@@ -283,21 +317,49 @@ export function Planner(props: Shared) {
     <Section title="Learning agent" text="Generate a plan using your goal, course sources and practice history." />
     <section className="card section-card"><Section title="Set a study goal"
       text="The agent checks the schedule before presenting tasks for your review." />
-      <form onSubmit={event => { event.preventDefault(); void draft(false); }}>
+      <form ref={form} onSubmit={event => { event.preventDefault(); void draft(false); }}>
         <label>Study goal<textarea value={goal} onChange={event => setGoal(event.target.value)} minLength={3} maxLength={1200}
           placeholder="Prepare for my course exam. I need extra practice on RAG and evaluation." required rows={2} /></label>
         <button type="button" className="text-button" disabled={busy || goal.trim().length < 3}
           onClick={() => void applyGoalConstraints()}>Extract dates and time with AI</button>
         {clarification && <Notice>{clarification}</Notice>}
+        {intent?.conflicts.map(conflict => <Notice key={conflict} error>{conflict}</Notice>)}
+        {!!intent && <details className="compact-details"><summary>Where the details came from</summary>
+          {Object.entries(intent.fields).map(([key, field]) => <p key={key}>
+            {key.replaceAll("_", " ")} · {field.value} · {field.source.replaceAll("_", " ")}
+          {field.evidence && ` · “${field.evidence}”`}
+          </p>)}
+          {intent.priorities.map((item, index) => <p key={index}>
+            {item.value} · {item.source === "explicit" ? "Stated in the goal" : "Model suggestion"}
+          </p>)}
+        </details>}
         <div className="fields-three"><label>Start date<input type="date" value={start} onChange={event => setStart(event.target.value)} required /></label>
           <label>Deadline<input type="date" value={deadline} min={start} onChange={event => setDeadline(event.target.value)} required /></label>
-          <label>Minutes per day<input type="number" value={minutes} min={5} max={720} onChange={event => setMinutes(Number(event.target.value))} required /></label></div>
+          <label>Minutes per day<input type="number" value={minutes} min={5} max={720} onChange={event => setMinutes(event.target.value ? Number(event.target.value) : "")} required /></label></div>
+        <div className="fields-three"><label>Exam date<input type="date" value={exam} onChange={event => setExam(event.target.value)} /></label>
+          <label>Time zone<input value={timezone} onChange={event => setTimezone(event.target.value)} placeholder="Use browser time zone" /></label>
+          <label>Priorities<input value={priorities} onChange={event => setPriorities(event.target.value)} placeholder="Separate topics with commas" maxLength={610} /></label></div>
         <div className="plan-actions"><button type="submit" className="button primary" disabled={busy}><Sparkles size={17} /> Draft study plan</button>
           {!!workspace.tasks.length && <button className="button secondary" type="button" disabled={busy || goal.trim().length < 3}
             onClick={() => void draft(true)}><RotateCcw size={16} /> Replan from progress</button>}</div>
       </form>
     </section>
-    {workspace.plans.filter(plan => plan.status === "pending").map(plan => <ReviewPlan key={plan.id} plan={plan} {...props} />)}
+    {!!workspace.agent_runs.length && <section className="card section-card"><Section title="Planning runs" />
+      {workspace.agent_runs.slice(0, 5).map(run => <details key={run.id} className="compact-details">
+        <summary>{run.status.replaceAll("_", " ")} · {run.id}</summary>
+        {run.events.map((event, index) => <p key={index}>{event.status.replaceAll("_", " ")} · {new Date(event.at).toLocaleString()}
+          {event.attempt_id && ` · Attempt ${event.attempt_id}`}</p>)}
+      </details>)}
+      {workspace.agent_runs.filter(run => ["queued", "running", "resuming", "failed", "deciding"].includes(run.status))
+        .map(run => <button key={run.id} type="button" className="button secondary small" disabled={busy}
+          onClick={() => void execute(async () => {
+            await api(`/plan-runs/${run.id}/resume`, { method: "POST" });
+            await refresh();
+          })}>{run.status === "deciding" ? "Resume saved decision" : "Resume planning"} · {run.id.slice(0, 8)}</button>)}
+    </section>}
+    {workspace.plans.filter(plan => plan.status === "pending" &&
+      !workspace.agent_runs.some(run => run.id === plan.id && run.status === "deciding"))
+      .map(plan => <ReviewPlan key={plan.id} plan={plan} {...props} />)}
     <section className="card section-card"><Section title="Saved tasks" text="Mark tasks complete to inform your next plan." />
       {workspace.tasks.length ? <div className="task-list">{workspace.tasks.map(task => <label className="task-row" key={task.id}>
         <input type="checkbox" checked={!!task.done} disabled={busy} onChange={event => void toggle(task.id, event.target.checked)} />
@@ -317,6 +379,7 @@ export function Progress({ workspace, api, execute, refresh, busy, openSource }:
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [result, setResult] = useState<QuizResult | null>(null);
   const [saved, setSaved] = useState(false);
+  const [memoryScope, setMemoryScope] = useState("learning");
 
   async function saveProfile() {
     const values = { ...profile, weak_topics: topics.split(",").map(item => item.trim()).filter(Boolean) };
@@ -327,6 +390,27 @@ export function Progress({ workspace, api, execute, refresh, busy, openSource }:
   async function startQuiz() {
     const response = await execute(() => api<Quiz>("/quizzes", { method: "POST", body: JSON.stringify({ topic }) }));
     if (response) { setQuiz(response); setResult(null); }
+  }
+
+  async function clearMemory() {
+    const consequences: Record<string, string> = {
+      learning: "Clear this course's profile, conversation, practice records, planning checkpoints and pending drafts? Approved tasks and source files stay.",
+      profile: "Clear the profile and planning copies of it, including pending drafts and checkpoints? Approved tasks stay.",
+      conversation: "Clear this course's conversation and associated traces?",
+      practice: "Clear this course's quiz history, mastery and review schedule, plus pending drafts and planning checkpoints that may contain them?",
+      planning: "Delete this course's approved tasks, plan history, planning runs and checkpoints?",
+    };
+    if (!window.confirm(consequences[memoryScope])) return;
+    await execute(async () => {
+      await api(`/memory?scope=${memoryScope}`, { method: "DELETE" });
+      if (memoryScope === "learning" || memoryScope === "profile") {
+        setProfile({}); setTopics(""); setSaved(false);
+      }
+      if (memoryScope === "learning" || memoryScope === "practice") {
+        setQuiz(null); setResult(null);
+      }
+      await refresh();
+    });
   }
 
   async function grade(choice: string) {
@@ -378,20 +462,20 @@ export function Progress({ workspace, api, execute, refresh, busy, openSource }:
         <label>Study preferences<textarea value={profile.preference ?? ""} onChange={event => setProfile({ ...profile, preference: event.target.value })} maxLength={500} rows={2} /></label>
         <label>Topics to revisit<input value={topics} onChange={event => setTopics(event.target.value)} placeholder="Separate topics with a comma" /></label>
         <div className="plan-actions"><button type="submit" className="button primary" disabled={busy}>Save profile</button>
-          <button type="button" className="button secondary" disabled={busy} onClick={() => {
-            if (!window.confirm("Clear course preferences, conversation history and practice records? Uploaded documents and study tasks are kept.")) return;
-            void execute(async () => {
-              await api("/memory", { method: "DELETE" });
-              setProfile({});
-              setTopics("");
-              setQuiz(null);
-              setResult(null);
-              setSaved(false);
-              await refresh();
-            });
-          }}>Clear learning memory</button>
           {saved && <span className="muted" role="status">Profile saved.</span>}</div>
       </form>
+    </section>
+    <section className="card section-card"><Section title="Memory controls"
+      text="Choose which records to remove from this course. Source files are retained." />
+      <div className="plan-actions"><label>Memory to clear<select value={memoryScope} onChange={event => setMemoryScope(event.target.value)}>
+        <option value="learning">Profile, conversation and practice</option>
+        <option value="profile">Learner profile</option>
+        <option value="conversation">Conversation</option>
+        <option value="practice">Practice and mastery</option>
+        <option value="planning">Plan history and approved tasks</option>
+      </select></label>
+      <button type="button" className="button secondary" disabled={busy}
+        onClick={() => void clearMemory()}>Clear selected memory</button></div>
     </section>
   </>;
 }

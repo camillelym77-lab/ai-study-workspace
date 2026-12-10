@@ -93,3 +93,34 @@ test("reviewers can open the measured showcase without a course account", async 
   await expect(page.getByText("This run used no hosted model.", { exact: false })).toBeVisible();
   await expect(page.getByRole("rowheader", { name: "Hybrid + reranking" })).toBeVisible();
 });
+
+test("planning confirms ambiguous dates and scoped memory keeps source files", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try the demo" }).click();
+  await expect(page.getByRole("heading", { name: "AI Product Fundamentals" })).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Workspace" });
+  await nav.getByRole("button", { name: "Learning agent" }).click();
+  const goal = page.getByRole("textbox", { name: "Study goal" });
+  const deadline = page.getByLabel("Deadline", { exact: true });
+  await goal.fill("Review hybrid search, 30 minutes per day.");
+  await page.getByRole("button", { name: "Extract dates and time with AI" }).click();
+  await expect(page.getByText(/enter your deadline/)).toBeVisible();
+  await expect(deadline).toHaveValue("");
+  await goal.fill("优先复习混合检索，7天后考试，每天30分钟，北京时间。");
+  await page.getByRole("button", { name: "Extract dates and time with AI" }).click();
+  await expect(deadline).toHaveValue(/\d{4}-\d{2}-\d{2}/);
+  await expect(page.getByLabel("Time zone")).toHaveValue("Asia/Shanghai");
+  await expect(page.getByLabel("Priorities")).toHaveValue("混合检索");
+  await page.getByRole("button", { name: "Draft study plan" }).click();
+  await expect(page.getByRole("heading", { name: "Review proposed plan" })).toBeVisible();
+
+  await nav.getByRole("button", { name: "Practice & progress" }).click();
+  await page.getByLabel("Memory to clear").selectOption("profile");
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Clear selected memory" }).click();
+  await expect(page.getByRole("button", { name: "Clear selected memory" })).toBeEnabled();
+  await nav.getByRole("button", { name: "Learning agent" }).click();
+  await expect(page.getByRole("heading", { name: "Review proposed plan" })).toHaveCount(0);
+  await nav.getByRole("button", { name: "Knowledge base" }).click();
+  await expect(page.getByText("4 indexed files")).toBeVisible();
+});

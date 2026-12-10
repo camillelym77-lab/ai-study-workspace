@@ -314,13 +314,18 @@ def test_planning_intent_surfaces_missing_constraints(client, monkeypatch):
     start = date.today()
     path = open_demo(client) + "/planning-intent"
     payload = {"goal": "Study for 30 minutes every day", "start": start.isoformat()}
-    assert client.post(path, json=payload).status_code == 503
+    local = client.post(path, json=payload).json()
+    assert local["deadline"] is None
+    assert local["minutes_per_day"] == 30
     monkeypatch.setattr(ai, "API_KEY", "mock-intent-provider")
-    monkeypatch.setattr(ai, "chat_json", lambda *args: {"deadline": None, "minutes_per_day": 30})
+    monkeypatch.setattr(ai, "chat_json", lambda *args: {
+        "deadline": "2099-12-20", "minutes_per_day": 60, "priorities": ["Practice retrieval"],
+    })
     result = client.post(path, json=payload).json()
     assert result["deadline"] is None
     assert result["minutes_per_day"] == 30
     assert result["missing"] == ["deadline"]
+    assert result["priorities"] == [{"value": "Practice retrieval", "source": "inferred_by_model"}]
 
 
 def test_answer_with_unmatched_provider_claim_is_refused(client, monkeypatch):
