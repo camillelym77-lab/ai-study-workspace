@@ -1,12 +1,51 @@
 import hashlib
 import json
+import logging
 from contextlib import contextmanager
 from fcntl import LOCK_EX, LOCK_NB, flock
-from time import perf_counter
+from time import perf_counter, time
 
 from fastapi import HTTPException
 
 from . import ai, auth, checkpoints, db, learning
+
+
+def schedule(conn, run, owner_id, delay=5):
+    db.run(conn, """INSERT INTO agent_recovery (run_id,course_id,owner_id,available) VALUES (?,?,?,?)
+                    ON CONFLICT(run_id) DO UPDATE SET available=excluded.available""",
+           (run["id"], run["course_id"], owner_id, int(time()) + delay))
+
+
+def recover_one(decide):
+    with db.connection() as conn:
+        jobs = db.many(conn, """SELECT r.run_id,r.course_id,u.id,u.demo,u.remaining
+                               FROM agent_recovery r JOIN users u ON u.id=r.owner_id
+                               WHERE r.available<=? ORDER BY r.available LIMIT 12""", (int(time()),))
+    for job in jobs:
+        try:
+            with db.connection() as conn:
+                auth.owned_course(conn, job["course_id"], job)
+                run = lookup(conn, job["course_id"], job["run_id"])
+            if not run:
+                continue
+            if run["status"] == "deciding":
+                decide(run, job)
+            elif run["status"] in {"queued", "running", "resuming", "failed"} and run["attempts"] < 5:
+                with guard(job["course_id"], job):
+                    execute(job["course_id"], job, job["run_id"])
+            else:
+                with db.connection() as conn:
+                    db.run(conn, "DELETE FROM agent_recovery WHERE run_id=?", (job["run_id"],))
+            return True
+        except HTTPException:
+            # A request may still own the lock. Move its candidate behind other ready jobs.
+            with db.connection() as conn:
+                db.run(conn, "UPDATE agent_recovery SET available=? WHERE run_id=? AND available<=?",
+                       (int(time()) + 5, job["run_id"], int(time())))
+            continue
+        except Exception:
+            logging.warning("Agent recovery encountered a database or checkpoint error")
+    return False
 
 
 @contextmanager
@@ -46,6 +85,8 @@ def transition(conn, run, status, *, attempt_id=None, trace_id=None, increment=F
     db.run(conn, """UPDATE agent_runs SET status=?, events=?, attempts=?, updated=?
                     WHERE id=? AND course_id=?""",
            (status, run["events"], run["attempts"], run["updated"], run["id"], run["course_id"]))
+    if status in {"awaiting_approval", "approved", "rejected"}:
+        db.run(conn, "DELETE FROM agent_recovery WHERE run_id=?", (run["id"],))
 
 
 def lookup(conn, course_id, run_id):
@@ -79,6 +120,7 @@ def reserve(conn, course_id, user, request, request_key):
            "attempts": 0, "created": event["at"], "updated": event["at"], "events": db.encode([event])}
     db.run(conn, """INSERT INTO agent_runs (id,course_id,request_key,request,status,attempts,created,updated,events)
                     VALUES (?,?,?,?,?,?,?,?,?)""", tuple(run.values()))
+    schedule(conn, run, user["id"])
     return run
 
 
@@ -98,6 +140,7 @@ def execute(course_id, user, run_id):
             raise HTTPException(409, "This plan reached its recovery limit. Start a new draft.")
         attempt_id = db.uid()
         transition(conn, run, "resuming" if run["attempts"] else "running", attempt_id=attempt_id, increment=True)
+        schedule(conn, run, user["id"], min(45, 5 * run["attempts"]))
 
     saved = json.loads(run["request"])
     request, parent = saved["input"], saved["parent"]
@@ -114,6 +157,8 @@ def execute(course_id, user, run_id):
             if run["attempts"] > 1:
                 trace.step("Recover plan run", started, output={"attempt": run["attempts"]})
             result.update(replan=request["replan"], checkpoint=True, checkpoint_version=2, intent=request["intent"])
+            if request.get("recommendation"):
+                result["replan_reasons"] = request["recommendation"]
             if parent:
                 result["previous_plan_id"] = parent
                 result["replaces"] = db.many(conn, """SELECT title,topic,day,minutes FROM tasks
@@ -134,4 +179,5 @@ def execute(course_id, user, run_id):
                     return {**plan, "payload": json.loads(plan["payload"])}
             if current:
                 transition(conn, current, "failed", attempt_id=attempt_id)
+                schedule(conn, current, user["id"], min(60, 5 * 2 ** current["attempts"]))
         raise HTTPException(503, "Planning paused. Resume the same run from the learning agent.") from exc

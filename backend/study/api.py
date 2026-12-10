@@ -7,6 +7,7 @@ import sqlite3
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import PurePath
+from threading import Event, Thread
 from time import perf_counter
 from typing import Annotated, Literal
 from urllib.parse import quote, urlsplit
@@ -19,7 +20,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, File, Form, He
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import agent_runs, ai, auth, checkpoints, db, demo, documents, evaluation, indexing, learning, memory, planning_intent
+from . import adaptive, agent_runs, ai, auth, checkpoints, db, demo, documents, evaluation, indexing, learning, memory, planning_intent
 
 api = APIRouter(prefix="/api")
 User = Annotated[dict, Depends(auth.current_user)]
@@ -40,6 +41,8 @@ class Profile(BaseModel):
     preference: str = Field(default="", max_length=500)
     goal: str = Field(default="", max_length=700)
     weak_topics: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(default_factory=list, max_length=20)
+    minutes_per_day: int | None = Field(default=None, ge=5, le=720)
+    exam_date: date | None = None
 
 
 class Question(BaseModel):
@@ -161,13 +164,35 @@ def validate_hosted_config():
 @asynccontextmanager
 async def lifespan(app):
     await run_in_threadpool(db.open_pool)
+    stop = Event()
+    recovery = None
     try:
         if os.getenv("STUDY_REQUIRE_DEPLOYMENT_CONFIG") == "1":
             await run_in_threadpool(validate_hosted_config)
         await run_in_threadpool(db.initialize)
+        if os.getenv("STUDY_AUTO_RESUME", "1" if db.POSTGRES else "0") == "1":
+            recovery = Thread(target=run_recovery, args=(stop,), daemon=True)
+            recovery.start()
         yield
     finally:
+        stop.set()
+        if recovery is not None:
+            await run_in_threadpool(recovery.join, 5)
         await run_in_threadpool(db.close_pool)
+
+
+def run_recovery(stop):
+    def decision(run, user):
+        return decide_plan(run["course_id"], run["id"], PlanDecision.model_validate_json(run["decision_request"]),
+                           user, run["decision_key"])
+
+    while not stop.is_set():
+        try:
+            agent_runs.recover_one(decision)
+        except Exception:
+            # A temporary database disconnection must not stop recovery polling.
+            stop.wait(5)
+        stop.wait(2)
 
 
 @api.get("/health")
@@ -318,6 +343,7 @@ def get_course(course_id: str, user: User):
                 "tasks": db.many(conn, "SELECT * FROM tasks WHERE course_id=? ORDER BY day, id", (course_id,)),
                 "mastery": progress["mastery"], "practice": learning.practice_history(conn, course_id),
                 "plans": db.rows_with_payload(conn, "plans", course_id),
+                "recommendation": adaptive.recommendation(conn, course_id),
                 "agent_runs": [agent_runs.public_run(row) for row in db.many(
                     conn, """SELECT * FROM agent_runs WHERE course_id=?
                              ORDER BY CASE WHEN status IN ('queued', 'running', 'resuming', 'failed', 'deciding')
@@ -328,7 +354,7 @@ def get_course(course_id: str, user: User):
 def update_profile(course_id: str, payload: Profile, user: User):
     with agent_runs.guard(course_id, user), db.connection() as conn:
         auth.owned_course(conn, course_id, user)
-        profile = payload.model_dump()
+        profile = payload.model_dump(mode="json", exclude_none=True)
         profile["weak_topics"] = list(dict.fromkeys(s.strip() for s in payload.weak_topics if s.strip()))
         db.run(conn, "UPDATE courses SET profile=? WHERE id=?", (db.encode(profile), course_id))
         return profile
@@ -533,7 +559,8 @@ def extract_planning_intent(course_id: str, payload: PlanningIntentRequest, user
 
 
 @api.post("/courses/{course_id}/plans", status_code=201)
-def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool = False, request_key: RequestKey = None):
+def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool = False, request_key: RequestKey = None,
+                recommendation: str | None = None):
     if not 1 <= (payload.deadline - payload.start).days <= 31 or not payload.goal.strip():
         raise HTTPException(422, "Set a goal and a deadline 1 to 31 days after the start date")
     if payload.exam_date and payload.deadline > payload.exam_date:
@@ -554,6 +581,12 @@ def create_plan(course_id: str, payload: PlanRequest, user: User, replan: bool =
     with agent_runs.guard(course_id, user):
         with db.connection() as conn:
             auth.owned_course(conn, course_id, user)
+            if recommendation:
+                suggestion = adaptive.recommendation(conn, course_id)
+                if not replan or not suggestion or suggestion["key"] != recommendation:
+                    raise HTTPException(409, "Learning activity changed. Refresh to use the latest suggestion.")
+                request_key = suggestion["key"]
+                request["recommendation"] = suggestion["reasons"]
             run = agent_runs.reserve(conn, course_id, user, request, request_key)
         return agent_runs.execute(course_id, user, run["id"])
 
@@ -604,7 +637,8 @@ def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User,
                                                        content["minutes_per_day"])
             if not validation["valid"]:
                 raise HTTPException(422, validation["reason"])
-            content.update(tasks=tasks, validation=validation)
+            content.update(tasks=tasks, validation=validation, adaptive_basis=adaptive.snapshot(conn, course_id),
+                           approved_at=db.now())
         trace = ai.Trace("Plan approval")
         trace.run_id = plan_id
         if run:
@@ -613,6 +647,7 @@ def decide_plan(course_id: str, plan_id: str, payload: PlanDecision, user: User,
                    (request_key, fingerprint, body, plan_id))
             agent_runs.transition(conn, run, "deciding", attempt_id=db.uid(),
                                   event_status="resuming_decision" if resumed else None)
+            agent_runs.schedule(conn, run, user["id"])
             conn.commit()
             auth.set_actor(conn, user["id"])
             if resumed:

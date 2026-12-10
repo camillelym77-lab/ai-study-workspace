@@ -60,7 +60,7 @@ def expect_response(response, code):
     return response.json() if response.content else None
 
 
-def probe():
+def probe(automatic=False):
     with TemporaryDirectory(prefix="studypilot-agent-") as directory:
         data = Path(directory)
         marker = data / "gate"
@@ -77,7 +77,8 @@ def probe():
                "STUDY_EMBEDDING_BASE_URL": "http://127.0.0.1:7865/v1",
                "STUDY_CHAT_MODEL": "qwen3-0.6b-q4", "STUDY_EMBEDDING_MODEL": "nomic-embed-text-v1.5",
                "STUDY_MODEL_JSON_SCHEMA": "1", "STUDY_EMBEDDING_DIMENSIONS": "768",
-               "STUDY_MODEL_DISABLE_THINKING": "1", "STUDY_MODEL_TEMPERATURE": "0"}
+               "STUDY_MODEL_DISABLE_THINKING": "1", "STUDY_MODEL_TEMPERATURE": "0",
+               "STUDY_AUTO_RESUME": "1" if automatic else "0"}
 
         def ready():
             try:
@@ -153,7 +154,11 @@ def probe():
                 run = state["agent_runs"][0]
                 assert run["status"] == "running" and run["attempts"] == 1
                 resume = f"{endpoint}/plan-runs/{run['id']}/resume"
-                plan = expect_response(client.post(resume), 200)
+                if automatic:
+                    wait_for(lambda: expect_response(client.get(endpoint), 200)["plans"])
+                    plan = expect_response(client.get(endpoint), 200)["plans"][0]
+                else:
+                    plan = expect_response(client.post(resume), 200)
                 assert plan["id"] == run["id"] and plan["status"] == "pending"
                 assert plan["payload"]["validation"]["valid"]
                 trace_id = plan["payload"]["trace_id"]
@@ -174,7 +179,10 @@ def probe():
                 process = start()
                 state = expect_response(client.get(endpoint), 200)
                 assert not state["tasks"] and state["agent_runs"][0]["status"] == "deciding"
-                assert expect_response(client.post(resume), 200)["status"] == "approved"
+                if automatic:
+                    wait_for(lambda: expect_response(client.get(endpoint), 200)["tasks"])
+                else:
+                    assert expect_response(client.post(resume), 200)["status"] == "approved"
                 assert expect_response(client.post(decision_url, json=decision,
                     headers={"Idempotency-Key": "local-probe-decision-001"}), 200)["status"] == "approved"
                 final = expect_response(client.get(endpoint), 200)
@@ -193,7 +201,8 @@ def probe():
                         "provider_retrieval_steps": steps.count("retrieve_documents"),
                         "model_tool_requests": steps.count("Model tool request"),
                         "trace_tokens": trace["tokens"], "saved_tasks": len(tasks), "draft_mode": plan["payload"]["mode"],
-                        "events": events, "idempotent_replays": ["draft", "approval"], "erased_run_returns_404": True}
+                        "events": events, "automatic_resume": automatic,
+                        "idempotent_replays": ["draft", "approval"], "erased_run_returns_404": True}
             finally:
                 if process.poll() is None:
                     process.terminate()
@@ -204,11 +213,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--child", nargs=3, metavar=("PORT", "GATE", "MARKER"))
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--automatic", action="store_true")
     args = parser.parse_args()
     if args.child:
         child(int(args.child[0]), args.child[1], Path(args.child[2]))
     else:
-        report = json.dumps(probe(), ensure_ascii=False, indent=2) + "\n"
+        report = json.dumps(probe(args.automatic), ensure_ascii=False, indent=2) + "\n"
         if args.output:
             args.output.write_text(report)
         print(report)

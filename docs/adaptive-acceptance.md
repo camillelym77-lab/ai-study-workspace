@@ -1,0 +1,9 @@
+# Adaptive learning and background recovery
+
+The workspace derives replan suggestions from measurements and persisted changes. These include unfinished scheduled tasks, an overdue review interval, practice errors or a measured decline, updated available time or exam date, and new successfully indexed sources. The cause fingerprint is scoped to the course and approved plan. Replaying a suggestion reuses its draft. Approval captures an updated activity baseline and leaves completed tasks intact. The draft lists affected future tasks and cannot write them without human approval.
+
+The [real feedback experiment](../evaluation/agent-adaptive.json) used a disposable course. Qwen drafted and replanned, a deliberately wrong answer produced one observed attempt and a one-day review interval, and the same event returned a single draft. Approval replaced six unfinished tasks and preserved the completed task. The result is an acceptance example, not a performance or learning-outcome estimate.
+
+The [automatic restart experiment](../evaluation/agent-auto-recovery.json) terminated two API processes after real checkpoint writes. The background recovery dispatcher picked up both from durable storage after restart. The probe did not call the manual resume endpoint during recovery. Already checkpointed retrieval was observed once and the final decision wrote each task once. An in-flight model request can still run again if the process dies before its result is persisted. These operations are read-only against the inference API during planning. Admissions and approval results are keyed, and quota is charged once when the draft is admitted.
+
+PostgreSQL enables polling by default. Set `STUDY_AUTO_RESUME=1` to reproduce locally with SQLite. The application database role owns access to dispatch metadata only through its grants. Full run state remains course-scoped. Deploy the versioned migration before upgrading the API.

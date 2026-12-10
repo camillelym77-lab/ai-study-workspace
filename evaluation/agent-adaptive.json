@@ -1,0 +1,38 @@
+{
+  "model": "qwen3-0.6b-q4",
+  "embeddings": "nomic-embed-text-v1.5",
+  "initial_mode": "llm",
+  "replan_mode": "llm",
+  "reasons": [
+    "Recent quiz errors or reduced measured accuracy changed the study priorities.",
+    "1 new sources finished indexing.",
+    "Your available study time changed.",
+    "Your exam date changed.",
+    "Your learning goal or preferences changed."
+  ],
+  "measured_mastery": [
+    {
+      "topic": "Hybrid search",
+      "attempts": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    }
+  ],
+  "review_schedule": [
+    {
+      "topic": "Hybrid search",
+      "due": "2026-12-11",
+      "interval_days": 1
+    }
+  ],
+  "completed_task_preserved": true,
+  "duplicate_draft_reused": true,
+  "approved_only": true,
+  "replan_run_id": "4d477079666049e6b90dda010ee5eb47",
+  "replan_trace_tokens": {
+    "input": 833,
+    "output": 409,
+    "embedding": 32
+  },
+  "replaced_unfinished": 6
+}

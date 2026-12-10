@@ -1,0 +1,160 @@
+{
+  "models": [
+    "qwen3-0.6b-q4",
+    "nomic-embed-text-v1.5"
+  ],
+  "date_cases": [
+    {
+      "goal": {
+        "value": "Review retrieval for the exam on 2026-12-17. I can study 30 minutes per day.",
+        "source": "explicit"
+      },
+      "start": null,
+      "deadline": "2026-12-17",
+      "exam_date": "2026-12-17",
+      "minutes_per_day": 30,
+      "timezone": "UTC",
+      "priorities": [
+        {
+          "value": "Review retrieval for the exam on 2026-12-17",
+          "source": "inferred_by_model"
+        },
+        {
+          "value": "Study retrieval for the exam on 2026-12-17",
+          "source": "inferred_by_model"
+        }
+      ]
+    },
+    {
+      "goal": {
+        "value": "从2026年12月10日开始，12月18日考试，每天一个半小时，北京时间",
+        "source": "explicit"
+      },
+      "start": "2026-12-10",
+      "deadline": "2026-12-18",
+      "exam_date": "2026-12-18",
+      "minutes_per_day": 90,
+      "timezone": "Asia/Shanghai",
+      "priorities": [
+        {
+          "value": "建立每日学习计划并安排考试时间",
+          "source": "inferred_by_model"
+        },
+        {
+          "value": "优化学习内容以提高效率",
+          "source": "inferred_by_model"
+        },
+        {
+          "value": "加强复习与巩固",
+          "source": "inferred_by_model"
+        }
+      ]
+    },
+    {
+      "goal": {
+        "value": "Task due December 17; exam December 18; 1 hour 15 minutes each day; UTC+08:00",
+        "source": "explicit"
+      },
+      "start": null,
+      "deadline": "2026-12-17",
+      "exam_date": "2026-12-18",
+      "minutes_per_day": 75,
+      "timezone": "UTC+08:00",
+      "priorities": [
+        {
+          "value": "Establish a consistent study schedule to maximize time efficiency",
+          "source": "inferred_by_model"
+        },
+        {
+          "value": "Create a study plan that aligns with the exam and task deadlines",
+          "source": "inferred_by_model"
+        },
+        {
+          "value": "Use time management techniques to optimize study sessions",
+          "source": "inferred_by_model"
+        }
+      ]
+    },
+    {
+      "goal": {
+        "value": "12月18日前完成，明天开始，每天30分钟",
+        "source": "explicit"
+      },
+      "start": "2026-12-11",
+      "deadline": "2026-12-18",
+      "exam_date": null,
+      "minutes_per_day": 30,
+      "timezone": "UTC",
+      "priorities": [
+        {
+          "value": "建立每日学习计划",
+          "source": "inferred_by_model"
+        },
+        {
+          "value": "提高学习效率",
+          "source": "inferred_by_model"
+        },
+        {
+          "value": "保持学习动力",
+          "source": "inferred_by_model"
+        }
+      ]
+    }
+  ],
+  "missing_deadline_retained": true,
+  "run_id": "98acc5b5fe3d4a569cc4a940cbb947f8",
+  "draft_process_exit": -9,
+  "approval_process_exit": -9,
+  "provider_retrieval_steps": 1,
+  "model_tool_requests": 1,
+  "trace_tokens": {
+    "input": 709,
+    "output": 401,
+    "embedding": 519
+  },
+  "saved_tasks": 7,
+  "draft_mode": "llm",
+  "events": [
+    {
+      "status": "queued",
+      "at": "2026-12-10T07:52:40.023659+00:00"
+    },
+    {
+      "status": "running",
+      "at": "2026-12-10T07:52:40.025523+00:00",
+      "attempt_id": "431a721834e64c44882c99a93997f563"
+    },
+    {
+      "status": "resuming",
+      "at": "2026-12-10T07:52:46.821100+00:00",
+      "attempt_id": "05cda805110245a4bea0f9d20a744846"
+    },
+    {
+      "status": "awaiting_approval",
+      "at": "2026-12-10T07:52:52.554102+00:00",
+      "attempt_id": "05cda805110245a4bea0f9d20a744846",
+      "trace_id": "06998c3045ba45a684ba747893e2b3d6"
+    },
+    {
+      "status": "deciding",
+      "at": "2026-12-10T07:52:52.633417+00:00",
+      "attempt_id": "c3b934aef92940f28adea046c57c5d2b"
+    },
+    {
+      "status": "resuming_decision",
+      "at": "2026-12-10T07:52:58.257900+00:00",
+      "attempt_id": "690a1d67fa394c6aa45e11414ed9d514"
+    },
+    {
+      "status": "approved",
+      "at": "2026-12-10T07:52:58.263341+00:00",
+      "trace_id": "c4e68823cc994f5f9c9e83e8097b74b1"
+    }
+  ],
+  "automatic_resume": true,
+  "idempotent_replays": [
+    "draft",
+    "approval"
+  ],
+  "erased_run_returns_404": true
+}

@@ -4,16 +4,16 @@
 
 | 功能 | 状态 | 证据、影响及下一道验收 |
 | --- | --- | --- |
-| Knowledge Hub · PDF / DOCX / PPTX / TXT、图片与扫描 PDF OCR、分块和定位 | 2 | Pytest 覆盖主要格式和图片/扫描 PDF；浏览器验证选文件、上传、原文下载和跳转。真实课程的大批量 OCR、表格版式保真度未做覆盖。 |
+| Knowledge Hub · 文档、中文 OCR、分块和定位 | 2 | 实测中文图片、中英混排、多页扫描 PDF、页码保留和部分失败。重试保留未变化段落的引用标识；大批量真实文档与表格版式保真度待验证。 [测试](../backend/tests/test_bilingual.py) |
 | Knowledge Hub · Embedding、索引状态、重试 | 1、2 | Nomic 768 维写入本地 PostgreSQL/pgvector；索引 worker 写入状态并支持锁和租约；界面有处理状态及重试按钮。云端私有文件端到端传输仍待 Preview。 |
 | RAG · Semantic、Hybrid、Reranking、Citation | 1、2 | 真实 Dense/Nomic、RRF、加权重排与来源引用均实际运行，重排使用加权实现。查看 [前后复现](../evaluation/rag-refusal-regression.json)。 |
 | RAG · Query Rewrite、连续问答 | 1、2、4 | 助手持久化课程会话，生成接收改写后的追问和前文。复测基于局部样例验证代词回指和主题切换。更长对话、改写保真度和跨语言回归仍待验收。 [真模型多轮回归](../evaluation/rag-followup-regression.json) |
-| RAG · 证据拒答 | 1、2、6 | 定向回归中四策略均保留两道资料外问题的正确拒答。逐字引文可复现并引用原段。独立留出集的真模型答复通过，离线实验仍存在错误接受。 |
+| RAG · 证据拒答 | 1、2、6 | 新冻结验证集上 Hybrid + Reranking 正确拒答 2/3，误拒答 2/5。80% 正确拒答目标未达标，90% 人工核查引用支持率待独立复核。两个运行的逐题失败与 Token 均保留。 [案例研究](rag-case-study.md) |
 | Agent · 真实 Tool Calling、计划与约束 | 1、2 | 本地真实模型发出检索工具调用，督查证据与计划合法性；16 个 Agent 自动化场景覆盖空输入、边界、超时窗、初始未审批、同意/拒绝、修改越界、并发草案失效和恢复。见 [场景测试](../backend/tests/test_release_contract.py)。 |
 | Agent · 中英文日期、时区、缺失与冲突 | 1、2 | 截止日、考试、起始日、时长有原文依据。Qwen 生成可编辑的优先级建议。模糊日期须确认。通过 4 个真实模型配置回归及 11 个日期自动化案例。 [验证记录](../evaluation/agent-milestone-a.json) |
-| Agent · 审批、Checkpoint、重启、Replanning | 1、2、4 | 规划和审批各强制中断一次后，在新 API 进程恢复同一 Run。已落盘的检索节点没有重复执行，相同幂等键的审批请求只保存一次。恢复由用户触发，自动重排留待 Milestone C。 [恢复探针](../scripts/agent_recovery_probe.py) |
+| Agent · 审批、Checkpoint、后台重启恢复 | 1、2 | 在两次真实进程中断后，后台恢复原 Run 和已保存审批。已落盘检索执行一次，相同审批只保存一次。未落盘的节点可能重试。 [恢复证据](../evaluation/agent-auto-recovery.json) |
 | Memory · 短期、长期、用户画像、查看改删 | 2、4 | 可删除指定对话轮次及后续关联轮次，或选择清理画像、对话、练习、计划记录。按范围清除可恢复 checkpoint、规划副本和对应 Trace。保留批准任务的范围有明确提示。外部备份和已导出文件的擦除仍未覆盖。 |
-| Adaptive · 测验、错题、掌握度、间隔复习 | 2、4 | 测验按资料生成，答题事件更新正确率和复习间隔，可根据薄弱主题重排。实时自动改计划或通知调度尚未实现（5）。 |
+| Adaptive · 测验、错题、掌握度、间隔复习及重排 | 1、2 | 答题事件更新实测正确率和复习间隔，逾期、掌握度变化、学习约束变化和新资料可触发建议。事件可去重，草案展示影响，审批后才应用。 [真实反馈闭环](../evaluation/agent-adaptive.json) |
 | Evaluation · TF-IDF、Dense、Hybrid、Hybrid + Reranking | 1、2、4 | 四种策略均实际执行。30 道开发题加 8 道独立留出题，含 12 道不可回答题。样例和文档级参考标签本轮编写，仍待人工独立复标。[版本数据](../evaluation/rag-v2.json) · [38 题离线结果](../evaluation/local-v2-result.json) · [8 题真模型留出结果](../evaluation/real-model-holdout.json) |
 | Evaluation · Generation、Agent、Latency、Cost | 1、2、4 | 单题逐项报告区分提取、生成、拒答；有人工分级、Token、p95 和可配置估算成本。Agent 自动化守住约束和审批；尚缺更大的真实模型任务成功率基线，CPU 本地推理无按 Token 账单。 |
 | Observability · 模型、工具、审批、Token、时延、错误 | 1、2、4 | 有真实调用记录与脱敏的输入摘要，保留审批、LLM/Embedding 调用计数和延迟，异常和 fallback 可查。重试状态可通过 jobs 查看，未接入云监控告警或跨平台日志聚合。 |

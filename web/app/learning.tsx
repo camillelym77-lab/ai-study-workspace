@@ -243,6 +243,9 @@ function ReviewPlan({ plan, execute, api, refresh, openSource, busy }: Pick<Shar
       <SourceChips citations={[plan.payload.practice_sample.citation]} open={openSource} />
     </div>}
     {plan.payload.replan && <Notice>Approving this replan replaces the listed unfinished tasks in the previous plan.</Notice>}
+    {!!plan.payload.replan_reasons?.length && <ul className="compact-details">
+      {plan.payload.replan_reasons.map(reason => <li key={reason}>{reason}</li>)}
+    </ul>}
     {plan.payload.mode === "local_rules" && <Notice>This draft uses local rules. No model-generated plan is available.</Notice>}
     {!!plan.payload.replaces?.length && <details className="compact-details"><summary>Tasks this draft will replace</summary>
       {plan.payload.replaces.map((task, index) => <p key={index}>{task.day} · {task.title} · {task.minutes} min</p>)}</details>}
@@ -274,6 +277,7 @@ export function Planner(props: Shared) {
   const [priorities, setPriorities] = useState("");
   const [intent, setIntent] = useState<PlanningIntent | null>(null);
   const [clarification, setClarification] = useState("");
+  const [suggestionKey, setSuggestionKey] = useState("");
   const request = useRef<{ body: string; replan: boolean; key: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
 
@@ -302,9 +306,10 @@ export function Planner(props: Shared) {
       request.current = { body, replan, key: crypto.randomUUID() };
     }
     const key = request.current.key;
-    const result = await execute(() => api<Plan>(`/plans?replan=${replan}`,
+    const suggestion = replan && suggestionKey ? `&recommendation=${encodeURIComponent(suggestionKey)}` : "";
+    const result = await execute(() => api<Plan>(`/plans?replan=${replan}${suggestion}`,
       { method: "POST", body, headers: { "Idempotency-Key": key } }));
-    if (result) request.current = null;
+    if (result) { request.current = null; setSuggestionKey(""); }
     await refresh().catch(() => {});
   }
 
@@ -315,6 +320,19 @@ export function Planner(props: Shared) {
 
   return <>
     <Section title="Learning agent" text="Generate a plan using your goal, course sources and practice history." />
+    {workspace.recommendation && <section className="card section-card">
+      <Section title="Suggested replan" text="Review what changed before drafting an update." />
+      <ul>{workspace.recommendation.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
+      <button className="button secondary" type="button" onClick={() => {
+        const suggestion = workspace.recommendation;
+        if (!suggestion) return;
+        setSuggestionKey(suggestion.key); setGoal(suggestion.goal); setStart(suggestion.start);
+        setDeadline(suggestion.needs_new_deadline ? "" : suggestion.deadline); setExam("");
+        setMinutes(suggestion.minutes_per_day); setPriorities(suggestion.priorities.join(", "));
+        setClarification(suggestion.needs_new_deadline ? "Enter a new deadline, then choose Replan from progress."
+          : "Review the suggested inputs, then choose Replan from progress.");
+      }}>Use suggested inputs</button>
+    </section>}
     <section className="card section-card"><Section title="Set a study goal"
       text="The agent checks the schedule before presenting tasks for your review." />
       <form ref={form} onSubmit={event => { event.preventDefault(); void draft(false); }}>
@@ -461,6 +479,12 @@ export function Progress({ workspace, api, execute, refresh, busy, openSource }:
         <label>Learning goal<input value={profile.goal ?? ""} onChange={event => setProfile({ ...profile, goal: event.target.value })} maxLength={700} /></label>
         <label>Study preferences<textarea value={profile.preference ?? ""} onChange={event => setProfile({ ...profile, preference: event.target.value })} maxLength={500} rows={2} /></label>
         <label>Topics to revisit<input value={topics} onChange={event => setTopics(event.target.value)} placeholder="Separate topics with a comma" /></label>
+        <div className="fields-three">
+          <label>Available minutes per day<input type="number" min={5} max={720} value={profile.minutes_per_day ?? ""}
+            onChange={event => setProfile({ ...profile, minutes_per_day: event.target.value ? Number(event.target.value) : undefined })} /></label>
+          <label>Exam date<input type="date" value={profile.exam_date ?? ""}
+            onChange={event => setProfile({ ...profile, exam_date: event.target.value || undefined })} /></label>
+        </div>
         <div className="plan-actions"><button type="submit" className="button primary" disabled={busy}>Save profile</button>
           {saved && <span className="muted" role="status">Profile saved.</span>}</div>
       </form>

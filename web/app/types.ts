@@ -7,7 +7,7 @@ export type Citation = {
 export type SourceDetail = {
   id: string; name: string; passages: { id: string; location: string; position: number; text: string }[];
 };
-export type Profile = { preference?: string; goal?: string; weak_topics?: string[] };
+export type Profile = { preference?: string; goal?: string; weak_topics?: string[]; minutes_per_day?: number; exam_date?: string };
 export type Session = { email: string | null; demo: boolean; remaining: number };
 export type Health = { database: string; model_configured: boolean; storage: string; supabase_auth: boolean };
 export type Strategy = "tfidf" | "dense" | "hybrid" | "hybrid_rerank";
@@ -33,7 +33,7 @@ export type AgentRun = {
 export type Plan = {
   id: string; status: "pending" | "approved" | "rejected";
   payload: PlanRequest & {
-    sources: Citation[]; tasks: TaskInput[]; mastery: Mastery[]; trace_id: string; replan?: boolean; previous_plan_id?: string; replaces?: TaskInput[]; mode?: string;
+    sources: Citation[]; tasks: TaskInput[]; mastery: Mastery[]; trace_id: string; replan?: boolean; previous_plan_id?: string; replaces?: TaskInput[]; mode?: string; replan_reasons?: string[];
     practice_sample?: { topic: string; question: string; citation: Citation } | null;
     validation: { valid: boolean; days: number; total_minutes: number; maximum_daily_minutes: number };
   };
@@ -45,6 +45,8 @@ export type PracticeHistory = {
 export type Workspace = Course & {
   documents: Document[]; profile: Profile; messages: Message[]; plans: Plan[]; tasks: Task[]; mastery: Mastery[];
   practice: PracticeHistory; agent_runs: AgentRun[];
+  recommendation?: { key: string; reasons: string[]; priorities: string[]; goal: string; start: string;
+    deadline: string; minutes_per_day: number; needs_new_deadline: boolean } | null;
 };
 export type Quiz = { id: string; available: boolean; topic: string; question: string; options: string[] };
 export type QuizResult = { correct: boolean; answer: string; citation: Citation };

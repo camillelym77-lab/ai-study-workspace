@@ -286,3 +286,50 @@ def test_explicit_priorities_and_invalid_calendar_entries(workspace):
     assert intent["priorities"] == [{"value": "混合检索", "source": "explicit", "evidence": "优先复习混合检索"}]
     bad = {"day": "2026-12-1a", "topic": "RAG", "minutes": 30, "title": "Review retrieval"}
     assert not learning.validate_constraints([bad], "2026-12-10", "2026-12-19", 30)["valid"]
+
+
+def test_adaptive_recommendation_deduplicates_events_and_requires_approval(workspace):
+    client, path = workspace
+    initial = draft(client, path)
+    assert client.post(f"{path}/plans/{initial['id']}/decision", json={"action": "approve"}).status_code == 200
+    state = client.get(path).json()
+    task = state["tasks"][0]["id"]
+    assert client.patch(f"{path}/tasks/{task}", json={"done": True}).status_code == 200
+    assert client.get(path).json()["recommendation"] is None
+    assert client.put(path + "/profile", json={"goal": "Review retrieval for the updated exam",
+                      "minutes_per_day": 20, "exam_date": plan_payload()["deadline"]}).status_code == 200
+    first = client.get(path).json()["recommendation"]
+    assert "Your available study time changed." in first["reasons"]
+    assert client.post(path + "/documents", files={
+        "files": ("Retrieval supplement.txt", b"Additional course material covering the retrieval workflow.")}).status_code == 201
+    changed = client.get(path).json()["recommendation"]
+    assert changed["key"] != first["key"]
+    assert "1 new sources finished indexing." in changed["reasons"]
+    payload = dict(plan_payload(), goal=changed["goal"], minutes_per_day=changed["minutes_per_day"])
+    endpoint = path + "/plans?replan=true&recommendation=" + changed["key"]
+    proposal = client.post(endpoint, json=payload)
+    assert proposal.status_code == 201
+    plan = proposal.json()
+    assert plan["payload"]["replan_reasons"] == changed["reasons"]
+    assert plan["payload"]["replaces"]
+    assert client.post(endpoint, json=payload).json()["id"] == plan["id"]
+    assert {item["plan_id"] for item in client.get(path).json()["tasks"]} == {initial["id"]}
+    assert client.post(f"{path}/plans/{plan['id']}/decision", json={"action": "approve"}).status_code == 200
+    assert next(item for item in client.get(path).json()["tasks"] if item["id"] == task)["done"] == 1
+
+
+def test_recovery_queue_reopens_work_under_the_owner_scope(workspace, monkeypatch):
+    from study import agent_runs, learning
+
+    client, path = workspace
+    with monkeypatch.context() as scope:
+        scope.setattr(learning, "build_plan", lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("interruption")))
+        assert client.post(path + "/plans", json=plan_payload()).status_code == 503
+    with db.connection() as conn:
+        db.run(conn, "UPDATE agent_recovery SET available=0")
+    assert agent_runs.recover_one(lambda *args: None)
+    state = client.get(path).json()
+    assert state["plans"][0]["status"] == "pending"
+    assert state["tasks"] == []
+    with db.connection() as conn:
+        assert db.many(conn, "SELECT * FROM agent_recovery") == []

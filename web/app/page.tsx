@@ -94,6 +94,15 @@ export default function Page() {
     return () => window.removeEventListener("keydown", escape);
   }, [source]);
 
+  const pendingRuns = workspace?.agent_runs.some(run =>
+    ["queued", "running", "resuming", "deciding"].includes(run.status)
+    || (run.status === "failed" && run.attempts < 5));
+  useEffect(() => {
+    if (!pendingRuns || !courseId || busy) return;
+    const timer = window.setInterval(() => { void refresh().catch(() => {}); }, 3500);
+    return () => window.clearInterval(timer);
+  }, [pendingRuns, courseId, busy, refresh]);
+
   async function execute<T>(operation: () => Promise<T>) {
     setBusy(true);
     setError("");
