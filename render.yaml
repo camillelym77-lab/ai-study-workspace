@@ -45,6 +45,10 @@ services:
         value: "0"
       - key: STUDY_READINESS_WORKER
         value: "1"
+      - key: STUDY_AUTO_RESUME
+        value: "1"
+      - key: STUDY_EVALUATION_ENVIRONMENT
+        value: protected_preview
       - key: STUDY_DEMO_ENABLED
         value: "1"
       - key: STUDY_DEMO_SESSIONS_PER_HOUR
@@ -86,6 +90,8 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerCommand: python -m study.indexing
     envVars:
+      - key: STUDY_EVALUATION_ENVIRONMENT
+        value: protected_preview
       - key: STUDY_REQUIRE_DEPLOYMENT_CONFIG
         value: "1"
       - key: STUDY_AUTO_MIGRATE

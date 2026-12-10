@@ -94,6 +94,13 @@ def test_pgvector_query_and_tenant_isolation(monkeypatch):
                 assert client.delete(path + "/memory?scope=planning").status_code == 204
                 with checkpoints.open_saver() as saver:
                     assert not list(saver.list({"configurable": {"thread_id": plan_id}}))
+                monkeypatch.setenv("STUDY_PROVIDER_DAILY_CALLS", "2")
+                ai.reserve_provider_call()
+                ai.reserve_provider_call()
+                with pytest.raises(ai.ModelError, match="daily inference limit"):
+                    ai.reserve_provider_call()
+                with db.connection() as conn:
+                    assert db.one(conn, "SELECT calls FROM provider_budget")["calls"] == 2
 
         finally:
             admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))

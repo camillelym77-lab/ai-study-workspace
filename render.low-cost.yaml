@@ -1,0 +1,86 @@
+# Optional portfolio blueprint. Select manually after cost approval and model checks.
+services:
+- type: web
+  runtime: docker
+  name: studypilot-portfolio
+  plan: starter
+  region: singapore
+  branch: feat/agentic-learning-workspace-v2
+  autoDeployTrigger: 'off'
+  dockerContext: .
+  dockerfilePath: ./backend/Dockerfile
+  healthCheckPath: /api/ready
+  envVars:
+  - key: STUDY_REQUIRE_DEPLOYMENT_CONFIG
+    value: '1'
+  - key: STUDY_AUTO_MIGRATE
+    value: '0'
+  - key: STUDY_ASYNC_INGEST
+    value: '1'
+  - key: STUDY_VERIFY_GROUNDING
+    value: '1'
+  - key: STUDY_MODEL_JSON_SCHEMA
+    value: '1'
+  - key: STUDY_MODEL_DISABLE_THINKING
+    value: '0'
+  - key: STUDY_MODEL_TEMPERATURE
+    value: '0'
+  - key: STUDY_EMBEDDING_DIMENSIONS
+    sync: false
+  - key: STUDY_MODEL_TIMEOUT_SECONDS
+    value: '25'
+  - key: STUDY_CHAT_MODEL
+    sync: false
+  - key: STUDY_EMBEDDING_MODEL
+    sync: false
+  - key: STUDY_DB_POOL_MAX_SIZE
+    value: '4'
+  - key: SUPABASE_STORAGE_BUCKET
+    value: study-assets
+  - key: PORT
+    value: '7861'
+  - key: STUDY_SECURE_COOKIES
+    value: '1'
+  - key: STUDY_LOCAL_ACCOUNTS
+    value: '0'
+  - key: STUDY_READINESS_WORKER
+    value: '1'
+  - key: STUDY_DEMO_ENABLED
+    value: '1'
+  - key: STUDY_DEMO_SESSIONS_PER_HOUR
+    value: '4'
+  - key: STUDY_USER_WORK_UNITS_PER_MINUTE
+    value: '20'
+  - key: DATABASE_URL
+    sync: false
+  - key: SUPABASE_URL
+    sync: false
+  - key: SUPABASE_SERVICE_ROLE_KEY
+    sync: false
+  - key: OPENAI_API_KEY
+    sync: false
+  - key: STUDY_MODEL_BASE_URL
+    sync: false
+  - key: STUDY_EMBEDDING_BASE_URL
+    sync: false
+  - key: STUDY_EMBEDDING_API_KEY
+    sync: false
+  - key: STUDY_RELEASE_SHA
+    sync: false
+  - key: SUPABASE_ANON_KEY
+    sync: false
+  - key: STUDY_PREVIEW_PROXY_KEY
+    sync: false
+  - key: STUDY_WEB_ORIGINS
+    sync: false
+  - key: STUDY_AUTH_REDIRECT_URL
+    sync: false
+  - key: STUDY_WORKER_DATABASE_URL
+    sync: false
+  - key: STUDY_PROVIDER_DAILY_CALLS
+    value: '200'
+  - key: STUDY_AUTO_RESUME
+    value: '1'
+  - key: STUDY_EVALUATION_ENVIRONMENT
+    value: protected_preview
+  dockerCommand: python -m study.single_service

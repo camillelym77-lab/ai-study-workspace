@@ -1,0 +1,19 @@
+{
+  "observed_utc": "2026-12-10T08:06:04.317229+00:00",
+  "test_scope": "Local container, SQLite, no hosted provider",
+  "container": {
+    "requested_memory": "512 MiB",
+    "requested_cpu": 1,
+    "effective_current_memory_limit": "34359738368",
+    "requested_memory_limit_enforced": false,
+    "process_rss_kib_after_index_and_rag": {
+      "study.indexing": 152980,
+      "uvicorn": 246864
+    }
+  },
+  "time_to_ready_seconds_local": 2.09,
+  "queued_documents_indexed": 4,
+  "anonymous_local_rag": true,
+  "worker_exit_propagated": true,
+  "container_restart_kept_index_and_session": true
+}

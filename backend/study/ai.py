@@ -4,12 +4,10 @@ import re
 from time import perf_counter
 from urllib.parse import urlsplit
 import ipaddress
+from psycopg import Error as PostgresError
 
 import httpx
 import numpy as np
-from sklearn.decomposition import TruncatedSVD
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 
 from . import db
 from .db import encode, many, now, record, run
@@ -100,6 +98,26 @@ def validate_remote_endpoints():
         raise RuntimeError("A separate hosted embedding provider requires its own secret")
     if EMBEDDING_DIMENSIONS < 1:
         raise RuntimeError("Configure the expected hosted embedding dimensions")
+    if int(os.getenv("STUDY_PROVIDER_DAILY_CALLS", "0")) < 0:
+        raise RuntimeError("Provider daily call limit cannot be negative")
+
+
+def reserve_provider_call():
+    limit = int(os.getenv("STUDY_PROVIDER_DAILY_CALLS", "0"))
+    if not limit:
+        return
+    if not db.POSTGRES:
+        raise ModelError("Durable inference quota requires PostgreSQL")
+    try:
+        with db.connection() as conn:
+            meter = run(conn, """INSERT INTO provider_budget(day,calls) VALUES (?,1)
+                                ON CONFLICT(day) DO UPDATE SET calls=provider_budget.calls+1
+                                WHERE provider_budget.calls < ?""", (now()[:10], limit))
+            admitted = bool(meter.rowcount)
+    except PostgresError as exc:
+        raise ModelError("Could not reserve inference quota") from exc
+    if not admitted:
+        raise ModelError("This workspace reached its daily inference limit")
 
 
 def request_model(endpoint, body):
@@ -110,6 +128,7 @@ def request_model(endpoint, body):
         base, key = API_BASE, API_KEY
     if not key and not base.startswith(("http://127.0.0.1:", "http://localhost:")):
         raise ModelError("Model adapter has no configured API key")
+    reserve_provider_call()
     try:
         if endpoint == "chat/completions":
             if os.getenv("STUDY_MODEL_DISABLE_THINKING") == "1":
@@ -257,6 +276,9 @@ def lexical_tokens(text):
 
 
 def multilingual_lexical(question, chunks):
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
     analyzer = TfidfVectorizer(tokenizer=lexical_tokens, token_pattern=None,
                                stop_words=None, ngram_range=(1, 2))
     try:
@@ -271,6 +293,9 @@ def source_numbers(text):
 
 
 def exact_baseline(question, chunks):
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
     # V1 ranks sentence passages by unigram TF-IDF and cosine similarity.
     sentences = []
     parents = []
@@ -293,6 +318,10 @@ def exact_baseline(question, chunks):
 
 
 def local_dense(question, chunks):
+    from sklearn.decomposition import TruncatedSVD
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
     texts = [row["text"] for row in chunks]
     analyzer = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), max_features=12000)
     try:
@@ -331,6 +360,8 @@ def provider_dense(conn, course_id, question, chunks, trace):
         """, (encode(query_vector), course_id, EMBEDDING_MODEL, len(query_vector), encode(query_vector)))
         by_id = {row["id"]: row["similarity"] for row in rows}
         return np.array([by_id.get(row["id"]) or 0 for row in chunks])
+    from sklearn.metrics.pairwise import cosine_similarity
+
     return cosine_similarity([query_vector], [json.loads(row["embedding_json"]) for row in chunks]).ravel()
 
 

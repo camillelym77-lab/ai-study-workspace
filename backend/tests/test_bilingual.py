@@ -57,3 +57,32 @@ def test_chinese_image_and_mixed_scanned_pdf_keep_page_location():
     assert warnings and "Page 3" in warnings[0]
     with pytest.raises(documents.OcrError, match="language pack"):
         documents.extract_detailed("sample.png", png, "zzz")
+
+
+def test_failed_chinese_ocr_can_retry_the_same_original(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from study import auth, db
+    from study.api import app
+
+    png = sample_image("混合检索保留原始资料")
+    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(db, "POSTGRES", False)
+    monkeypatch.setattr(ai, "API_KEY", "")
+    monkeypatch.setattr(auth, "SUPABASE_STORAGE", False)
+    monkeypatch.setenv("STUDY_ASYNC_INGEST", "0")
+    with TestClient(app) as client:
+        assert client.post("/api/session/demo").status_code == 201
+        course_id = client.get("/api/courses").json()[0]["id"]
+        path = f"/api/courses/{course_id}/documents"
+        failed = client.post(path, data={"language": "zzz"}, files={"files": ("notes.png", png, "image/png")})
+        assert failed.status_code == 201
+        fixture = failed.json()["documents"][0]
+        assert fixture["status"] == "failed"
+        item = path + "/" + fixture["id"]
+        assert client.get(item + "/original").content == png
+        assert client.post(item + "/retry?language=chi_sim").status_code == 202
+        [passage] = client.get(item).json()["passages"]
+        assert "混合检索" in passage["text"].replace(" ", "")
+        view = client.get(f"/api/courses/{course_id}").json()
+        assert any(row["id"] == fixture["id"] and row["status"] == "indexed" for row in view["documents"])
