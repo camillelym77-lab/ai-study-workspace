@@ -24,6 +24,7 @@ EMBEDDING_API_KEY = os.getenv("STUDY_EMBEDDING_API_KEY")
 EMBEDDING_DIMENSIONS = int(os.getenv("STUDY_EMBEDDING_DIMENSIONS", "0"))
 STOP_WORDS = frozenset("the a is to of and how what which why can on in for are be this with by do i you does it where when from about explain compare describe use using or".split())
 EMPTY_ANSWER = "I couldn’t find enough evidence in this course’s sources to answer that question."
+SOURCE_NUMBER = re.compile(r"(?<!\w)[+-]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?(?!\w)")
 
 
 class ModelError(RuntimeError):
@@ -241,6 +242,10 @@ def indexed_chunks(conn, course_id):
 
 def words(text):
     return set(re.findall(r"(?u)\b\w{2,}\b", text.lower())) - STOP_WORDS
+
+
+def source_numbers(text):
+    return {token.replace(",", "") for token in SOURCE_NUMBER.findall(re.sub(r"\[\d+\]", "", text))}
 
 
 def exact_baseline(question, chunks):
@@ -466,9 +471,13 @@ def answer(conn, course_id, question, strategy, history, trace, *, use_provider=
                     )
                 sources = [dict(context[index - 1], number=index) for index in dict.fromkeys(indexes)]
                 answer_terms = words(generated_text)
-                citation_terms = words(" ".join(source["text"] for source in sources))
+                cited_text = " ".join(source["text"] for source in sources)
+                citation_terms = words(cited_text)
                 if answer_terms and all(term.isascii() for term in answer_terms) and not answer_terms & citation_terms:
                     trace.step("Required evidence check", started, status="insufficient")
+                    return result
+                if source_numbers(generated_text) - source_numbers(cited_text):
+                    trace.step("Cited numeric evidence check", started, status="insufficient")
                     return result
                 if os.getenv("STUDY_VERIFY_GROUNDING", "1" if db.POSTGRES else "0") == "1":
                     review_started = perf_counter()

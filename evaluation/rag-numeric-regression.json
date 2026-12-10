@@ -1,0 +1,221 @@
+{
+  "scope": "Local Qwen/Nomic with five context passages, after cited numeric evidence guard",
+  "results": [
+    {
+      "strategy": "dense",
+      "question": "What score did learner Mei receive on her RAG quiz?",
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "mode": "insufficient",
+      "cited": [],
+      "checks": [
+        {
+          "name": "Query rewrite",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Document retrieval",
+          "status": "completed"
+        },
+        {
+          "name": "Context assembly",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Cited numeric evidence check",
+          "status": "insufficient"
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "question": "What score did learner Mei receive on her RAG quiz?",
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "mode": "insufficient",
+      "cited": [],
+      "checks": [
+        {
+          "name": "Query rewrite",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Document retrieval",
+          "status": "completed"
+        },
+        {
+          "name": "Context assembly",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Cited numeric evidence check",
+          "status": "insufficient"
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "question": "What score did learner Mei receive on her RAG quiz?",
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "mode": "insufficient",
+      "cited": [],
+      "checks": [
+        {
+          "name": "Query rewrite",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Hybrid retrieval & reranking",
+          "status": "completed"
+        },
+        {
+          "name": "Context assembly",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Cited numeric evidence check",
+          "status": "insufficient"
+        }
+      ]
+    },
+    {
+      "strategy": "dense",
+      "question": "How many completions did the simulation record?",
+      "answer": "The simulation recorded 1,200 completions. [1]",
+      "mode": "llm",
+      "cited": [
+        "Simulation results.txt"
+      ],
+      "checks": [
+        {
+          "name": "Query rewrite",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Document retrieval",
+          "status": "completed"
+        },
+        {
+          "name": "Context assembly",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Groundedness verification",
+          "status": "completed"
+        },
+        {
+          "name": "Grounded generation",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "question": "How many completions did the simulation record?",
+      "answer": "The simulation recorded 1,200 completions. [1]",
+      "mode": "llm",
+      "cited": [
+        "Simulation results.txt"
+      ],
+      "checks": [
+        {
+          "name": "Query rewrite",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Document retrieval",
+          "status": "completed"
+        },
+        {
+          "name": "Context assembly",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Groundedness verification",
+          "status": "completed"
+        },
+        {
+          "name": "Grounded generation",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "question": "How many completions did the simulation record?",
+      "answer": "The simulation recorded 1,200 completions. [1]",
+      "mode": "llm",
+      "cited": [
+        "Simulation results.txt"
+      ],
+      "checks": [
+        {
+          "name": "Query rewrite",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Hybrid retrieval & reranking",
+          "status": "completed"
+        },
+        {
+          "name": "Context assembly",
+          "status": "completed"
+        },
+        {
+          "name": "Model call",
+          "status": "completed"
+        },
+        {
+          "name": "Groundedness verification",
+          "status": "completed"
+        },
+        {
+          "name": "Grounded generation",
+          "status": "completed"
+        }
+      ]
+    }
+  ]
+}

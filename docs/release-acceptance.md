@@ -30,8 +30,10 @@
 
 Qwen/Nomic 独立留出集包含四道有据题和四道资料外题。Dense、Hybrid、Hybrid + Reranking 各生成四个回答并正确拒答四次。三种策略的客户端单题 p95 分别为 1.87 秒、1.39 秒与 1.14 秒，TF-IDF 以引用摘录回答四题并拒答四题。这八题的文档级 Recall@5 均为 100%。没有逐条人工事实评分，报告保留了原答可供复核。CPU 请求为本地调用，实际按 Token 账单不适用。 [真模型留出报告](../evaluation/real-model-holdout.json)
 
+30 题真模型开发评测使用最多五个段落，三种模型策略的文档级 Recall@5 为 100%，有据题均作答。资料外题的拒答率为 Dense 6/8、Hybrid 5/8、Hybrid + Reranking 6/8。模型曾给虚构学员生成没有出处的 85 或 95 分。加入引用数值校验后，三策略均拒绝该题，同时均能从新增的样例文档正确回答「1,200 次」。上述全量指标来自数值修复前，修复后验证了这两道定向题。未经支持的非数值断言仍是已知缺陷，报价、成绩、性能等重要声明均需在正式发布前抽检。 [30 题真模型开发报告](../evaluation/real-model-development.json) · [数值定向修复](../evaluation/rag-numeric-regression.json)
+
 ## 上线证据边界
 
-本地记录 PostgreSQL/pgvector 在内的 39 项后端测试、3 项浏览器回归，以及运行镜像内的非 root 启动和 API/worker readiness 验证。使用本地真实模型与作者样例。私有桶 SQL 在独立 PostgreSQL 的兼容测试表上执行，尚需在新 Supabase 项目验证平台行为。
+本地记录 PostgreSQL/pgvector 在内的 41 项后端测试、3 项浏览器回归，以及运行镜像内的非 root 启动和 API/worker readiness 验证。使用本地真实模型与作者样例。私有桶 SQL 在独立 PostgreSQL 的兼容测试表上执行，尚需在新 Supabase 项目验证平台行为。
 
 Git 安全检查覆盖本分支相对 `main` 的待公开提交版本、评测报告及截图 OCR，并验证 `.env`、`.env.production`、`web/.env.local` 受到忽略规则保护。评测文件保留作者样例问答与运行证据，服务端凭据通过独立渠道设置。GitHub 已能从分支读取源码。Vercel 和 Render 的 GitHub App 授权、Supabase 项目、模型 HTTPS 服务及密钥到位后可开始真实 Preview 验收。 [配置清单](cloud-preview.md)

@@ -340,6 +340,21 @@ def test_answer_with_unmatched_provider_claim_is_refused(client, monkeypatch):
     assert response.json()["result"]["mode"] == "insufficient"
 
 
+@pytest.mark.parametrize(("answer", "expected"), [
+    ("The simulation recorded 1200 completions [1].", "llm"),
+    ("The simulation recorded 95 completions [1].", "insufficient"),
+])
+def test_provider_numbers_must_appear_in_cited_sources(client, monkeypatch, answer, expected):
+    path = open_demo(client)
+    data = b"The simulation recorded 1,200 completions."
+    assert client.post(path + "/documents", files={"files": ("simulation.txt", data, "text/plain")}).status_code == 201
+    monkeypatch.setattr(ai, "API_KEY", "mock-numeric-claim-provider")
+    monkeypatch.setattr(ai, "chat_json", lambda *args: {"supported": True, "answer": answer, "citations": [1]})
+    monkeypatch.setattr(ai, "provider_dense", lambda *args: None)
+    result = client.post(path + "/ask", json={"question": "How many completions did the simulation record?"}).json()["result"]
+    assert result["mode"] == expected
+
+
 @pytest.mark.parametrize("strategy", ["tfidf", "dense", "hybrid", "hybrid_rerank"])
 def test_verbatim_request_has_deterministic_citation_and_refusal(client, strategy):
     path = open_demo(client)

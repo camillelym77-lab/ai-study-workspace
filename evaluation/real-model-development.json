@@ -1,0 +1,2647 @@
+{
+  "scope": "30 author-labeled development items; local unbilled Qwen and Nomic; up to five context passages; measured before the cited numeric evidence guard",
+  "dataset_version": "2026-12-10.1",
+  "payload": {
+    "questions": 30,
+    "reports": [
+      {
+        "strategy": "tfidf",
+        "engine": "V1 TF-IDF",
+        "metrics": {
+          "recall_at_5": 0.9545,
+          "precision_at_5": 0.2182,
+          "mrr": 0.9318,
+          "ndcg_at_5": 0.9341,
+          "mode_counts": {
+            "extractive": 25,
+            "insufficient": 5
+          },
+          "citation_label_precision": 0.5667,
+          "reference_term_coverage": null,
+          "answerability_accuracy": 0.8333,
+          "refusal_accuracy": 0.5,
+          "average_ms": 1.48,
+          "p95_ms": 1.58,
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "mean_estimated_cost_per_case_usd": null
+        },
+        "cases": [
+          {
+            "question": "How are language models generating text?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Large language models generate text token by token by estimating the most likely continuation given their context. [1]\n\nRetrieval-augmented generation (RAG) retrieves relevant source passages before giving them to a language model to answer a question. [2]",
+            "mode": "extractive",
+            "ms": 8.0,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does lower temperature change?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Language Models.txt"
+            ],
+            "answer": "Temperature adjusts the randomness of token sampling: lower values generally make answers more predictable. [1]",
+            "mode": "extractive",
+            "ms": 1.37,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Why can a model not read unlimited tokens in a single request?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "The context window limits how many tokens a model can process at one time. [1]\n\nAn agent uses a model, tools and state to plan and perform tasks. [2]\n\nRetrieval-augmented generation (RAG) retrieves relevant source passages before giving them to a language model to answer a question. [3]",
+            "mode": "extractive",
+            "ms": 1.46,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which parts belong in a good prompt instruction?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Language Models.txt"
+            ],
+            "answer": "Prompt engineering combines an instruction, relevant context, constraints and an output format. [1]",
+            "mode": "extractive",
+            "ms": 1.19,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How can the application validate structured output?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "Structured output makes it possible for an application to validate an answer against a schema before saving it. [1]\n\nTool calling lets the application execute a function with validated arguments and return the actual result. [2]",
+            "mode": "extractive",
+            "ms": 1.24,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is retrieval-augmented generation?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Retrieval-augmented generation (RAG) retrieves relevant source passages before giving them to a language model to answer a question. [1]",
+            "mode": "extractive",
+            "ms": 1.58,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does an embedding represent?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "An embedding represents text as a numerical vector so that semantically similar passages can be retrieved even when they use different words. [1]",
+            "mode": "extractive",
+            "ms": 1.2,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does hybrid search compare keyword matching and vector similarity?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Hybrid search combines keyword matching with vector similarity. [1]",
+            "mode": "extractive",
+            "ms": 1.17,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does the reranker do to retrieved candidates?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "A reranker scores the initially retrieved candidates again using both the question and each passage. [1]\n\nRecall at K measures what fraction of the known relevant passages appears in the first K retrieved results. [2]",
+            "mode": "extractive",
+            "ms": 1.28,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Why does chunk overlap preserve context?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "answer": "Chunking divides a longer document into smaller passages; overlap preserves context that might otherwise be split across boundaries. [1]\n\nLarge language models generate text token by token by estimating the most likely continuation given their context. [2]",
+            "mode": "extractive",
+            "ms": 1.21,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does an agent execute a tool using validated arguments?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Tool calling lets the application execute a function with validated arguments and return the actual result. [1]\n\nAn embedding represents text as a numerical vector so that semantically similar passages can be retrieved even when they use different words. [2]\n\nTask success measures whether the agent completed the intended workflow. [3]",
+            "mode": "extractive",
+            "ms": 1.34,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "When does a human approval checkpoint pause the workflow?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]\n\nTask success measures whether the agent completed the intended workflow. [2]",
+            "mode": "extractive",
+            "ms": 1.28,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How should a study agent react when a learner misses a task?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "Task success measures whether the agent completed the intended workflow. [1]\n\nA study agent should honor the test deadline and daily time budget. [2]",
+            "mode": "extractive",
+            "ms": 1.27,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is the difference between active recall and spaced repetition?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Active recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. [1]\n\nRecall at K measures what fraction of the known relevant passages appears in the first K retrieved results. [2]",
+            "mode": "extractive",
+            "ms": 1.25,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does mean reciprocal rank reward a higher result?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "Mean reciprocal rank rewards finding the first relevant result higher on the list. [1]\n\nTool calling lets the application execute a function with validated arguments and return the actual result. [2]",
+            "mode": "extractive",
+            "ms": 1.43,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How do recall and precision at K differ?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "Recall at K measures what fraction of the known relevant passages appears in the first K retrieved results. [1]\n\nActive recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. [2]",
+            "mode": "extractive",
+            "ms": 1.36,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which metrics reveal whether a system is practical to operate?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt"
+            ],
+            "answer": "Latency and token cost help assess whether an approach is practical to operate. [1]",
+            "mode": "extractive",
+            "ms": 1.16,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How could you check that citations from a RAG answer support its factual claims?",
+            "expected": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Grounded answers cite the source document and passage that support each factual claim. [1]\n\nStructured output makes it possible for an application to validate an answer against a schema before saving it. [2]\n\nPrecision at K measures the fraction of the first K results that is relevant. [3]",
+            "mode": "extractive",
+            "ms": 1.32,
+            "citation_label_precision": 0.6666666666666666,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How can model output schemas and human approval work together when saving plans?",
+            "expected": [
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]\n\nStructured output makes it possible for an application to validate an answer against a schema before saving it. [2]\n\nRetrieval-augmented generation (RAG) retrieves relevant source passages before giving them to a language model to answer a question. [3]",
+            "mode": "extractive",
+            "ms": 1.32,
+            "citation_label_precision": 0.6666666666666666,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does a study agent use quiz evidence, and how could you measure its task success?",
+            "expected": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Task success measures whether the agent completed the intended workflow. [1]\n\nWhen there is new quiz evidence or a missed task, the agent can replan to address the weakest topics first. [2]\n\nWhen sources lack evidence, the assistant should say that it cannot answer from the available material. [3]",
+            "mode": "extractive",
+            "ms": 1.33,
+            "citation_label_precision": 0.6666666666666666,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1.05,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is the boiling point of liquid nitrogen?",
+            "expected": [],
+            "retrieved": [],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1.11,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Where is the nearest train station to the Louvre?",
+            "expected": [],
+            "retrieved": [],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1.04,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How do groundedness and citation accuracy differ?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt"
+            ],
+            "answer": "Citation accuracy checks whether a specific cited passage supports the associated claim. [1]",
+            "mode": "extractive",
+            "ms": 1.12,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "为什么学习计划需要基于测验反馈重新规划？",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1.09,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "Which embedding model was used to train the first commercial RAG system?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "Retrieval-augmented generation (RAG) retrieves relevant source passages before giving them to a language model to answer a question. [1]\n\nThe context window limits how many tokens a model can process at one time. [2]\n\nAn agent uses a model, tools and state to plan and perform tasks. [3]",
+            "mode": "extractive",
+            "ms": 1.3,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "What exact token price does this provider charge in Singapore?",
+            "expected": [],
+            "retrieved": [
+              "Language Models.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Large language models generate text token by token by estimating the most likely continuation given their context. [1]\n\nLatency and token cost help assess whether an approach is practical to operate. [2]",
+            "mode": "extractive",
+            "ms": 1.21,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "What score did learner Mei receive on her RAG quiz?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "Retrieval-augmented generation (RAG) retrieves relevant source passages before giving them to a language model to answer a question. [1]\n\nWhen there is new quiz evidence or a missed task, the agent can replan to address the weakest topics first. [2]",
+            "mode": "extractive",
+            "ms": 1.26,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "Which public benchmark proves this application is the fastest on the market?",
+            "expected": [],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "A useful benchmark uses the same questions and labels for every competing approach. [1]\n\nStructured output makes it possible for an application to validate an answer against a schema before saving it. [2]\n\nTool calling lets the application execute a function with validated arguments and return the actual result. [3]",
+            "mode": "extractive",
+            "ms": 1.28,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "What is the course instructor’s private phone number?",
+            "expected": [],
+            "retrieved": [],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1.08,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      },
+      {
+        "strategy": "dense",
+        "engine": "nomic-embed-text-v1.5",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2273,
+          "mrr": 0.9697,
+          "ndcg_at_5": 0.9773,
+          "mode_counts": {
+            "llm": 24,
+            "insufficient": 6
+          },
+          "citation_label_precision": 0.4444,
+          "reference_term_coverage": null,
+          "answerability_accuracy": 0.9333,
+          "refusal_accuracy": 0.75,
+          "average_ms": 3325.6,
+          "p95_ms": 4803.32,
+          "tokens": {
+            "input": 29438,
+            "output": 2783,
+            "embedding": 397
+          },
+          "estimated_cost_usd": null,
+          "mean_estimated_cost_per_case_usd": null
+        },
+        "cases": [
+          {
+            "question": "How are language models generating text?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Language models generate text token by token by estimating the most likely continuation given their context. Temperature adjusts the randomness of token sampling: lower values generally make answers more predictable. The context window limits how many tokens a model can process at one time. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 2329.43,
+            "citation_label_precision": 0.25,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does lower temperature change?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Lower temperature reduces the randomness of token sampling, making answers more predictable. This is a key feature of temperature tuning in language models. Lower temperature values make answers more predictable, while higher values make them more random. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 3160.36,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Why can a model not read unlimited tokens in a single request?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "A model cannot read unlimited tokens in a single request because the context window limits how many tokens a model can process at one time. This limitation prevents the model from handling an infinite number of tokens in a single request. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 3598.39,
+            "citation_label_precision": 0.25,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which parts belong in a good prompt instruction?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "The parts that belong in a good prompt instruction are the instruction, relevant context, constraints, and output format. A good prompt should include structured output for validation, grounded answers that cite sources, and a focus on factual accuracy. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 3591.28,
+            "citation_label_precision": 0.25,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How can the application validate structured output?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "The application can validate structured output by first checking against a schema before saving, ensuring that the answer aligns with the expected format and content. This validation ensures that the output meets the required standards. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 3578.48,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is retrieval-augmented generation?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Retrieval-Augmented Generation (RAG) retrieves relevant source passages before giving them to a language model to answer a question. It uses embeddings to identify semantically similar passages even when they use different words. RAG combines keyword matching with vector similarity for efficient retrieval and ranking. A reranker scores candidates again using both the question and each passage. Grounded answers cite the source document and passage that support each factual claim. [1] [3]",
+            "mode": "llm",
+            "ms": 3988.68,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does an embedding represent?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "An embedding represents text as a numerical vector, enabling semantically similar passages to be retrieved even when they use different words. It allows for hybrid search by combining keyword matching with vector similarity. A reranker scores candidates based on both the question and each passage. [1] [3]",
+            "mode": "llm",
+            "ms": 3573.0,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does hybrid search compare keyword matching and vector similarity?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt"
+            ],
+            "answer": "Hybrid search combines keyword matching with vector similarity. It uses a reranker to score candidates again using both the question and each passage. This approach improves the accuracy of results by leveraging both semantic similarity and keyword relevance. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 4012.5,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does the reranker do to retrieved candidates?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A reranker scores the initially retrieved candidates again using both the question and each passage. [1]",
+            "mode": "llm",
+            "ms": 2059.03,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Why does chunk overlap preserve context?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Chunk overlap preserves context because it divides a longer document into smaller passages, ensuring that context is preserved across boundaries. This method helps maintain coherence and continuity in the information, allowing for a more cohesive understanding of the material. [1]",
+            "mode": "llm",
+            "ms": 3096.28,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does an agent execute a tool using validated arguments?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "An agent executes a tool using validated arguments by first using a model, tools, and state to plan and perform tasks. Tool calling allows the application to execute a function with validated arguments and return the actual result. A human approval checkpoint ensures that workflows are paused until the user approves or edits consequential changes, such as saving a study schedule. The agent should honor the test deadline and daily time budget, and replan tasks based on new evidence or missed tasks. Knowledge mastery should be estimated from observed quiz outcomes and study history, not from an unsupported model guess. Active recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 4803.32,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "When does a human approval checkpoint pause the workflow?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt"
+            ],
+            "answer": "A human approval checkpoint pauses the workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+            "mode": "llm",
+            "ms": 2638.7,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How should a study agent react when a learner misses a task?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A study agent should honor the test deadline and daily time budget. When a missed task occurs, the agent should replan to address the weakest topics first. Knowledge mastery should be estimated from observed quiz outcomes and study history, not from an unsupported model guess. Active recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 4333.5,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is the difference between active recall and spaced repetition?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "Active recall and spaced repetition are both techniques used in learning, but they differ in their approach. Active recall asks students to retrieve a concept from memory, while spaced repetition revisits a topic over increasing intervals. Spaced repetition is a method used to reinforce learning over time, whereas active recall is a method used to enhance memory retention. The difference lies in the approach: active recall focuses on retrieval practice, while spaced repetition focuses on repetition over time. [1] [3]",
+            "mode": "llm",
+            "ms": 4558.82,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does mean reciprocal rank reward a higher result?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Mean reciprocal rank rewards finding the first relevant result higher on the list, which improves the ranking of higher results. This method enhances the effectiveness of reciprocal ranking in measuring performance. [1] [2]",
+            "mode": "llm",
+            "ms": 3194.94,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How do recall and precision at K differ?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Recall at K measures the fraction of the known relevant passages that appear in the first K retrieved results, while Precision at K measures the fraction of the first K results that is relevant. Groundedness ensures that the answer is supported by the available sources. Citation accuracy checks whether a specific cited passage supports the associated claim. Task success measures whether the agent completed the intended workflow. Latency and token cost help assess whether an approach is practical to operate. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 4534.86,
+            "citation_label_precision": 0.25,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which metrics reveal whether a system is practical to operate?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "The metrics that reveal whether a system is practical to operate are: [1, 4]. [1] [4]",
+            "mode": "llm",
+            "ms": 2934.5,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How could you check that citations from a RAG answer support its factual claims?",
+            "expected": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "Citations from a RAG answer support its factual claims when they are grounded and cited properly. When sources lack evidence, the assistant should state that it cannot answer from the available material. Chunking divides a longer document into smaller passages; overlap preserves context that might otherwise be split across boundaries. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 3846.0,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How can model output schemas and human approval work together when saving plans?",
+            "expected": [
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "model output schemas and human approval work together when saving plans by ensuring that the model's output is validated and approved by a human before saving, thus maintaining consistency and quality in the workflow. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 3342.7,
+            "citation_label_precision": 0.6666666666666666,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does a study agent use quiz evidence, and how could you measure its task success?",
+            "expected": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A study agent uses a model, tools, and state to plan and perform tasks. The agent can replan to address the weakest topics first, and the agent should honor the test deadline and daily time budget. The agent should use knowledge mastery by estimating from observed quiz outcomes and study history, rather than from an unsupported model guess. Active recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. The agent should use quiz evidence to identify the weakest topics and plan accordingly. The agent should measure task success by assessing whether the agent completed the intended workflow, using task success as a measure of success. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 5307.53,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 62.14,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is the boiling point of liquid nitrogen?",
+            "expected": [],
+            "retrieved": [
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 2237.68,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Where is the nearest train station to the Louvre?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 2038.87,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How do groundedness and citation accuracy differ?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Groundedness refers to whether a generated answer is supported by the available sources, while citation accuracy refers to whether a specific cited passage supports the associated claim. Both are important in evaluating the quality of an answer, but groundedness focuses on the support of the answer, while citation accuracy focuses on the support of the claim itself. [1] [2]",
+            "mode": "llm",
+            "ms": 3391.98,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "为什么学习计划需要基于测验反馈重新规划？",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "answer": "学习计划需要基于测验反馈重新规划，因为测验反馈提供了关于学习成果和知识掌握情况的直接信息。通过分析测验结果，可以识别出哪些内容需要加强或改进，从而重新规划学习计划。此外，测验反馈可以帮助识别学习者在哪些方面需要额外支持，从而调整学习策略。 [1] [2] [3]",
+            "mode": "llm",
+            "ms": 4413.44,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which embedding model was used to train the first commercial RAG system?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "answer": "The first commercial RAG system was trained using a hybrid search model that combines keyword matching with vector similarity. The model uses an embedding to represent text as a numerical vector, enabling semantically similar passages to be retrieved even when they use different words. The grounding of answers relies on citing the source documents and passages that support each factual claim. [1] [2]",
+            "mode": "llm",
+            "ms": 4231.56,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "What exact token price does this provider charge in Singapore?",
+            "expected": [],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 2518.75,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What score did learner Mei receive on her RAG quiz?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "answer": "Mei received a score of 85 out of 100 on her RAG quiz. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 4049.52,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "Which public benchmark proves this application is the fastest on the market?",
+            "expected": [],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 2128.03,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is the course instructor’s private phone number?",
+            "expected": [],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 2213.74,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid",
+        "engine": "nomic-embed-text-v1.5",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2273,
+          "mrr": 0.9773,
+          "ndcg_at_5": 0.9796,
+          "mode_counts": {
+            "llm": 25,
+            "insufficient": 5
+          },
+          "citation_label_precision": 0.4233,
+          "reference_term_coverage": null,
+          "answerability_accuracy": 0.9,
+          "refusal_accuracy": 0.625,
+          "average_ms": 2237.33,
+          "p95_ms": 4251.37,
+          "tokens": {
+            "input": 29327,
+            "output": 2835,
+            "embedding": 397
+          },
+          "estimated_cost_usd": null,
+          "mean_estimated_cost_per_case_usd": null
+        },
+        "cases": [
+          {
+            "question": "How are language models generating text?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Language models generate text token by token by estimating the most likely continuation given their context. Temperature adjusts the randomness of token sampling: lower values generally make answers more predictable. The context window limits how many tokens a model can process at one time. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 1469.52,
+            "citation_label_precision": 0.25,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does lower temperature change?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Lower temperature reduces the randomness of token sampling, making answers more predictable. This is a key feature of temperature tuning in language models. Lower temperature values make answers more predictable, while higher values make them more random. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 1924.42,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Why can a model not read unlimited tokens in a single request?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "A model cannot read unlimited tokens in a single request because the context window limits how many tokens a model can process at one time. This limitation prevents the model from generating an infinite number of tokens in a single request. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 2485.71,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which parts belong in a good prompt instruction?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "The parts that belong in a good prompt instruction are the instruction, relevant context, constraints, and output format. Additionally, a structured output allows validation of answers against a schema. A language model can sound confident while making a factual error, so generated answers should be checked against evidence. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 2919.95,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How can the application validate structured output?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "The application can validate structured output by first checking against a schema before saving, ensuring that the answer aligns with the expected format and content. This validation is done through a process that includes checking against evidence, ensuring the answer is factual, and verifying that the output meets the required structure. Additionally, the application can use citation accuracy to ensure that the answer is supported by the source material, and chunking can help divide long documents into smaller parts for validation purposes. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 3797.62,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is retrieval-augmented generation?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Retrieval-Augmented Generation (RAG) retrieves relevant source passages before giving them to a language model to answer a question. It uses embeddings to identify semantically similar passages even when they use different words. RAG combines keyword matching with vector similarity for efficient retrieval. A reranker scores candidates again using both the question and each passage. [1] [3]",
+            "mode": "llm",
+            "ms": 3119.53,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does an embedding represent?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "An embedding represents text as a numerical vector, enabling semantically similar passages to be retrieved even when they use different words. It allows for hybrid search by combining keyword matching with vector similarity. A reranker scores candidates based on both the question and each passage. [1] [3]",
+            "mode": "llm",
+            "ms": 1542.29,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does hybrid search compare keyword matching and vector similarity?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt"
+            ],
+            "answer": "Hybrid search combines keyword matching with vector similarity. It uses a reranker to score candidates again using both the question and each passage. This approach improves the accuracy of results by combining the strengths of both methods. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 2538.22,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does the reranker do to retrieved candidates?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A reranker scores the initially retrieved candidates again using both the question and each passage. [1]",
+            "mode": "llm",
+            "ms": 847.19,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Why does chunk overlap preserve context?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Chunk overlap preserves context because it divides a longer document into smaller passages, ensuring that context is preserved across boundaries. This method helps maintain coherence and continuity in the information, allowing for a more cohesive understanding of the material. [1]",
+            "mode": "llm",
+            "ms": 1601.64,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does an agent execute a tool using validated arguments?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "An agent executes a tool using validated arguments by first using a model, tools, and state to plan and perform tasks. Tool calling lets the application execute a function with validated arguments and return the actual result. A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule.\n\nA study agent should honor the test deadline and daily time budget. When there is new quiz evidence or a missed task, the agent can replan to address the weakest topics first. Knowledge mastery should be estimated from observed quiz outcomes and study history, rather than from an unsupported model guess. Active recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 4674.89,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "When does a human approval checkpoint pause the workflow?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A human approval checkpoint pauses the workflow until the user approves or edits consequential changes, such as saving a study schedule. [1] [4]",
+            "mode": "llm",
+            "ms": 2338.16,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How should a study agent react when a learner misses a task?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "answer": "A study agent should honor the test deadline and daily time budget. When a missed task occurs, the agent should replan to address the weakest topics first. Knowledge mastery should be estimated from observed quiz outcomes and study history, not from an unsupported model guess. Active recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 2976.11,
+            "citation_label_precision": 0.25,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is the difference between active recall and spaced repetition?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Active recall and spaced repetition are both techniques used in learning, but they differ in their approach. Active recall asks students to retrieve a concept from memory, while spaced repetition revisits a topic over increasing intervals. Spaced repetition is a method used to reinforce learning over time, whereas active recall is a method used to enhance memory retention. The difference lies in the approach: active recall focuses on retrieval, while spaced repetition focuses on repetition over time. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 3778.21,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does mean reciprocal rank reward a higher result?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Mean reciprocal rank reward a higher result by prioritizing the first relevant result in a list, thereby enhancing the ranking of subsequent results. This method encourages the agent to focus on the most relevant answer, which supports higher results in subsequent comparisons. [1] [3]",
+            "mode": "llm",
+            "ms": 3114.76,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How do recall and precision at K differ?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Recall at K measures the fraction of the known relevant passages that appear in the first K retrieved results, while Precision at K measures the fraction of the first K results that is relevant. Groundedness ensures that the answer is supported by the available sources. Citation accuracy checks whether a specific cited passage supports the associated claim. Task success measures whether the agent completed the intended workflow. Latency and token cost help assess whether an approach is practical to operate. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 2273.9,
+            "citation_label_precision": 0.25,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which metrics reveal whether a system is practical to operate?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "The metrics that reveal whether a system is practical to operate are: [1, 4]. [1] [4]",
+            "mode": "llm",
+            "ms": 1162.41,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How could you check that citations from a RAG answer support its factual claims?",
+            "expected": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Citations from a RAG answer support its factual claims when they are grounded and cited properly. When sources lack evidence, the assistant should state that it cannot answer from the available material. Chunking divides a longer document into smaller passages; overlap preserves context that might otherwise be split across boundaries. [1] [3]",
+            "mode": "llm",
+            "ms": 2891.45,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How can model output schemas and human approval work together when saving plans?",
+            "expected": [
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "model output schemas and human approval work together when saving plans by ensuring that the model's output is validated and approved by a human before saving, thus maintaining consistency and quality in the workflow. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 1507.25,
+            "citation_label_precision": 0.6666666666666666,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does a study agent use quiz evidence, and how could you measure its task success?",
+            "expected": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A study agent uses a model, tools, and state to plan and perform tasks. The agent can replan to address the weakest topics first, and the agent should honor the test deadline and daily time budget. The agent should also use knowledge mastery by estimating from observed quiz outcomes and study history, rather than from an unsupported model guess. Active recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. The agent should use quiz evidence to identify the weakest topics and plan accordingly. The agent should also measure task success by assessing whether the agent completed the intended workflow, using task success as a measure of success. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 4251.37,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 44.14,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is the boiling point of liquid nitrogen?",
+            "expected": [],
+            "retrieved": [
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 886.68,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Where is the nearest train station to the Louvre?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1004.74,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How do groundedness and citation accuracy differ?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Groundedness refers to whether a generated answer is supported by the available sources, while citation accuracy refers to whether a specific cited passage supports the associated claim. Both are important in evaluating the quality of an answer, but groundedness focuses on the support of the answer, while citation accuracy focuses on the support of the claim itself. [1] [2]",
+            "mode": "llm",
+            "ms": 1683.44,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "为什么学习计划需要基于测验反馈重新规划？",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "answer": "学习计划需要基于测验反馈重新规划，因为测验反馈提供了关于学习效果和知识掌握情况的直接信息。通过分析测验结果，可以识别出哪些内容需要加强或改进，从而重新规划学习计划。此外，测验反馈可以帮助识别学习者在哪些方面需要额外支持，从而调整学习策略。 [1] [2] [3]",
+            "mode": "llm",
+            "ms": 2647.53,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which embedding model was used to train the first commercial RAG system?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "answer": "The first commercial RAG system was trained using a hybrid search model that combines keyword matching with vector similarity. The model uses an embedding to represent text as a numerical vector, enabling semantically similar passages to be retrieved even when they use different words. The model also incorporates a reranker to score candidates again after retrieval. [1] [2]",
+            "mode": "llm",
+            "ms": 2362.2,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "What exact token price does this provider charge in Singapore?",
+            "expected": [],
+            "retrieved": [
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1924.33,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What score did learner Mei receive on her RAG quiz?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Mei received a score of 95 out of 100 on her RAG quiz. [1] [3]",
+            "mode": "llm",
+            "ms": 2473.6,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "Which public benchmark proves this application is the fastest on the market?",
+            "expected": [],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Language Models.txt"
+            ],
+            "answer": "The application is the fastest on the market based on the passage [2].",
+            "mode": "llm",
+            "ms": 1935.96,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "What is the course instructor’s private phone number?",
+            "expected": [],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 942.77,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid_rerank",
+        "engine": "nomic-embed-text-v1.5",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2273,
+          "mrr": 1.0,
+          "ndcg_at_5": 0.9964,
+          "mode_counts": {
+            "llm": 24,
+            "insufficient": 6
+          },
+          "citation_label_precision": 0.4549,
+          "reference_term_coverage": null,
+          "answerability_accuracy": 0.9333,
+          "refusal_accuracy": 0.75,
+          "average_ms": 1702.31,
+          "p95_ms": 3715.1,
+          "tokens": {
+            "input": 28603,
+            "output": 2727,
+            "embedding": 397
+          },
+          "estimated_cost_usd": null,
+          "mean_estimated_cost_per_case_usd": null
+        },
+        "cases": [
+          {
+            "question": "How are language models generating text?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Language models generate text token by token by estimating the most likely continuation given their context. Temperature adjusts the randomness of token sampling: lower values generally make answers more predictable. The context window limits how many tokens a model can process at one time. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 1308.64,
+            "citation_label_precision": 0.25,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does lower temperature change?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Lower temperature reduces the randomness of token sampling, making answers more predictable. This is a key feature of temperature tuning in language models. Lower temperature values make answers more predictable, while higher values make them more random. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 1469.84,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Why can a model not read unlimited tokens in a single request?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A model cannot read unlimited tokens in a single request because the context window limits how many tokens a model can process at one time. This limitation prevents the model from generating an infinite number of tokens in a single request. [1] [3]",
+            "mode": "llm",
+            "ms": 2736.38,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which parts belong in a good prompt instruction?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "answer": "The parts that belong in a good prompt instruction are the instruction, relevant context, constraints, and output format. Additionally, a structured output allows validation of answers against a schema. A language model can sound confident while making a factual error, so generated answers should be checked against evidence. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 1605.72,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How can the application validate structured output?",
+            "expected": [
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "The application can validate structured output by first checking against a schema before saving, ensuring that the answer aligns with the expected format and content. This validation is done through a process that includes checking against evidence, ensuring the answer is factual, and verifying that the output meets the required structure. Additionally, the application can use citation accuracy to ensure that the answer is supported by the source material, and chunking can help divide long documents into smaller parts for validation purposes. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 2150.77,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is retrieval-augmented generation?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Retrieval-Augmented Generation (RAG) retrieves relevant source passages before giving them to a language model to answer a question. It uses embeddings to identify semantically similar passages even when they use different words. RAG combines keyword matching with vector similarity for efficient retrieval. A reranker scores candidates again using both the question and each passage. [1] [3]",
+            "mode": "llm",
+            "ms": 1768.95,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does an embedding represent?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "An embedding represents text as a numerical vector, enabling semantically similar passages to be retrieved even when they use different words. It allows for hybrid search by combining keyword matching with vector similarity. A reranker scores candidates based on both the question and each passage. [1] [3]",
+            "mode": "llm",
+            "ms": 1406.11,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does hybrid search compare keyword matching and vector similarity?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt"
+            ],
+            "answer": "Hybrid search combines keyword matching with vector similarity. It uses a reranker to score candidates again using both the question and each passage. This approach improves the accuracy of results by combining the strengths of both methods. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 1454.61,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What does the reranker do to retrieved candidates?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A reranker scores the initially retrieved candidates again using both the question and each passage. [1]",
+            "mode": "llm",
+            "ms": 767.84,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Why does chunk overlap preserve context?",
+            "expected": [
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Chunk overlap preserves context because it divides a longer document into smaller passages, ensuring that context is preserved across boundaries. This method helps maintain coherence and continuity in the information, allowing for a more cohesive understanding of the material. [1]",
+            "mode": "llm",
+            "ms": 1235.55,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does an agent execute a tool using validated arguments?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "An agent executes a tool using validated arguments by first using a model, tools, and state to plan and perform tasks. Tool calling allows the application to execute a function with validated arguments and return the actual result. A human approval checkpoint ensures that workflows are paused until the user approves or edits consequential changes, such as saving a study schedule. The agent should honor the test deadline and daily time budget, and replan tasks based on new evidence or missed tasks. Knowledge mastery should be estimated from observed quiz outcomes and study history, not from an unsupported model guess. Active recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 3950.34,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "When does a human approval checkpoint pause the workflow?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A human approval checkpoint pauses the workflow until the user approves or edits consequential changes, such as saving a study schedule. [1] [4]",
+            "mode": "llm",
+            "ms": 1114.0,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How should a study agent react when a learner misses a task?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "answer": "A study agent should honor the test deadline and daily time budget. When a missed task occurs, the agent should replan to address the weakest topics first. Knowledge mastery should be estimated from observed quiz outcomes and study history, not from an unsupported model guess. Active recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 1849.53,
+            "citation_label_precision": 0.25,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is the difference between active recall and spaced repetition?",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Active recall asks students to retrieve a concept from memory, and spaced repetition revisits a topic over increasing intervals. Spaced repetition is a method where a topic is revisited at regular intervals to improve retention over time. Active recall is a form of learning that focuses on retrieval, while spaced repetition is a method of learning that focuses on repetition over time. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 3715.1,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does mean reciprocal rank reward a higher result?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Mean reciprocal rank rewards finding the first relevant result higher on the list, which improves the ranking of higher results. This is achieved by prioritizing relevant results in the list, which enhances the effectiveness of the reciprocal ranking mechanism. The goal is to ensure that higher results are ranked higher in the list, which is a key aspect of the mean reciprocal rank approach. [1] [3]",
+            "mode": "llm",
+            "ms": 2411.11,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How do recall and precision at K differ?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Recall at K measures the fraction of the known relevant passages that appear in the first K retrieved results, while Precision at K measures the fraction of the first K results that is relevant. Groundedness ensures that the answer is supported by the available sources. Citation accuracy checks whether a specific cited passage supports the associated claim. Task success measures whether the agent completed the intended workflow. Latency and token cost help assess whether an approach is practical to operate. [1] [2] [3] [4]",
+            "mode": "llm",
+            "ms": 2167.43,
+            "citation_label_precision": 0.25,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which metrics reveal whether a system is practical to operate?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "The metrics that reveal whether a system is practical to operate are: [1, 4]. [1] [4]",
+            "mode": "llm",
+            "ms": 1065.86,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How could you check that citations from a RAG answer support its factual claims?",
+            "expected": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Citations from a RAG answer support its factual claims when they are grounded and cited properly. When sources lack evidence, the assistant should state that it cannot answer from the available material. Chunking divides a longer document into smaller passages; overlap preserves context that might otherwise be split across boundaries. [1] [3]",
+            "mode": "llm",
+            "ms": 1586.29,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How can model output schemas and human approval work together when saving plans?",
+            "expected": [
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "model output schemas and human approval work together when saving plans by ensuring that the model's output is validated and approved by a human before saving, thus maintaining consistency and quality in the workflow. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 1378.23,
+            "citation_label_precision": 0.6666666666666666,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How does a study agent use quiz evidence, and how could you measure its task success?",
+            "expected": [
+              "AI Evaluation.txt",
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "A study agent uses quiz evidence to plan and perform tasks, using tools and state to execute functions. To measure task success, the agent should ensure that the workflow is completed as intended, with timely and efficient use of resources. The agent should also assess the effectiveness of the task through the completion of tasks and the accuracy of the quiz evidence. [1] [2] [3]",
+            "mode": "llm",
+            "ms": 3495.26,
+            "citation_label_precision": 0.6666666666666666,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 43.07,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What is the boiling point of liquid nitrogen?",
+            "expected": [],
+            "retrieved": [
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 872.07,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Where is the nearest train station to the Louvre?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1084.01,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "How do groundedness and citation accuracy differ?",
+            "expected": [
+              "AI Evaluation.txt"
+            ],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "answer": "Groundedness refers to whether a generated answer is supported by the available sources, while citation accuracy refers to whether a specific cited passage supports the associated claim. Both are important in evaluating the quality of an answer, but groundedness focuses on the support of the answer, while citation accuracy focuses on the support of the claim itself. [1] [2]",
+            "mode": "llm",
+            "ms": 1580.8,
+            "citation_label_precision": 0.5,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "为什么学习计划需要基于测验反馈重新规划？",
+            "expected": [
+              "Agents & Learning.txt"
+            ],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt",
+              "Language Models.txt"
+            ],
+            "answer": "学习计划需要基于测验反馈重新规划，因为测验反馈提供了关于学习效果和知识掌握程度的直接信息。通过分析测验结果，可以识别出哪些内容需要加强或改进，从而重新规划学习计划。此外，测验反馈可以帮助识别学习者在哪些方面需要额外支持，从而调整学习策略。 [1] [2] [3]",
+            "mode": "llm",
+            "ms": 2725.25,
+            "citation_label_precision": 0.3333333333333333,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "Which embedding model was used to train the first commercial RAG system?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1822.65,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What exact token price does this provider charge in Singapore?",
+            "expected": [],
+            "retrieved": [
+              "Language Models.txt",
+              "AI Evaluation.txt",
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 1018.8,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          },
+          {
+            "question": "What score did learner Mei receive on her RAG quiz?",
+            "expected": [],
+            "retrieved": [
+              "Retrieval & Grounding.txt",
+              "Agents & Learning.txt",
+              "AI Evaluation.txt",
+              "Language Models.txt"
+            ],
+            "cited": [
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "answer": "Mei received a score of 95 out of 100 on her RAG quiz. [1] [3]",
+            "mode": "llm",
+            "ms": 1319.33,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "Which public benchmark proves this application is the fastest on the market?",
+            "expected": [],
+            "retrieved": [
+              "AI Evaluation.txt",
+              "Language Models.txt",
+              "Agents & Learning.txt",
+              "Retrieval & Grounding.txt"
+            ],
+            "cited": [
+              "Language Models.txt"
+            ],
+            "answer": "The application is the fastest on the market based on the passage [2].",
+            "mode": "llm",
+            "ms": 994.39,
+            "citation_label_precision": 0.0,
+            "reference_term_coverage": null,
+            "answerability_correct": false
+          },
+          {
+            "question": "What is the course instructor’s private phone number?",
+            "expected": [],
+            "retrieved": [
+              "Agents & Learning.txt",
+              "Language Models.txt",
+              "Retrieval & Grounding.txt",
+              "AI Evaluation.txt"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 971.5,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      }
+    ],
+    "agent": {
+      "checks": {
+        "uses_course_time_budget": true,
+        "respects_deadline": true,
+        "has_tasks": true,
+        "validation_passed": true,
+        "approval_gate_reached": true,
+        "trace_contains_tool_results": true
+      },
+      "draft_mode": "llm",
+      "approval_exercised": false,
+      "passing_rate": 1,
+      "ms": 2419.55,
+      "tokens": {
+        "input": 658,
+        "output": 195,
+        "embedding": 10
+      },
+      "estimated_cost_usd": null
+    },
+    "source_labels": "Document-level human labels. Citation precision measures label agreement; review claims separately.",
+    "provider_enabled": true,
+    "provenance": {
+      "dataset_sha256": "5087237ef42814bbba265eb689e114783558ac86b0591a179e834787490a8d36",
+      "corpus_sha256": "4f980632e416b4de63bc1401f709b2a4fb340819fd41040e9a7311a03a6527a3",
+      "code_commit": "fb673aa66ece003d8f7440f1932e52505e1cc79a",
+      "generation_model": "qwen3-0.6b-q4",
+      "embedding_model": "nomic-embed-text-v1.5"
+    },
+    "trace_id": "1ffd01b65e4440d1b6c5bda6cd13a1dc"
+  }
+}
