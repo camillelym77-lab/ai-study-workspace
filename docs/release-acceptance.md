@@ -10,15 +10,16 @@
 | RAG · Query Rewrite、连续问答 | 1、2、4 | 助手持久化课程会话，生成接收改写后的追问和前文。复测基于局部样例验证代词回指和主题切换。更长对话、改写保真度和跨语言回归仍待验收。 [真模型多轮回归](../evaluation/rag-followup-regression.json) |
 | RAG · 证据拒答 | 1、2、6 | 定向回归中四策略均保留两道资料外问题的正确拒答。逐字引文可复现并引用原段。独立留出集的真模型答复通过，离线实验仍存在错误接受。 |
 | Agent · 真实 Tool Calling、计划与约束 | 1、2 | 本地真实模型发出检索工具调用，督查证据与计划合法性；16 个 Agent 自动化场景覆盖空输入、边界、超时窗、初始未审批、同意/拒绝、修改越界、并发草案失效和恢复。见 [场景测试](../backend/tests/test_release_contract.py)。 |
-| Agent · 审批、Checkpoint、重启、Replanning | 1、2、4 | 真实模型样例在审批前 0 任务、随后 2 任务、重复审批返回 409。自动化在全新 Python 进程恢复待审批断点，过时的二次规划返回 409 并保留已完成任务。当前重排由用户触发；生成途中挂掉、尚未写入可见草案时不会自动报到用户工作区。 |
-| Memory · 短期、长期、用户画像、查看改删 | 2、4 | 按课程保存对话和用户画像，可编辑或清除工作记忆与练习数据。已批准计划或历史 checkpoint 可能留存当时的内容。当前删除不能承诺跨历史产物及备份擦除。 |
+| Agent · 中英文日期、时区、缺失与冲突 | 1、2 | 截止日、考试、起始日、时长有原文依据。Qwen 生成可编辑的优先级建议。模糊日期须确认。通过 4 个真实模型配置回归及 11 个日期自动化案例。 [验证记录](../evaluation/agent-milestone-a.json) |
+| Agent · 审批、Checkpoint、重启、Replanning | 1、2、4 | 规划和审批各强制中断一次后，在新 API 进程恢复同一 Run。已落盘的检索节点没有重复执行，相同幂等键的审批请求只保存一次。恢复由用户触发，自动重排留待 Milestone C。 [恢复探针](../scripts/agent_recovery_probe.py) |
+| Memory · 短期、长期、用户画像、查看改删 | 2、4 | 可删除指定对话轮次及后续关联轮次，或选择清理画像、对话、练习、计划记录。按范围清除可恢复 checkpoint、规划副本和对应 Trace。保留批准任务的范围有明确提示。外部备份和已导出文件的擦除仍未覆盖。 |
 | Adaptive · 测验、错题、掌握度、间隔复习 | 2、4 | 测验按资料生成，答题事件更新正确率和复习间隔，可根据薄弱主题重排。实时自动改计划或通知调度尚未实现（5）。 |
 | Evaluation · TF-IDF、Dense、Hybrid、Hybrid + Reranking | 1、2、4 | 四种策略均实际执行。30 道开发题加 8 道独立留出题，含 12 道不可回答题。样例和文档级参考标签本轮编写，仍待人工独立复标。[版本数据](../evaluation/rag-v2.json) · [38 题离线结果](../evaluation/local-v2-result.json) · [8 题真模型留出结果](../evaluation/real-model-holdout.json) |
 | Evaluation · Generation、Agent、Latency、Cost | 1、2、4 | 单题逐项报告区分提取、生成、拒答；有人工分级、Token、p95 和可配置估算成本。Agent 自动化守住约束和审批；尚缺更大的真实模型任务成功率基线，CPU 本地推理无按 Token 账单。 |
 | Observability · 模型、工具、审批、Token、时延、错误 | 1、2、4 | 有真实调用记录与脱敏的输入摘要，保留审批、LLM/Embedding 调用计数和延迟，异常和 fallback 可查。重试状态可通过 jobs 查看，未接入云监控告警或跨平台日志聚合。 |
 | Production · 认证、隔离、RLS、Storage、限流 | 2、3 | 本地 PostgreSQL 角色测试验证跨用户隔离，匿名会话单独限额，应用会话 SameSite/部署用 Secure；Next → API 使用专有网关密钥，原始 API 数据路径绕过网关时为 403。真实 Supabase Auth 邮件、RLS 与私有 Storage 仍待部署确认。 |
 | Production · 作业恢复、健康、Preview | 2、3、5 | 本地覆盖索引与评测租约重领、丢弃过时 worker 的写入。readiness 检查迁移与 worker 心跳。Render 作业期间重启和 Vercel Deployment Protection 待验证。稳定公开 URL 和线上演示视频未发布（5）。 |
-| Portfolio · 学习体验、Technical Showcase、匿名演示、英文介绍 | 2 | 三个浏览器回归包含匿名入场、带来源问答、审批、学习进展、重排、评测与无需注册的技术展示。已有双语作品集和本地视频。公开版本尚待平台配置与单独授权。 |
+| Portfolio · 学习体验、Technical Showcase、匿名演示、英文介绍 | 2 | 浏览器回归包含匿名入场、带来源问答、审批、规划日期歧义、记忆清理、评测与无需注册的技术展示。更新了 [产品截图 Gallery](../README.md#screenshot-gallery)。公开版本尚待平台配置与单独授权。 |
 
 ## RAG 误拒答排查
 
@@ -36,6 +37,6 @@ Qwen/Nomic 独立留出集包含四道有据题和四道资料外题。Dense、H
 
 ## 上线证据边界
 
-本地记录 PostgreSQL/pgvector 在内的 42 项后端测试、3 项浏览器回归，以及运行镜像内的非 root 启动和 API/worker readiness 验证。使用本地真实模型与作者样例。私有桶 SQL 在独立 PostgreSQL 的兼容测试表上执行，尚需在新 Supabase 项目验证平台行为。
+Milestone A 本地通过 PostgreSQL/pgvector 在内的 58 项后端测试，并执行两次真实的 API 进程中断恢复。此前已验证容器的非 root 启动和 API/worker readiness。私有桶 SQL 在独立 PostgreSQL 的兼容测试表上执行，尚需在新 Supabase 项目验证平台行为。 [本阶段验收](milestone-a.md)
 
 Git 安全检查覆盖本分支相对 `main` 的待公开提交版本、评测报告及截图 OCR，并验证 `.env`、`.env.production`、`web/.env.local` 受到忽略规则保护。评测文件保留作者样例问答与运行证据，服务端凭据通过独立渠道设置。GitHub 已能从分支读取源码。Vercel 和 Render 的 GitHub App 授权、Supabase 项目、模型 HTTPS 服务及密钥到位后可开始真实 Preview 验收。 [配置清单](cloud-preview.md)

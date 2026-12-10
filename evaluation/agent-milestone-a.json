@@ -1,0 +1,204 @@
+{
+  "code_commit": "35eabf9a6ae99a5b29961cec216033567d1b6007",
+  "scope": "Local evidence from isolated sample courses. Date cases are synthetic.",
+  "automated": {
+    "backend": {
+      "passed": 58,
+      "databases": [
+        "sqlite",
+        "postgresql+pgvector"
+      ]
+    },
+    "browser": {
+      "passed": 4,
+      "frontend": "Next.js production build"
+    }
+  },
+  "real_recovery": {
+    "models": [
+      "qwen3-0.6b-q4",
+      "nomic-embed-text-v1.5"
+    ],
+    "date_cases": [
+      {
+        "goal": {
+          "value": "Review retrieval for the exam on 2026-12-17. I can study 30 minutes per day.",
+          "source": "explicit"
+        },
+        "start": null,
+        "deadline": "2026-12-17",
+        "exam_date": "2026-12-17",
+        "minutes_per_day": 30,
+        "timezone": "UTC",
+        "priorities": [
+          {
+            "value": "Review retrieval for the exam on 2026-12-17",
+            "source": "inferred_by_model"
+          },
+          {
+            "value": "Study retrieval for the exam on 2026-12-17",
+            "source": "inferred_by_model"
+          }
+        ]
+      },
+      {
+        "goal": {
+          "value": "从2026年12月10日开始，12月18日考试，每天一个半小时，北京时间",
+          "source": "explicit"
+        },
+        "start": "2026-12-10",
+        "deadline": "2026-12-18",
+        "exam_date": "2026-12-18",
+        "minutes_per_day": 90,
+        "timezone": "Asia/Shanghai",
+        "priorities": [
+          {
+            "value": "建立每日学习计划并安排考试时间",
+            "source": "inferred_by_model"
+          },
+          {
+            "value": "优化学习内容以提高效率",
+            "source": "inferred_by_model"
+          },
+          {
+            "value": "加强复习与巩固",
+            "source": "inferred_by_model"
+          }
+        ]
+      },
+      {
+        "goal": {
+          "value": "Task due December 17; exam December 18; 1 hour 15 minutes each day; UTC+08:00",
+          "source": "explicit"
+        },
+        "start": null,
+        "deadline": "2026-12-17",
+        "exam_date": "2026-12-18",
+        "minutes_per_day": 75,
+        "timezone": "UTC+08:00",
+        "priorities": [
+          {
+            "value": "Establish a consistent study schedule to maximize time efficiency",
+            "source": "inferred_by_model"
+          },
+          {
+            "value": "Create a study plan that aligns with the exam and task deadlines",
+            "source": "inferred_by_model"
+          },
+          {
+            "value": "Use time management techniques to optimize study sessions",
+            "source": "inferred_by_model"
+          }
+        ]
+      },
+      {
+        "goal": {
+          "value": "12月18日前完成，明天开始，每天30分钟",
+          "source": "explicit"
+        },
+        "start": "2026-12-11",
+        "deadline": "2026-12-18",
+        "exam_date": null,
+        "minutes_per_day": 30,
+        "timezone": "UTC",
+        "priorities": [
+          {
+            "value": "建立每日学习计划",
+            "source": "inferred_by_model"
+          },
+          {
+            "value": "提高学习效率",
+            "source": "inferred_by_model"
+          },
+          {
+            "value": "保持学习动力",
+            "source": "inferred_by_model"
+          }
+        ]
+      }
+    ],
+    "missing_deadline_retained": true,
+    "run_id": "c1fedc5f08404f3b90cc72b3bce90933",
+    "draft_process_exit": -9,
+    "approval_process_exit": -9,
+    "provider_retrieval_steps": 1,
+    "model_tool_requests": 1,
+    "trace_tokens": {
+      "input": 709,
+      "output": 401,
+      "embedding": 519
+    },
+    "saved_tasks": 7,
+    "draft_mode": "llm",
+    "events": [
+      {
+        "status": "queued",
+        "at": "2026-12-10T06:52:47.543649+00:00"
+      },
+      {
+        "status": "running",
+        "at": "2026-12-10T06:52:47.545197+00:00",
+        "attempt_id": "4d29be33a01d4028b04e6796f8e4ade4"
+      },
+      {
+        "status": "resuming",
+        "at": "2026-12-10T06:52:50.326260+00:00",
+        "attempt_id": "9b67808868004a4591a3c7ad2473ccf9"
+      },
+      {
+        "status": "awaiting_approval",
+        "at": "2026-12-10T06:52:56.337063+00:00",
+        "attempt_id": "9b67808868004a4591a3c7ad2473ccf9",
+        "trace_id": "d60ede6d3e37470daa040382b32fd7bc"
+      },
+      {
+        "status": "deciding",
+        "at": "2026-12-10T06:52:56.349459+00:00",
+        "attempt_id": "e6e211453564427aa846273874afc86f"
+      },
+      {
+        "status": "resuming_decision",
+        "at": "2026-12-10T06:52:58.036172+00:00",
+        "attempt_id": "9b9502a8080d4a2d8e24f6f259504232"
+      },
+      {
+        "status": "approved",
+        "at": "2026-12-10T06:52:58.040902+00:00",
+        "trace_id": "243896b227164a4880dec0635474443b"
+      }
+    ],
+    "idempotent_replays": [
+      "draft",
+      "approval"
+    ],
+    "erased_run_returns_404": true
+  },
+  "real_model_browser_sample": {
+    "rag": {
+      "mode": "llm",
+      "engine": "nomic-embed-text-v1.5",
+      "answer": "Mangrove forests protect coastlines by stabilizing sediment and absorbing wave energy. [1]",
+      "source": "Field notes.txt",
+      "tokens": {
+        "input": 124,
+        "output": 46,
+        "embedding": 548
+      }
+    },
+    "plan_mode": "llm",
+    "plan_task_count": 7,
+    "agent_tool_calls": [
+      "retrieve_documents"
+    ],
+    "anonymous_benchmark": {
+      "mode": false,
+      "cases": 30,
+      "strategies": [
+        "tfidf",
+        "dense",
+        "hybrid",
+        "hybrid_rerank"
+      ]
+    }
+  }
+}

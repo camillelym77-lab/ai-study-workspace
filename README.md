@@ -6,8 +6,8 @@ A course workspace for grounding answers in your own documents, turning a deadli
 
 - **Knowledge base** — separate course workspaces for TXT, PDF, Word, PowerPoint, and images. Scanned PDF pages and images use Tesseract OCR. Indexed passages keep their document and page, slide, or section location, and originals are available to their owner.
 - **Ask workspace** — compare V1 TF-IDF, dense retrieval, and hybrid retrieval with reranking. Responses keep their citations linked to the original passage. Follow-up questions can use recent context.
-- **Learning agent** — a LangGraph workflow reads profile, progress, and course evidence, optionally prepares a practice question, then checks dates and time limits. Users can edit, approve, or reject proposed plans. Approving a replan replaces the listed unfinished tasks in the preceding plan. Completed work stays in the progress history.
-- **Practice and memory** — grounded quizzes, mistake review, observed accuracy, spaced review dates, and persistent learning preferences.
+- **Learning agent** — confirm dates, time zones and daily budgets from Chinese or English goals. Review editable priorities, generate a constrained plan, and approve or reject the draft. An interrupted run can resume its saved LangGraph state from the course. Approved replans replace the listed unfinished tasks while preserving completed work.
+- **Practice and memory** — grounded quizzes, mistake review, observed accuracy, spaced review dates, and persistent learning preferences. Course owners can remove conversation turns and choose which learning records, planning copies and checkpoints to clear.
 - **Technical showcase** — run the same 30 human-labeled demo questions against four retrieval strategies, or import a custom dataset. Review case-level retrieval and answers, record human grades for correctness, groundedness, and citation accuracy, and see measured latency and configured token-cost estimates. Execution traces show recorded tool calls, results, validation and fallbacks.
 - **Try the demo** — starts a no-registration workspace with four sample sources. Demo accounts and records are isolated, have usage limits, and expire after one day.
 
@@ -26,6 +26,16 @@ Open the web app on port 3001 and choose **Try the demo**. The API listens on po
 
 By default, retrieval runs locally with TF-IDF and corpus-derived latent vectors. Responses show extracted passages and can decline unsupported queries. Set `OPENAI_API_KEY` on the API process to enable provider embeddings, structured LLM answers, and model-assisted tool selection. The provider adapter accepts an OpenAI-compatible endpoint via `STUDY_MODEL_BASE_URL`, with model overrides documented in [.env.example](.env.example). In provider mode, the model receives the relevant passages and query. Provider failures appear as fallback steps in execution traces.
 
+### Screenshot gallery
+
+These images were captured from the running workspace. The anonymous Evaluation Lab and Technical Showcase identify their benchmark sources.
+
+| Learning workspace | Planning and practice | Evaluation |
+| --- | --- | --- |
+| [Overview](docs/screenshots/02-overview.png) | [Agent planning](docs/screenshots/10-planning.png) | [Evaluation Lab](docs/screenshots/07-evaluation.png) |
+| [Knowledge Hub](docs/screenshots/03-knowledge.png) | [Human approval](docs/screenshots/05-approval.png) | [Execution traces](docs/screenshots/08-traces.png) |
+| [RAG answer](docs/screenshots/11-rag-answer.png) · [Citation](docs/screenshots/04-citation.png) | [Practice](docs/screenshots/06-practice.png) · [Memory controls](docs/screenshots/12-memory.png) | [Technical Showcase](docs/screenshots/09-showcase.png) |
+
 ### Evaluate and test
 
 The built-in benchmark uses known relevant **document** labels and includes unanswerable questions. Citation label precision measures document-label agreement. Human grades capture support at the claim level. Custom datasets accept objects with `question`, `documents` (exact filenames, or an empty array for unanswerable questions), and optional `answer_terms`. Cost estimates appear when the model reports usage and a unit price has been configured. In PostgreSQL, provider-backed runs continue on the dedicated worker and can be revisited from the evaluation lab.
@@ -39,6 +49,8 @@ npm --prefix web run test:e2e
 ```
 
 Set `STUDY_TEST_POSTGRES` to a disposable database with pgvector to enable the PostgreSQL integration test. It creates and removes a uniquely named test schema. The GitHub Actions workflow runs the SQLite and PostgreSQL API checks, builds the web app, and exercises the production build in Chromium.
+
+[Milestone A acceptance notes](docs/milestone-a.md) describe bilingual constraint extraction, scoped erasure, PostgreSQL permissions and the real-model process termination tests. For SQLite recovery with the local Qwen/Nomic services on ports 7866 and 7865, run `.venv/bin/python scripts/agent_recovery_probe.py`.
 
 ### Protected cloud Preview
 
