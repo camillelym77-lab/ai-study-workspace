@@ -246,7 +246,7 @@ def test_provider_benchmark_job_is_persisted(client, monkeypatch):
 
 
 def test_index_worker_publishes_chunks_only_after_processing(client, monkeypatch):
-    from study import indexing
+    from study import db, indexing
 
     monkeypatch.setenv("STUDY_ASYNC_INGEST", "1")
     response = client.post("/api/session/signup", json={
@@ -260,9 +260,16 @@ def test_index_worker_publishes_chunks_only_after_processing(client, monkeypatch
     item = response.json()["documents"][0]
     assert item["status"] == "queued"
     assert client.get(path).json()["documents"][0]["passages"] == 0
+    with db.connection() as conn:
+        abandoned = indexing.claim(conn, 100)
+        assert abandoned["document_id"] == item["id"]
     assert indexing.run_one()
     indexed = client.get(path).json()["documents"][0]
     assert indexed["status"] == "indexed" and indexed["passages"] == 1
+    with db.connection() as conn:
+        assert db.one(conn, "SELECT attempts FROM document_index WHERE document_id=?", (item["id"],))["attempts"] == 2
+        indexing.fail(conn, abandoned, ValueError("stale worker result"))
+    assert client.get(path).json()["documents"][0]["status"] == "indexed"
     assert client.delete(path + "/documents/" + item["id"]).status_code == 204
     assert not indexing.run_one()
 

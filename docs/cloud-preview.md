@@ -5,7 +5,7 @@ GitHub 仓库使用 `camillelym77-lab/ai-study-workspace`，所有平台选 `fea
 ## 1. Supabase · studypilot-v2
 
 1. 打开 [Supabase Dashboard](https://supabase.com/dashboard)，选 **New project**，名称填 **studypilot-v2**。选择靠近 API 的新加坡区域。生成项目数据库密码，在密码管理器保存。项目只用于 StudyPilot。
-2. 点 **Connect**。迁移优先选择可达 IPv6 的 **Direct connection**，IPv4 主机选 **Session pooler**。运行时用 **Session pooler**，不要用 transaction pooler 做 LangGraph checkpoint 初始化。连接串加 `sslmode=require`。生产证书验证可用可信 CA 并改用 `verify-full`。
+2. 点 **Connect**。迁移优先选择可达 IPv6 的 **Direct connection**，IPv4 主机选 **Session pooler**。运行时使用 **Session pooler** 的主机和端口，用户名分别填 `studypilot_app.<project-ref>`、`studypilot_worker.<project-ref>`，密码用下方脚本创建的角色密码。LangGraph checkpoint 初始化也需要 session 或 direct 连接。连接串加 `sslmode=require`，生产证书验证可用可信 CA 并改用 `verify-full`。
 3. 浏览并核查下列 SQL。仅在这一个新库执行。数据库账户密码用 psql 的 `\password` 交互设置，避免写入 SQL 编辑器历史、环境文件或仓库。通过本机安全输入提供迁移连接串。
 4. 打开 **Project Settings → Data API / API Keys**（新版界面可能分别展示），记录 Project URL 与 publishable 或 legacy anon key。私有 Storage 服务操作使用 legacy `service_role` JWT，Storage 网关和回归步骤按目前实现使用该格式。
 5. 打开 **Authentication → URL Configuration**。**Site URL** 填已确认的固定受保护 Preview origin。**Redirect URLs** 加入同一 origin 的 `/?auth=confirmed` 完整 URL。勿用 `*.vercel.app`。保持邮件确认；验证邮件要回到 Preview，再用邮箱密码登录。若内建邮件只允许团队邮箱，先用有权收信的团队测试账号，外部测试前按实际需要配置 SMTP。
@@ -21,7 +21,7 @@ GitHub 仓库使用 `camillelym77-lab/ai-study-workspace`，所有平台选 `fea
 
 ### 数据库迁移顺序
 
-迁移账号创建或更新 schema 和 checkpoint 表。应用和 worker 分别使用 `studypilot_app`、`studypilot_worker`，均不得是对象所有者、superuser 或 `BYPASSRLS`。Supabase 安装的 pgvector 可能位于 `extensions`，连接须能查找 `public, extensions`。本仓库的 `vector` 不绑定固定长度，服务启动时要求配置 `STUDY_EMBEDDING_DIMENSIONS=768`，每次入库和查询都校验模型输出，SQL 距离计算只使用同维度向量。更换模型要重建向量。
+迁移账号创建或更新 schema 和 checkpoint 表。应用和 worker 分别使用 `studypilot_app`、`studypilot_worker`，均不得是对象所有者、superuser 或 `BYPASSRLS`。本机准备 `psql` 和 Python 3.12，给独立虚拟环境安装 `backend/requirements.txt`。Supabase 安装的 pgvector 可能位于 `extensions`，连接须能查找 `public, extensions`。本仓库的 `vector` 不绑定固定长度，服务启动时要求配置 `STUDY_EMBEDDING_DIMENSIONS=768`，每次入库和查询都校验模型输出，SQL 距离计算只使用同维度向量。更换模型要重建向量。
 
 ```bash
 # 在仓库根目录。通过安全输入在当前终端绑定迁移连接串。
@@ -71,13 +71,13 @@ psql "$STUDY_MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f deploy/supabase/0002_
 
 **两服务都配。** 运行开关、模型标识和 768 维、池大小、bucket 在 Blueprint 有默认值。按上两节给环境提供 `DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`OPENAI_API_KEY`、`STUDY_MODEL_BASE_URL`、`STUDY_EMBEDDING_BASE_URL`、`STUDY_EMBEDDING_API_KEY`。从 GitHub 复制实际完整 commit 到 `STUDY_RELEASE_SHA`。不要把迁移服务账号的 URL 放给任何运行服务。API 独有 `SUPABASE_ANON_KEY`、`STUDY_WEB_ORIGINS`、`STUDY_AUTH_REDIRECT_URL`、`STUDY_PREVIEW_PROXY_KEY`。后三者中，前两个为真实的固定 Preview origin 与确认跳转 URL，最后一个用独立随机值作为 Vercel 到 Render 的私有密钥。固定 Preview alias 确认前可以完成资产和后端准备，启用受保护 Preview 时正向填写两个 origin 设置。
 
-**PG 池和重启。** 每个进程一个 4 连接上限的应用池，LangGraph saver 另外打开短连接。使用 Supabase 的 session 模式，检查 Dashboard 连接数与 API 峰值。worker 中断后，索引任务的 lease 最长 5 分钟，评测任务 45 分钟；租约到期可被另一进程领取。检查旧 worker 已终止、恢复后的 lease 变更和最终只见一份结果。受保护的 Preview 下，直接访问 Render 数据 API 无共享密钥应得到 403。
+**PG 池和重启。** 每个进程一个 4 连接上限的应用池，LangGraph saver 另外打开短连接。使用 Supabase 的 session 模式，检查 Dashboard 连接数与 API 峰值。worker 分开消费索引队列与评测队列，长评测期间仍可处理上传。worker 中断后，索引租约最长 5 分钟，评测租约最长 45 分钟；租约到期可被另一进程领取。检查旧 worker 已终止、恢复后的租约变更和最终只见一份结果。受保护的 Preview 下，直接访问 Render 数据 API 无共享密钥应得到 403。
 
 ## 4. Vercel · studypilot-web
 
 1. 打开 [Vercel Dashboard](https://vercel.com/dashboard)，点击 **Add New → Project → Import Git Repository**。只向 Vercel GitHub App 授权此仓库。
 2. 项目命名 **studypilot-web**，Framework 选 **Next.js**，Root Directory 选 **web**。Install `npm ci`，Build `npm run build`。托管模式无 Start Command 和 Dockerfile；本机等价命令是 `npm run start`。检查 Node.js 22 或平台支持的更新版本。
-3. **Settings → Deployment Protection** 为 Preview 启用 Vercel Authentication。用固定 Preview alias 或实际锁定的 HTTPS origin，记入 Supabase 与 Render 配置。首个 Import 如必须点击 Deploy，先确认保护已启用，或先使用带团队访问控制的项目；仅发布受保护的 Preview，勿 Promote 到 Production。
+3. **Settings → Deployment Protection** 为 Preview 启用 Vercel Authentication。用固定 Preview alias 或实际锁定的 HTTPS origin，记入 Supabase 与 Render 配置。Git Import 可能触发默认分支的首次 Production 构建。若导入页无法选择 Preview 且无法先启用保护，先创建空项目并打开保护，再关联源码或从 V2 checkout 手动上传 Preview。不要将 V2 分支设为 Production Branch，也不要 Promote 到 Production。
 4. **Settings → Environment Variables** 的 Preview 范围添加 `STUDY_API_ORIGIN`（Render HTTPS origin，无路径，不是密钥）与 `STUDY_PREVIEW_PROXY_KEY`（敏感，仅服务器，与 Render API 同值）。Next.js 代理会覆盖而非接受浏览器传入的同名密钥头。勿添加 `NEXT_PUBLIC_` 前缀。接着在 **Deployments** 选 V2 commit 创建 Preview，核对源码 SHA。
 5. 验证未登录无法打开 Preview、团队成员可打开；加载 `/showcase` 和匿名演示。Next 网关上的 `/api/ready` 应成功，浏览器 DevTools 不应看到共享密钥；直接请求 Render 数据接口是 403。重点检查登录 cookie、文件上传与 Vercel 请求大小/时长限制。当前本地 API 单文件上限 12 MiB，平台可能有更低限制，先用低于 4 MiB 的样例验收，超限行为要在 Preview 实测。
 

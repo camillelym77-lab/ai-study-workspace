@@ -1,0 +1,2571 @@
+{
+  "scope": "Local llama.cpp b13083, Qwen3 0.6B and Nomic 768-dimension models. Synthetic authored demo corpus. Context limit 1, temperature 0. No paid inference.",
+  "original_report": "docs/local-provider-evaluation.json",
+  "before_code": "f92d174",
+  "after_code": "fb673aa66ece003d8f7440f1932e52505e1cc79a",
+  "before": [
+    {
+      "strategy": "tfidf",
+      "question": "Quote the source sentence that explains what hybrid search combines.",
+      "expected": "Retrieval & Grounding.txt",
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.3762
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.0992
+        }
+      ],
+      "mode": "extractive",
+      "cited": [
+        "Retrieval & Grounding.txt",
+        "Language Models.txt"
+      ],
+      "answer": "Hybrid search combines keyword matching with vector similarity. [1]\n\nPrompt engineering combines an instruction, relevant context, constraints and an output format. [2]",
+      "steps": [
+        {
+          "name": "Document retrieval",
+          "ms": 8.64,
+          "status": "completed",
+          "input": {
+            "strategy": "tfidf",
+            "query_characters": 68,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 9,
+            "sources_count": 2
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 68,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Evidence extraction",
+          "ms": 0.1,
+          "status": "extractive",
+          "input": null,
+          "output": {
+            "citations": 2
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "tfidf",
+      "question": "What does a human approval checkpoint do?",
+      "expected": "Agents & Learning.txt",
+      "top_passages": [
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.3796
+        }
+      ],
+      "mode": "extractive",
+      "cited": [
+        "Agents & Learning.txt"
+      ],
+      "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+      "steps": [
+        {
+          "name": "Document retrieval",
+          "ms": 1.45,
+          "status": "completed",
+          "input": {
+            "strategy": "tfidf",
+            "query_characters": 41,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 9,
+            "sources_count": 1
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 41,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Evidence extraction",
+          "ms": 0.05,
+          "status": "extractive",
+          "input": null,
+          "output": {
+            "citations": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "tfidf",
+      "question": "Who won the 2006 FIFA World Cup?",
+      "expected": null,
+      "top_passages": [],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Document retrieval",
+          "ms": 1.13,
+          "status": "completed",
+          "input": {
+            "strategy": "tfidf",
+            "query_characters": 32,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 9,
+            "sources_count": 0
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 32,
+            "used_history": false
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "tfidf",
+      "question": "Quote the result that proves hybrid search guarantees perfect recall.",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.2429
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.0977
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.0778
+        }
+      ],
+      "mode": "extractive",
+      "cited": [
+        "Retrieval & Grounding.txt",
+        "AI Evaluation.txt",
+        "Agents & Learning.txt"
+      ],
+      "answer": "Hybrid search combines keyword matching with vector similarity. [1]\n\nRecall at K measures what fraction of the known relevant passages appears in the first K retrieved results. [2]\n\nTool calling lets the application execute a function with validated arguments and return the actual result. [3]",
+      "steps": [
+        {
+          "name": "Document retrieval",
+          "ms": 1.21,
+          "status": "completed",
+          "input": {
+            "strategy": "tfidf",
+            "query_characters": 69,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 9,
+            "sources_count": 3
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 69,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Evidence extraction",
+          "ms": 0.15,
+          "status": "extractive",
+          "input": null,
+          "output": {
+            "citations": 3
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "dense",
+      "question": "Quote the source sentence that explains what hybrid search combines.",
+      "expected": "Retrieval & Grounding.txt",
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.7806
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.5625
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.5618
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.5143
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 40.65,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 43.54,
+          "status": "completed",
+          "input": {
+            "strategy": "dense",
+            "query_characters": 68,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 68,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 1399.71,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 53,
+            "total_tokens": 296,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 1399.91,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "dense",
+      "question": "What does a human approval checkpoint do?",
+      "expected": "Agents & Learning.txt",
+      "top_passages": [
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.6742
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.5005
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.4863
+        },
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.477
+        }
+      ],
+      "mode": "llm",
+      "cited": [
+        "Agents & Learning.txt"
+      ],
+      "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 45.46,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 49.42,
+          "status": "completed",
+          "input": {
+            "strategy": "dense",
+            "query_characters": 41,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 41,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 802.39,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 53,
+            "total_tokens": 296,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Groundedness verification",
+          "ms": 0.15,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "method": "verbatim_excerpt"
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 802.79,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "citations_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "dense",
+      "question": "Who won the 2006 FIFA World Cup?",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.3536
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.3427
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.3395
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.3247
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 41.26,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 44.42,
+          "status": "completed",
+          "input": {
+            "strategy": "dense",
+            "query_characters": 32,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 32,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Required evidence check",
+          "ms": 0.03,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "dense",
+      "question": "Quote the result that proves hybrid search guarantees perfect recall.",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.7296
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.6349
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.5515
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.5265
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 41.62,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 44.42,
+          "status": "completed",
+          "input": {
+            "strategy": "dense",
+            "query_characters": 69,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 69,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 1069.05,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 69,
+            "total_tokens": 312,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 1069.14,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "question": "Quote the source sentence that explains what hybrid search combines.",
+      "expected": "Retrieval & Grounding.txt",
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 1.0
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.9761
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.4919
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.4766
+        }
+      ],
+      "mode": "llm",
+      "cited": [
+        "Retrieval & Grounding.txt"
+      ],
+      "answer": "The source sentence that explains what hybrid search combines is: 'Hybrid search combines keyword matching with vector similarity.' [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 41.16,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 44.81,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid",
+            "query_characters": 68,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 68,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 795.17,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 49,
+            "total_tokens": 292,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 170.29,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 223,
+            "output_tokens": 13,
+            "total_tokens": 236,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Groundedness verification",
+          "ms": 170.57,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "method": "model_review"
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 965.95,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "citations_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "question": "What does a human approval checkpoint do?",
+      "expected": "Agents & Learning.txt",
+      "top_passages": [
+        {
+          "source": "Agents & Learning.txt",
+          "score": 1.0
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.4919
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.4841
+        },
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.4766
+        }
+      ],
+      "mode": "llm",
+      "cited": [
+        "Agents & Learning.txt"
+      ],
+      "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 42.15,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 45.85,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid",
+            "query_characters": 41,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 41,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 698.76,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 53,
+            "total_tokens": 296,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Groundedness verification",
+          "ms": 0.06,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "method": "verbatim_excerpt"
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 699.04,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "citations_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "question": "Who won the 2006 FIFA World Cup?",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.5
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.4919
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.4841
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.4766
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 38.98,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 42.85,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid",
+            "query_characters": 32,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 32,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Required evidence check",
+          "ms": 0.03,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "question": "Quote the result that proves hybrid search guarantees perfect recall.",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 1.0
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.9839
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.9607
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.4841
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 49.2,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 52.97,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid",
+            "query_characters": 69,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 69,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 1009.81,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 69,
+            "total_tokens": 312,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 1009.88,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "question": "Quote the source sentence that explains what hybrid search combines.",
+      "expected": "Retrieval & Grounding.txt",
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.8127
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.6318
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.3264
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.2859
+        }
+      ],
+      "mode": "llm",
+      "cited": [
+        "Retrieval & Grounding.txt"
+      ],
+      "answer": "The source sentence that explains what hybrid search combines is: 'Hybrid search combines keyword matching with vector similarity.' [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 34.12,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Hybrid retrieval & reranking",
+          "ms": 37.18,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid_rerank",
+            "query_characters": 68,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 68,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 653.31,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 49,
+            "total_tokens": 292,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 163.78,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 223,
+            "output_tokens": 13,
+            "total_tokens": 236,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Groundedness verification",
+          "ms": 163.88,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "method": "model_review"
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 817.35,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "citations_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "question": "What does a human approval checkpoint do?",
+      "expected": "Agents & Learning.txt",
+      "top_passages": [
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.9069
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.2952
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.2905
+        },
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.2859
+        }
+      ],
+      "mode": "llm",
+      "cited": [
+        "Agents & Learning.txt"
+      ],
+      "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 45.6,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Hybrid retrieval & reranking",
+          "ms": 48.85,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid_rerank",
+            "query_characters": 41,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 41,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 610.49,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 53,
+            "total_tokens": 296,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Groundedness verification",
+          "ms": 0.03,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "method": "verbatim_excerpt"
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 610.67,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "citations_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "question": "Who won the 2006 FIFA World Cup?",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.3
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.2952
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.2905
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.2859
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 49.1,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Hybrid retrieval & reranking",
+          "ms": 52.28,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid_rerank",
+            "query_characters": 32,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 32,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Required evidence check",
+          "ms": 0.02,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "question": "Quote the result that proves hybrid search guarantees perfect recall.",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.7198
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.6883
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.6436
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.2905
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 49.2,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Hybrid retrieval & reranking",
+          "ms": 51.77,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid_rerank",
+            "query_characters": 69,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 69,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 788.05,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 69,
+            "total_tokens": 312,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 788.13,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "strategy": "tfidf",
+      "question": "Quote the source sentence that explains what hybrid search combines.",
+      "expected": "Retrieval & Grounding.txt",
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.3762
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.0992
+        }
+      ],
+      "mode": "extractive",
+      "cited": [
+        "Retrieval & Grounding.txt"
+      ],
+      "answer": "Hybrid search combines keyword matching with vector similarity. [1]",
+      "steps": [
+        {
+          "name": "Document retrieval",
+          "ms": 7.85,
+          "status": "completed",
+          "input": {
+            "strategy": "tfidf",
+            "query_characters": 68,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 9,
+            "sources_count": 2
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 68,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Verbatim quote",
+          "ms": 0.08,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "sources": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "tfidf",
+      "question": "What does a human approval checkpoint do?",
+      "expected": "Agents & Learning.txt",
+      "top_passages": [
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.3796
+        }
+      ],
+      "mode": "extractive",
+      "cited": [
+        "Agents & Learning.txt"
+      ],
+      "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+      "steps": [
+        {
+          "name": "Document retrieval",
+          "ms": 1.23,
+          "status": "completed",
+          "input": {
+            "strategy": "tfidf",
+            "query_characters": 41,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 9,
+            "sources_count": 1
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 41,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Evidence extraction",
+          "ms": 0.06,
+          "status": "extractive",
+          "input": null,
+          "output": {
+            "citations": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "tfidf",
+      "question": "Who won the 2006 FIFA World Cup?",
+      "expected": null,
+      "top_passages": [],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Document retrieval",
+          "ms": 1.13,
+          "status": "completed",
+          "input": {
+            "strategy": "tfidf",
+            "query_characters": 32,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 9,
+            "sources_count": 0
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 32,
+            "used_history": false
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "tfidf",
+      "question": "Quote the result that proves hybrid search guarantees perfect recall.",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.2429
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.0977
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.0778
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Document retrieval",
+          "ms": 1.22,
+          "status": "completed",
+          "input": {
+            "strategy": "tfidf",
+            "query_characters": 69,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 9,
+            "sources_count": 3
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 69,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Verbatim quote",
+          "ms": 0.11,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "dense",
+      "question": "Quote the source sentence that explains what hybrid search combines.",
+      "expected": "Retrieval & Grounding.txt",
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.7806
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.5625
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.5618
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.5143
+        }
+      ],
+      "mode": "extractive",
+      "cited": [
+        "Retrieval & Grounding.txt"
+      ],
+      "answer": "Hybrid search combines keyword matching with vector similarity. [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 42.98,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 45.8,
+          "status": "completed",
+          "input": {
+            "strategy": "dense",
+            "query_characters": 68,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 68,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Verbatim quote",
+          "ms": 0.14,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "sources": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "dense",
+      "question": "What does a human approval checkpoint do?",
+      "expected": "Agents & Learning.txt",
+      "top_passages": [
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.6742
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.5005
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.4863
+        },
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.477
+        }
+      ],
+      "mode": "llm",
+      "cited": [
+        "Agents & Learning.txt"
+      ],
+      "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 38.82,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 46.04,
+          "status": "completed",
+          "input": {
+            "strategy": "dense",
+            "query_characters": 41,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 41,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Context assembly",
+          "ms": 0.01,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "candidate_count": 4,
+            "sent_count": 1
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 1612.89,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 53,
+            "total_tokens": 296,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Groundedness verification",
+          "ms": 0.15,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "method": "verbatim_excerpt"
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 1613.45,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "citations_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "dense",
+      "question": "Who won the 2006 FIFA World Cup?",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.3536
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.3427
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.3395
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.3247
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 80.76,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 87.23,
+          "status": "completed",
+          "input": {
+            "strategy": "dense",
+            "query_characters": 32,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 32,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Context assembly",
+          "ms": 0.01,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "candidate_count": 4,
+            "sent_count": 1
+          }
+        },
+        {
+          "name": "Required evidence check",
+          "ms": 0.04,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "dense",
+      "question": "Quote the result that proves hybrid search guarantees perfect recall.",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.7296
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.6349
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.5515
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.5265
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 66.22,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 69.45,
+          "status": "completed",
+          "input": {
+            "strategy": "dense",
+            "query_characters": 69,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 69,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Verbatim quote",
+          "ms": 0.14,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "question": "Quote the source sentence that explains what hybrid search combines.",
+      "expected": "Retrieval & Grounding.txt",
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 1.0
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.9761
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.4919
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.4766
+        }
+      ],
+      "mode": "extractive",
+      "cited": [
+        "Retrieval & Grounding.txt"
+      ],
+      "answer": "Hybrid search combines keyword matching with vector similarity. [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 53.26,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 55.87,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid",
+            "query_characters": 68,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 68,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Verbatim quote",
+          "ms": 0.14,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "sources": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "question": "What does a human approval checkpoint do?",
+      "expected": "Agents & Learning.txt",
+      "top_passages": [
+        {
+          "source": "Agents & Learning.txt",
+          "score": 1.0
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.4919
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.4841
+        },
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.4766
+        }
+      ],
+      "mode": "llm",
+      "cited": [
+        "Agents & Learning.txt"
+      ],
+      "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 64.67,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 67.21,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid",
+            "query_characters": 41,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 41,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Context assembly",
+          "ms": 0.01,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "candidate_count": 4,
+            "sent_count": 1
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 954.33,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 53,
+            "total_tokens": 296,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Groundedness verification",
+          "ms": 0.04,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "method": "verbatim_excerpt"
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 954.54,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "citations_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "question": "Who won the 2006 FIFA World Cup?",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.5
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.4919
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.4841
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.4766
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 73.82,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 77.08,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid",
+            "query_characters": 32,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 32,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Context assembly",
+          "ms": 0.01,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "candidate_count": 4,
+            "sent_count": 1
+          }
+        },
+        {
+          "name": "Required evidence check",
+          "ms": 0.03,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "question": "Quote the result that proves hybrid search guarantees perfect recall.",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 1.0
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.9839
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.9607
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.4841
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 49.95,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Document retrieval",
+          "ms": 56.76,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid",
+            "query_characters": 69,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 69,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Verbatim quote",
+          "ms": 0.14,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "question": "Quote the source sentence that explains what hybrid search combines.",
+      "expected": "Retrieval & Grounding.txt",
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.8127
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.6318
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.3264
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.2859
+        }
+      ],
+      "mode": "extractive",
+      "cited": [
+        "Retrieval & Grounding.txt"
+      ],
+      "answer": "Hybrid search combines keyword matching with vector similarity. [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 40.16,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Hybrid retrieval & reranking",
+          "ms": 42.79,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid_rerank",
+            "query_characters": 68,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 68,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Verbatim quote",
+          "ms": 0.13,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "sources": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "question": "What does a human approval checkpoint do?",
+      "expected": "Agents & Learning.txt",
+      "top_passages": [
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.9069
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.2952
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.2905
+        },
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.2859
+        }
+      ],
+      "mode": "llm",
+      "cited": [
+        "Agents & Learning.txt"
+      ],
+      "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 41.15,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Hybrid retrieval & reranking",
+          "ms": 44.23,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid_rerank",
+            "query_characters": 41,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 41,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Context assembly",
+          "ms": 0.01,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "candidate_count": 4,
+            "sent_count": 1
+          }
+        },
+        {
+          "name": "Model call",
+          "ms": 675.5,
+          "status": "completed",
+          "input": {
+            "model": "qwen3-0.6b-q4",
+            "endpoint": "chat/completions"
+          },
+          "output": {
+            "input_tokens": 243,
+            "output_tokens": 53,
+            "total_tokens": 296,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Groundedness verification",
+          "ms": 0.03,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "method": "verbatim_excerpt"
+          }
+        },
+        {
+          "name": "Grounded generation",
+          "ms": 675.69,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "citations_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "question": "Who won the 2006 FIFA World Cup?",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.3
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.2952
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.2905
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.2859
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 47.16,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 10,
+            "output_tokens": null,
+            "total_tokens": 10,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Hybrid retrieval & reranking",
+          "ms": 52.69,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid_rerank",
+            "query_characters": 32,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 32,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Context assembly",
+          "ms": 0.01,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "candidate_count": 4,
+            "sent_count": 1
+          }
+        },
+        {
+          "name": "Required evidence check",
+          "ms": 0.04,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_rerank",
+      "question": "Quote the result that proves hybrid search guarantees perfect recall.",
+      "expected": null,
+      "top_passages": [
+        {
+          "source": "Retrieval & Grounding.txt",
+          "score": 0.7198
+        },
+        {
+          "source": "AI Evaluation.txt",
+          "score": 0.6883
+        },
+        {
+          "source": "Agents & Learning.txt",
+          "score": 0.6436
+        },
+        {
+          "source": "Language Models.txt",
+          "score": 0.2905
+        }
+      ],
+      "mode": "insufficient",
+      "cited": [],
+      "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+      "steps": [
+        {
+          "name": "Model call",
+          "ms": 68.47,
+          "status": "completed",
+          "input": {
+            "model": "nomic-embed-text-v1.5",
+            "endpoint": "embeddings"
+          },
+          "output": {
+            "input_tokens": 13,
+            "output_tokens": null,
+            "total_tokens": 13,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "name": "Hybrid retrieval & reranking",
+          "ms": 71.98,
+          "status": "completed",
+          "input": {
+            "strategy": "hybrid_rerank",
+            "query_characters": 69,
+            "k": 5
+          },
+          "output": {
+            "engine_characters": 21,
+            "sources_count": 4
+          }
+        },
+        {
+          "name": "Query rewrite",
+          "ms": 0.0,
+          "status": "completed",
+          "input": null,
+          "output": {
+            "query_characters": 69,
+            "used_history": false
+          }
+        },
+        {
+          "name": "Verbatim quote",
+          "ms": 0.14,
+          "status": "insufficient",
+          "input": null,
+          "output": null
+        }
+      ]
+    }
+  ]
+}

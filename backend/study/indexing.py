@@ -121,6 +121,16 @@ def run_heartbeat(stop):
         stop.wait(10)
 
 
+def run_benchmarks(stop):
+    while not stop.is_set():
+        try:
+            if benchmark_worker.run_one():
+                continue
+        except Exception:
+            logging.warning("Benchmark queue polling failed")
+        stop.wait(1)
+
+
 def main():
     if os.getenv("STUDY_WORKER_DATABASE_URL"):
         db.DATABASE_URL = os.environ["STUDY_WORKER_DATABASE_URL"]
@@ -128,6 +138,7 @@ def main():
     db.open_pool()
     stop = Event()
     monitor = None
+    evaluator = None
     try:
         db.assert_runtime_role("studypilot_worker")
         db.initialize()
@@ -138,15 +149,17 @@ def main():
         heartbeat()
         monitor = Thread(target=run_heartbeat, args=(stop,), daemon=True)
         monitor.start()
+        evaluator = Thread(target=run_benchmarks, args=(stop,), daemon=True)
+        evaluator.start()
         while True:
-            indexed = run_one()
-            evaluated = benchmark_worker.run_one()
-            if not indexed and not evaluated:
+            if not run_one():
                 time.sleep(1)
     finally:
         stop.set()
         if monitor is not None:
             monitor.join(timeout=10)
+        if evaluator is not None:
+            evaluator.join(timeout=10)
         db.close_pool()
 
 
