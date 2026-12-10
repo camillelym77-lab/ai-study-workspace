@@ -7,7 +7,7 @@
 | Knowledge Hub · PDF / DOCX / PPTX / TXT、图片与扫描 PDF OCR、分块和定位 | 2 | Pytest 覆盖主要格式和图片/扫描 PDF；浏览器验证选文件、上传、原文下载和跳转。真实课程的大批量 OCR、表格版式保真度未做覆盖。 |
 | Knowledge Hub · Embedding、索引状态、重试 | 1、2 | Nomic 768 维写入本地 PostgreSQL/pgvector；索引 worker 写入状态并支持锁和租约；界面有处理状态及重试按钮。云端私有文件端到端传输仍待 Preview。 |
 | RAG · Semantic、Hybrid、Reranking、Citation | 1、2 | 真实 Dense/Nomic、RRF、加权重排与来源引用均实际运行，重排使用加权实现。查看 [前后复现](../evaluation/rag-refusal-regression.json)。 |
-| RAG · Query Rewrite、连续问答 | 4 | 助手持久化课程会话，根据跟进语句触发改写，Provider 异常有回退。没有跨课程共享上下文。多轮主题切换、同一问题的改写保真度及跨语言回归未达到发布验收。 |
+| RAG · Query Rewrite、连续问答 | 1、2、4 | 助手持久化课程会话，生成接收改写后的追问和前文。复测基于局部样例验证代词回指和主题切换。更长对话、改写保真度和跨语言回归仍待验收。 [真模型多轮回归](../evaluation/rag-followup-regression.json) |
 | RAG · 证据拒答 | 1、2、6 | 定向回归中四策略均保留两道资料外问题的正确拒答。逐字引文可复现并引用原段。独立留出集的真模型答复通过，离线实验仍存在错误接受。 |
 | Agent · 真实 Tool Calling、计划与约束 | 1、2 | 本地真实模型发出检索工具调用，督查证据与计划合法性；16 个 Agent 自动化场景覆盖空输入、边界、超时窗、初始未审批、同意/拒绝、修改越界、并发草案失效和恢复。见 [场景测试](../backend/tests/test_release_contract.py)。 |
 | Agent · 审批、Checkpoint、重启、Replanning | 1、2、4 | 真实模型样例在审批前 0 任务、随后 2 任务、重复审批返回 409。自动化在全新 Python 进程恢复待审批断点，过时的二次规划返回 409 并保留已完成任务。当前重排由用户触发；生成途中挂掉、尚未写入可见草案时不会自动报到用户工作区。 |
@@ -32,8 +32,10 @@ Qwen/Nomic 独立留出集包含四道有据题和四道资料外题。Dense、H
 
 30 题真模型开发评测使用最多五个段落，三种模型策略的文档级 Recall@5 为 100%，有据题均作答。资料外题的拒答率为 Dense 6/8、Hybrid 5/8、Hybrid + Reranking 6/8。模型曾给虚构学员生成没有出处的 85 或 95 分。加入引用数值校验后，三策略均拒绝该题，同时均能从新增的样例文档正确回答「1,200 次」。上述全量指标来自数值修复前，修复后验证了这两道定向题。未经支持的非数值断言仍是已知缺陷，报价、成绩、性能等重要声明均需在正式发布前抽检。 [30 题真模型开发报告](../evaluation/real-model-development.json) · [数值定向修复](../evaluation/rag-numeric-regression.json)
 
+多轮真模型回归中，分块追问已召回正确资料，初次回答却误答同一段落中的混合检索。修复将改写后的问题、原追问和上一轮信息传入生成阶段。相同追问正确引用并解释了分块重叠留住上下文，切换到审批主题也返回了正确资料。 [多轮前后结果](../evaluation/rag-followup-regression.json)
+
 ## 上线证据边界
 
-本地记录 PostgreSQL/pgvector 在内的 41 项后端测试、3 项浏览器回归，以及运行镜像内的非 root 启动和 API/worker readiness 验证。使用本地真实模型与作者样例。私有桶 SQL 在独立 PostgreSQL 的兼容测试表上执行，尚需在新 Supabase 项目验证平台行为。
+本地记录 PostgreSQL/pgvector 在内的 42 项后端测试、3 项浏览器回归，以及运行镜像内的非 root 启动和 API/worker readiness 验证。使用本地真实模型与作者样例。私有桶 SQL 在独立 PostgreSQL 的兼容测试表上执行，尚需在新 Supabase 项目验证平台行为。
 
 Git 安全检查覆盖本分支相对 `main` 的待公开提交版本、评测报告及截图 OCR，并验证 `.env`、`.env.production`、`web/.env.local` 受到忽略规则保护。评测文件保留作者样例问答与运行证据，服务端凭据通过独立渠道设置。GitHub 已能从分支读取源码。Vercel 和 Render 的 GitHub App 授权、Supabase 项目、模型 HTTPS 服务及密钥到位后可开始真实 Preview 验收。 [配置清单](cloud-preview.md)

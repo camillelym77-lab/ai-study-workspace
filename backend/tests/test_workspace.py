@@ -355,6 +355,30 @@ def test_provider_numbers_must_appear_in_cited_sources(client, monkeypatch, answ
     assert result["mode"] == expected
 
 
+def test_answer_generation_receives_rewritten_question_and_history(client, monkeypatch):
+    path = open_demo(client)
+    initial = "How does chunking divide a document?"
+    follow_up = "What preserves its context across boundaries?"
+    standalone = "How does chunk overlap preserve document context across boundaries?"
+    assert client.post(path + "/ask", json={"question": initial}).status_code == 200
+    monkeypatch.setattr(ai, "API_KEY", "mock-follow-up-provider")
+    monkeypatch.setattr(ai, "provider_dense", lambda *args: None)
+
+    def chat(system, request, *_):
+        if system.startswith("Rewrite"):
+            assert request["previous_question"] == initial
+            return {"query": standalone}
+        assert request["question"] == standalone
+        assert request["original_follow_up"] == follow_up
+        assert request["previous_question"] == initial
+        return {"supported": True, "answer": "Overlap preserves context [1].", "citations": [1]}
+
+    monkeypatch.setattr(ai, "chat_json", chat)
+    result = client.post(path + "/ask", json={"question": follow_up}).json()["result"]
+    assert result["mode"] == "llm"
+    assert result["citations"][0]["document"] == "Retrieval & Grounding.txt"
+
+
 @pytest.mark.parametrize("strategy", ["tfidf", "dense", "hybrid", "hybrid_rerank"])
 def test_verbatim_request_has_deterministic_citation_and_refusal(client, strategy):
     path = open_demo(client)

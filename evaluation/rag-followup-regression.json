@@ -1,0 +1,54 @@
+{
+  "scope": "Real local Qwen and Nomic, Hybrid + Reranking, three turns in one course, one generation context passage",
+  "before_commit": "7aff7c292c891b4df246c614b88e36fe4c2c056f",
+  "before_follow_up": {
+    "question": "What preserves its context across boundaries?",
+    "mode": "llm",
+    "answer": "The correct answer is: [1] Hybrid search combines keyword matching with vector similarity. A reranker scores the initially retrieved candidates again using both the question and each passage.",
+    "citations": [
+      "Retrieval & Grounding.txt"
+    ],
+    "rewrite": {
+      "query_characters": 36,
+      "used_history": true
+    }
+  },
+  "after": [
+    {
+      "question": "How does chunking divide a document?",
+      "mode": "llm",
+      "answer": "Chunking divides a longer document into smaller passages, allowing for overlap that preserves context. This method helps in organizing information into manageable parts for easier understanding and retrieval. [1]",
+      "citations": [
+        "Retrieval & Grounding.txt"
+      ],
+      "rewrite": {
+        "query_characters": 36,
+        "used_history": false
+      }
+    },
+    {
+      "question": "What preserves its context across boundaries?",
+      "mode": "llm",
+      "answer": "Chunking divides a longer document into smaller passages, allowing for overlap that preserves context across boundaries. [1]",
+      "citations": [
+        "Retrieval & Grounding.txt"
+      ],
+      "rewrite": {
+        "query_characters": 36,
+        "used_history": true
+      }
+    },
+    {
+      "question": "What does a human approval checkpoint do?",
+      "mode": "llm",
+      "answer": "A human approval checkpoint pauses a workflow until the user approves or edits consequential changes, such as saving a study schedule. [1]",
+      "citations": [
+        "Agents & Learning.txt"
+      ],
+      "rewrite": {
+        "query_characters": 41,
+        "used_history": false
+      }
+    }
+  ]
+}
