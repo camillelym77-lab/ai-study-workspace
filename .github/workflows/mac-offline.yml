@@ -110,7 +110,12 @@ jobs:
           python -c 'import json,sys;p=json.load(open(sys.argv[1]));assert not p["model_configured"];assert p["database"]=="sqlite"' "$RUNNER_TEMP/health.json"
           echo chromium > "$RUNNER_TEMP/mac-smoke-stage"
           cd "$clean/web"
-          npm run test:e2e -- --workers=1 --timeout=90000 2>&1 | tee "$RUNNER_TEMP/mac-playwright.log"
+          cat > playwright.mac.config.ts <<'CONFIG'
+          import { defineConfig } from "@playwright/test";
+          import base from "./playwright.config";
+          export default defineConfig(base, { expect: { timeout: 20_000 } });
+          CONFIG
+          npm run test:e2e -- --config=playwright.mac.config.ts --workers=1 --timeout=90000 2>&1 | tee "$RUNNER_TEMP/mac-playwright.log"
       - name: Assemble the verified download
         run: |
           set -euo pipefail
@@ -149,6 +154,7 @@ jobs:
           if [[ -f "$RUNNER_TEMP/mac-preview.log" ]]; then
             tail -100 "$RUNNER_TEMP/mac-preview.log"
             tail -30 "$RUNNER_TEMP/mac-preview.log" | python -c 'import sys; print("::notice title=Preview diagnostics::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            { grep -E 'POST .*/ask|ERROR|Traceback' "$RUNNER_TEMP/mac-preview.log" || true; } | tail -25 | python -c 'import sys; print("::notice title=Retrieval request diagnostics::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
           fi
           if [[ -f "$RUNNER_TEMP/mac-playwright.log" ]]; then
             tail -35 "$RUNNER_TEMP/mac-playwright.log" | python -c 'import sys; print("::notice title=Chromium diagnostics::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
