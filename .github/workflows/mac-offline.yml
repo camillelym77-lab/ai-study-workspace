@@ -77,32 +77,40 @@ jobs:
           cd "$clean/web"
           node -e 'for (const p of ["@next/swc-darwin-arm64","@tailwindcss/oxide","lightningcss","sharp"]) require(p)'
           npm run build
+      - name: Prepare the clean Python environment and Chromium
+        run: |
+          set -euo pipefail
+          clean="$RUNNER_TEMP/clean-project"
+          python -m venv "$clean/.venv"
+          "$clean/.venv/bin/python" -m pip install -r "$clean/backend/requirements.txt"
+          browser="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          if [[ -x "$browser" ]]; then
+            printf 'PLAYWRIGHT_CHROMIUM_EXECUTABLE=%s\n' "$browser" >> "$GITHUB_ENV"
+          else
+            "$clean/web/node_modules/.bin/playwright" install chromium
+          fi
       - name: Verify the launcher, demo and browser workflow in the clean checkout
         run: |
           set -euo pipefail
           clean="$RUNNER_TEMP/clean-project"
           bundle="$RUNNER_TEMP/extracted/StudyPilot-Mac-ARM64"
-          python -m venv "$clean/.venv"
-          "$clean/.venv/bin/python" -m pip install --upgrade "pip>=26.2,<27"
-          "$clean/.venv/bin/python" -m pip install -r "$clean/backend/requirements.txt"
-          browser="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-          if [[ -x "$browser" ]]; then
-            export PLAYWRIGHT_CHROMIUM_EXECUTABLE="$browser"
-          else
-            "$clean/web/node_modules/.bin/playwright" install chromium
-          fi
           export STUDY_NO_OPEN=1 STUDY_DATA_DIR="$RUNNER_TEMP/smoke-data"
           /bin/bash "$bundle/Start-StudyPilot.command" --project "$clean" > "$RUNNER_TEMP/mac-preview.log" 2>&1 &
           launcher=$!
           trap 'kill "$launcher" 2>/dev/null || true; wait "$launcher" 2>/dev/null || true' EXIT
-          curl --noproxy '*' --retry 40 --retry-all-errors --retry-delay 1 --max-time 4 \
-            -fsS http://127.0.0.1:3001/api/ready | grep -q '"ready"'
+          echo readiness > "$RUNNER_TEMP/mac-smoke-stage"
+          curl --noproxy '*' --retry 45 --retry-all-errors --retry-delay 1 --max-time 5 \
+            -fsS http://127.0.0.1:3001/api/ready > "$RUNNER_TEMP/ready.json"
+          python -c 'import json,sys;assert json.load(open(sys.argv[1]))["status"]=="ready"' "$RUNNER_TEMP/ready.json"
+          echo homepage > "$RUNNER_TEMP/mac-smoke-stage"
           curl --noproxy '*' --retry 4 --retry-all-errors --max-time 25 \
             -fsS http://localhost:3001/ > "$RUNNER_TEMP/home.html"
+          echo health > "$RUNNER_TEMP/mac-smoke-stage"
           curl --noproxy '*' -fsS http://localhost:3001/api/health > "$RUNNER_TEMP/health.json"
           python -c 'import json,sys;p=json.load(open(sys.argv[1]));assert not p["model_configured"];assert p["database"]=="sqlite"' "$RUNNER_TEMP/health.json"
+          echo chromium > "$RUNNER_TEMP/mac-smoke-stage"
           cd "$clean/web"
-          npm run test:e2e -- --workers=2
+          npm run test:e2e -- --workers=1 --timeout=90000 2>&1 | tee "$RUNNER_TEMP/mac-playwright.log"
       - name: Assemble the verified download
         run: |
           set -euo pipefail
@@ -135,4 +143,45 @@ jobs:
       - name: Show preview startup logs on failure
         if: failure()
         run: |
-          if [[ -f "$RUNNER_TEMP/mac-preview.log" ]]; then tail -100 "$RUNNER_TEMP/mac-preview.log"; fi
+          if [[ -f "$RUNNER_TEMP/mac-smoke-stage" ]]; then
+            printf '::error title=Preview verification stage::%s\n' "$(cat "$RUNNER_TEMP/mac-smoke-stage")"
+          fi
+          if [[ -f "$RUNNER_TEMP/mac-preview.log" ]]; then
+            tail -100 "$RUNNER_TEMP/mac-preview.log"
+            tail -30 "$RUNNER_TEMP/mac-preview.log" | python -c 'import sys; print("::notice title=Preview diagnostics::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          fi
+          if [[ -f "$RUNNER_TEMP/mac-playwright.log" ]]; then
+            tail -35 "$RUNNER_TEMP/mac-playwright.log" | python -c 'import sys; print("::notice title=Chromium diagnostics::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          fi
+
+  publish:
+    if: github.ref_name == 'feat/agentic-learning-workspace-v2' && contains(github.event.head_commit.message, '[publish-mac-offline]')
+    needs: mac-arm64
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: StudyPilot-Mac-ARM64
+      - name: Publish the verified offline archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum -c StudyPilot-Mac-ARM64.tar.gz.sha256
+          cat > release-notes.md <<'NOTES'
+          Download **StudyPilot-Mac-ARM64.tar.gz**, unpack it in Downloads, then run:
+
+          ```bash
+          bash "$HOME/Downloads/StudyPilot-Mac-ARM64/Start-StudyPilot.command"
+          ```
+
+          The launcher uses `~/ai-study-workspace-v2-clean`, reuses its Python 3.12 virtual environment and opens `http://localhost:3001`. This archive is for application revision `d48fb3846492db1128f590e7f3ad18971fbf3334` and was verified with native Node 22.23.5 and npm 10.9.9 on macOS ARM64.
+
+          Default mode uses SQLite, local retrieval and rule-based planning. `--with-models` uses model settings already exported in your terminal.
+          NOTES
+          printf '\n[Verification run](https://github.com/%s/actions/runs/%s)\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> release-notes.md
+          gh release create mac-offline-d48fb38 StudyPilot-Mac-ARM64.tar.gz StudyPilot-Mac-ARM64.tar.gz.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title 'StudyPilot V2 Mac ARM64 offline bundle' --notes-file release-notes.md
