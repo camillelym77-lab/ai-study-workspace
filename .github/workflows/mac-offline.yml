@@ -1,0 +1,138 @@
+name: StudyPilot Mac ARM64 offline bundle
+
+on:
+  push:
+    branches:
+      - feat/agentic-learning-workspace-v2
+    paths:
+      - ".github/workflows/mac-offline.yml"
+      - "scripts/mac-offline/**"
+
+permissions:
+  contents: read
+
+env:
+  APP_REVISION: d48fb3846492db1128f590e7f3ad18971fbf3334
+  NODE_VERSION: "22.23.5"
+  NPM_VERSION: "10.9.9"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  mac-arm64:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.5"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+      - name: Verify platform and warm a separate public npm cache
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          test "$(node -p 'process.platform + "/" + process.arch')" = darwin/arm64
+          test "$(node -v)" = "v$NODE_VERSION"
+          npm install --global "npm@$NPM_VERSION" --no-audit --no-fund
+          test "$(npm -v)" = "$NPM_VERSION"
+          seed="$RUNNER_TEMP/seed"
+          bundle="$RUNNER_TEMP/StudyPilot-Mac-ARM64"
+          mkdir -p "$seed" "$bundle/npm-cache"
+          git archive "$APP_REVISION" | tar -xf - -C "$seed"
+          cp scripts/mac-offline/Start-StudyPilot.command scripts/mac-offline/README.txt "$bundle/"
+          touch "$bundle/npm-user.conf" "$bundle/npm-global.conf"
+          shasum -a 256 "$seed/web/package-lock.json" | awk '{ print $1 }' > "$bundle/package-lock.sha256"
+          cd "$seed/web"
+          npm ci --cache "$bundle/npm-cache" --registry=https://registry.npmjs.org/ \
+            --userconfig "$bundle/npm-user.conf" --globalconfig "$bundle/npm-global.conf" \
+            --include=dev --include=optional --no-audit --no-fund
+          npm cache verify --cache "$bundle/npm-cache"
+          test -s node_modules/@next/swc-darwin-arm64/next-swc.darwin-arm64.node
+          test -d node_modules/@tailwindcss/oxide-darwin-arm64
+          test -d node_modules/lightningcss-darwin-arm64
+          test -d node_modules/@img/sharp-darwin-arm64
+          env COPYFILE_DISABLE=1 tar -czf "$RUNNER_TEMP/candidate.tar.gz" -C "$RUNNER_TEMP" StudyPilot-Mac-ARM64
+      - name: Extract the bundle and install in a clean checkout without network access
+        run: |
+          set -euo pipefail
+          clean="$RUNNER_TEMP/clean-project"
+          extracted="$RUNNER_TEMP/extracted"
+          mkdir -p "$clean" "$extracted"
+          git archive "$APP_REVISION" | tar -xf - -C "$clean"
+          tar -xzf "$RUNNER_TEMP/candidate.tar.gz" -C "$extracted"
+          bundle="$extracted/StudyPilot-Mac-ARM64"
+          test ! -e "$clean/web/node_modules"
+          cat > "$RUNNER_TEMP/no-network.sb" <<'POLICY'
+          (version 1)
+          (allow default)
+          (deny network*)
+          POLICY
+          /usr/bin/sandbox-exec -f "$RUNNER_TEMP/no-network.sb" /bin/bash \
+            "$bundle/Start-StudyPilot.command" --project "$clean" --install-only
+          cd "$clean/web"
+          node -e 'for (const p of ["@next/swc-darwin-arm64","@tailwindcss/oxide","lightningcss","sharp"]) require(p)'
+          npm run build
+      - name: Verify the launcher, demo and browser workflow in the clean checkout
+        run: |
+          set -euo pipefail
+          clean="$RUNNER_TEMP/clean-project"
+          bundle="$RUNNER_TEMP/extracted/StudyPilot-Mac-ARM64"
+          python -m venv "$clean/.venv"
+          "$clean/.venv/bin/python" -m pip install --upgrade "pip>=26.2,<27"
+          "$clean/.venv/bin/python" -m pip install -r "$clean/backend/requirements.txt"
+          browser="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          if [[ -x "$browser" ]]; then
+            export PLAYWRIGHT_CHROMIUM_EXECUTABLE="$browser"
+          else
+            "$clean/web/node_modules/.bin/playwright" install chromium
+          fi
+          export STUDY_NO_OPEN=1 STUDY_DATA_DIR="$RUNNER_TEMP/smoke-data"
+          /bin/bash "$bundle/Start-StudyPilot.command" --project "$clean" > "$RUNNER_TEMP/mac-preview.log" 2>&1 &
+          launcher=$!
+          trap 'kill "$launcher" 2>/dev/null || true; wait "$launcher" 2>/dev/null || true' EXIT
+          curl --noproxy '*' --retry 40 --retry-all-errors --retry-delay 1 --max-time 4 \
+            -fsS http://127.0.0.1:3001/api/ready | grep -q '"ready"'
+          curl --noproxy '*' --retry 4 --retry-all-errors --max-time 25 \
+            -fsS http://localhost:3001/ > "$RUNNER_TEMP/home.html"
+          curl --noproxy '*' -fsS http://localhost:3001/api/health > "$RUNNER_TEMP/health.json"
+          python -c 'import json,sys;p=json.load(open(sys.argv[1]));assert not p["model_configured"];assert p["database"]=="sqlite"' "$RUNNER_TEMP/health.json"
+          cd "$clean/web"
+          npm run test:e2e -- --workers=2
+      - name: Assemble the verified download
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/StudyPilot-Mac-ARM64"
+          mkdir -p "$RUNNER_TEMP/deliverables"
+          {
+            printf 'Application commit: %s\n' "$APP_REVISION"
+            printf 'Lock SHA-256: %s\n' "$(cat "$bundle/package-lock.sha256")"
+            printf 'Operating system and architecture: %s / %s\n' "$(sw_vers -productVersion)" "$(uname -m)"
+            printf 'Node: %s\nNpm: %s\n' "$(node -v)" "$(npm -v)"
+            printf 'Clean checkout: npm ci --offline passed with macOS sandbox network denial.\n'
+            printf 'Native modules, production build, launcher readiness, and Playwright suite passed.\n'
+            printf 'Default mode validated: SQLite and local retrieval.\n'
+            printf 'Workflow: https://github.com/%s/actions/runs/%s\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+          } > "$bundle/VERIFICATION.txt"
+          env COPYFILE_DISABLE=1 tar -czf "$RUNNER_TEMP/deliverables/StudyPilot-Mac-ARM64.tar.gz" \
+            -C "$RUNNER_TEMP" StudyPilot-Mac-ARM64
+          cd "$RUNNER_TEMP/deliverables"
+          shasum -a 256 StudyPilot-Mac-ARM64.tar.gz > StudyPilot-Mac-ARM64.tar.gz.sha256
+          tar -tzf StudyPilot-Mac-ARM64.tar.gz > "$RUNNER_TEMP/archive-list.txt"
+          grep -q 'StudyPilot-Mac-ARM64/Start-StudyPilot.command' "$RUNNER_TEMP/archive-list.txt"
+          grep -q 'StudyPilot-Mac-ARM64/npm-cache/_cacache/content-v2/' "$RUNNER_TEMP/archive-list.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudyPilot-Mac-ARM64
+          path: ${{ runner.temp }}/deliverables/*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Show preview startup logs on failure
+        if: failure()
+        run: |
+          if [[ -f "$RUNNER_TEMP/mac-preview.log" ]]; then tail -100 "$RUNNER_TEMP/mac-preview.log"; fi
