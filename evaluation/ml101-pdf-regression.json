@@ -1,0 +1,1114 @@
+{
+  "date_utc": "2026-12-14",
+  "baseline_commit": "149f185e2156f4040fa804d776effea5c986170e",
+  "tested_fix_commit": "c0c391ae60cf0429f32d66f2f32640bb9cb8de0d",
+  "fixture": "Synthetic reproduction of the reported query. The original PDF was not supplied.",
+  "question": "What is the prescribed data split in ML-101?",
+  "expected_quotation": "The prescribed data split is 70% training, 15% validation, and 15% test.",
+  "expected_page": "Page 4",
+  "offline_baseline": {
+    "chat_model": null,
+    "embedding_model": null,
+    "strategies": [
+      {
+        "strategy": "tfidf",
+        "engine": "V1 TF-IDF",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 4,
+        "answer_mode": "extractive",
+        "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]\n\nStudyPilot synthetic test material | ML-101 [2]\n\nStudyPilot synthetic test material | ML-101 [3]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          },
+          {
+            "page": "Page 1",
+            "contains_split": false
+          },
+          {
+            "page": "Page 2",
+            "contains_split": false
+          }
+        ],
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "trace_outcomes": [
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 4674.99
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Evidence extraction",
+            "status": "extractive",
+            "ms": 0.1
+          }
+        ]
+      },
+      {
+        "strategy": "dense",
+        "engine": "Local latent vectors",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 4,
+        "answer_mode": "extractive",
+        "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]\n\nStudyPilot synthetic test material | ML-101 [2]\n\nStudyPilot synthetic test material | ML-101 [3]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          },
+          {
+            "page": "Page 3",
+            "contains_split": false
+          },
+          {
+            "page": "Page 1",
+            "contains_split": false
+          }
+        ],
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "trace_outcomes": [
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 198.29
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Evidence extraction",
+            "status": "extractive",
+            "ms": 0.1
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid",
+        "engine": "Local latent vectors",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 4,
+        "answer_mode": "extractive",
+        "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]\n\nStudyPilot synthetic test material | ML-101 [2]\n\nStudyPilot synthetic test material | ML-101 [3]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          },
+          {
+            "page": "Page 1",
+            "contains_split": false
+          },
+          {
+            "page": "Page 3",
+            "contains_split": false
+          }
+        ],
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "trace_outcomes": [
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 10.18
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Evidence extraction",
+            "status": "extractive",
+            "ms": 0.11
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid_rerank",
+        "engine": "Local latent vectors",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 4,
+        "answer_mode": "extractive",
+        "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]\n\nStudyPilot synthetic test material | ML-101 [2]\n\nStudyPilot synthetic test material | ML-101 [3]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          },
+          {
+            "page": "Page 1",
+            "contains_split": false
+          },
+          {
+            "page": "Page 3",
+            "contains_split": false
+          }
+        ],
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "trace_outcomes": [
+          {
+            "name": "Hybrid retrieval & reranking",
+            "status": "completed",
+            "ms": 7.6
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Evidence extraction",
+            "status": "extractive",
+            "ms": 0.09
+          }
+        ]
+      }
+    ]
+  },
+  "offline_fixed": {
+    "chat_model": null,
+    "embedding_model": null,
+    "strategies": [
+      {
+        "strategy": "tfidf",
+        "engine": "V1 TF-IDF",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "extractive",
+        "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          }
+        ],
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "trace_outcomes": [
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 3245.35
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Evidence extraction",
+            "status": "extractive",
+            "ms": 0.05
+          }
+        ]
+      },
+      {
+        "strategy": "dense",
+        "engine": "Local latent vectors",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "extractive",
+        "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          }
+        ],
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "trace_outcomes": [
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 113.24
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Evidence extraction",
+            "status": "extractive",
+            "ms": 0.1
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid",
+        "engine": "Local latent vectors",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "extractive",
+        "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          }
+        ],
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "trace_outcomes": [
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 27.19
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Evidence extraction",
+            "status": "extractive",
+            "ms": 0.08
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid_rerank",
+        "engine": "Local latent vectors",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "extractive",
+        "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          }
+        ],
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "trace_outcomes": [
+          {
+            "name": "Hybrid retrieval & reranking",
+            "status": "completed",
+            "ms": 15.26
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Evidence extraction",
+            "status": "extractive",
+            "ms": 0.13
+          }
+        ]
+      }
+    ]
+  },
+  "real_provider_during_investigation": {
+    "chat_model": "qwen3-0.6b-q4",
+    "embedding_model": "nomic-embed-text-v1.5",
+    "strategies": [
+      {
+        "strategy": "tfidf",
+        "engine": "V1 TF-IDF",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "extractive",
+        "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          }
+        ],
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "trace_outcomes": [
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 4846.07
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Evidence extraction",
+            "status": "extractive",
+            "ms": 0.04
+          }
+        ]
+      },
+      {
+        "strategy": "dense",
+        "engine": "nomic-embed-text-v1.5",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "insufficient",
+        "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+        "citations": [],
+        "tokens": {
+          "input": 339,
+          "output": 62,
+          "embedding": 13
+        },
+        "trace_outcomes": [
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 1004.6
+          },
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 1020.08
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Context assembly",
+            "status": "completed",
+            "ms": 0.24
+          },
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 14585.16
+          },
+          {
+            "name": "Cited numeric evidence check",
+            "status": "insufficient",
+            "ms": 14585.96
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid",
+        "engine": "nomic-embed-text-v1.5",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "insufficient",
+        "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+        "citations": [],
+        "tokens": {
+          "input": 339,
+          "output": 62,
+          "embedding": 13
+        },
+        "trace_outcomes": [
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 143.66
+          },
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 152.67
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Context assembly",
+            "status": "completed",
+            "ms": 0.02
+          },
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 10609.77
+          },
+          {
+            "name": "Cited numeric evidence check",
+            "status": "insufficient",
+            "ms": 10610.07
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid_rerank",
+        "engine": "nomic-embed-text-v1.5",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "insufficient",
+        "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+        "citations": [],
+        "tokens": {
+          "input": 339,
+          "output": 62,
+          "embedding": 13
+        },
+        "trace_outcomes": [
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 337.55
+          },
+          {
+            "name": "Hybrid retrieval & reranking",
+            "status": "completed",
+            "ms": 365.07
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Context assembly",
+            "status": "completed",
+            "ms": 0.02
+          },
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 11590.92
+          },
+          {
+            "name": "Cited numeric evidence check",
+            "status": "insufficient",
+            "ms": 11591.16
+          }
+        ]
+      }
+    ]
+  },
+  "real_local_provider_fixed": {
+    "chat_model": "qwen3-0.6b-q4",
+    "embedding_model": "nomic-embed-text-v1.5",
+    "strategies": [
+      {
+        "strategy": "tfidf",
+        "engine": "V1 TF-IDF",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "extractive",
+        "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          }
+        ],
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "embedding": 0
+        },
+        "trace_outcomes": [
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 1659.93
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Evidence extraction",
+            "status": "extractive",
+            "ms": 0.04
+          }
+        ]
+      },
+      {
+        "strategy": "dense",
+        "engine": "nomic-embed-text-v1.5",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "llm",
+        "answer": "The prescribed data split in ML-101 is 70% training, 15% validation, and 15% test. [1]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          }
+        ],
+        "tokens": {
+          "input": 530,
+          "output": 71,
+          "embedding": 13
+        },
+        "trace_outcomes": [
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 498.25
+          },
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 509.75
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Context assembly",
+            "status": "completed",
+            "ms": 0.16
+          },
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 9719.89
+          },
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 706.64
+          },
+          {
+            "name": "Groundedness verification",
+            "status": "completed",
+            "ms": 706.78
+          },
+          {
+            "name": "Grounded generation",
+            "status": "completed",
+            "ms": 10427.35
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid",
+        "engine": "nomic-embed-text-v1.5",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "llm",
+        "answer": "The prescribed data split in ML-101 is 70% training, 15% validation, and 15% test. [1]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          }
+        ],
+        "tokens": {
+          "input": 530,
+          "output": 71,
+          "embedding": 13
+        },
+        "trace_outcomes": [
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 117.67
+          },
+          {
+            "name": "Document retrieval",
+            "status": "completed",
+            "ms": 132.24
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Context assembly",
+            "status": "completed",
+            "ms": 0.02
+          },
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 10114.35
+          },
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 839.22
+          },
+          {
+            "name": "Groundedness verification",
+            "status": "completed",
+            "ms": 839.33
+          },
+          {
+            "name": "Grounded generation",
+            "status": "completed",
+            "ms": 10954.28
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid_rerank",
+        "engine": "nomic-embed-text-v1.5",
+        "evidence_rank_at_5": 1,
+        "footer_passages_at_5": 0,
+        "answer_mode": "llm",
+        "answer": "The prescribed data split in ML-101 is 70% training, 15% validation, and 15% test. [1]",
+        "citations": [
+          {
+            "page": "Page 4",
+            "contains_split": true
+          }
+        ],
+        "tokens": {
+          "input": 530,
+          "output": 71,
+          "embedding": 13
+        },
+        "trace_outcomes": [
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 81.79
+          },
+          {
+            "name": "Hybrid retrieval & reranking",
+            "status": "completed",
+            "ms": 91.39
+          },
+          {
+            "name": "Query rewrite",
+            "status": "completed",
+            "ms": 0.0
+          },
+          {
+            "name": "Context assembly",
+            "status": "completed",
+            "ms": 0.03
+          },
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 1888.24
+          },
+          {
+            "name": "Model call",
+            "status": "completed",
+            "ms": 395.11
+          },
+          {
+            "name": "Groundedness verification",
+            "status": "completed",
+            "ms": 395.52
+          },
+          {
+            "name": "Grounded generation",
+            "status": "completed",
+            "ms": 2285.65
+          }
+        ]
+      }
+    ]
+  },
+  "real_local_provider_lab": {
+    "questions": 2,
+    "provenance": {
+      "dataset_sha256": "a8e000dc3fef8e69e623468740f62bafacc3d877db2e88788e3ac1f23e12c5b3",
+      "corpus_sha256": "8a0d429da2f37a654f282dfa0e4a610dc3dcb5823f56413ad82c7e964d11b048",
+      "code_commit": null,
+      "generation_model": "qwen3-0.6b-q4",
+      "embedding_model": "nomic-embed-text-v1.5"
+    },
+    "environment": "local_real_provider",
+    "reference_labels": "Author-defined synthetic target and one unrelated question. Term coverage is automatic, not an independent human audit.",
+    "strategies": [
+      {
+        "strategy": "tfidf",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "ndcg_at_5": 1.0,
+          "mode_counts": {
+            "extractive": 1,
+            "insufficient": 1
+          },
+          "citation_label_precision": 1.0,
+          "reference_term_coverage": 1.0,
+          "answerability_accuracy": 1,
+          "refusal_accuracy": 1,
+          "average_ms": 853.27,
+          "p95_ms": 1703.87,
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "embedding": 0
+          },
+          "estimated_cost_usd": null,
+          "mean_estimated_cost_per_case_usd": null
+        },
+        "cases": [
+          {
+            "question": "What is the prescribed data split in ML-101?",
+            "expected": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "retrieved": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "cited": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "answer": "The prescribed data split is 70% training, 15% validation, and 15% test. [1]",
+            "mode": "extractive",
+            "ms": 1703.87,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": 1.0,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 2.67,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      },
+      {
+        "strategy": "dense",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "ndcg_at_5": 1.0,
+          "mode_counts": {
+            "llm": 1,
+            "insufficient": 1
+          },
+          "citation_label_precision": 1.0,
+          "reference_term_coverage": 1.0,
+          "answerability_accuracy": 1,
+          "refusal_accuracy": 1,
+          "average_ms": 2119.09,
+          "p95_ms": 4135.98,
+          "tokens": {
+            "input": 530,
+            "output": 71,
+            "embedding": 23
+          },
+          "estimated_cost_usd": null,
+          "mean_estimated_cost_per_case_usd": null
+        },
+        "cases": [
+          {
+            "question": "What is the prescribed data split in ML-101?",
+            "expected": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "retrieved": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "cited": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "answer": "The prescribed data split in ML-101 is 70% training, 15% validation, and 15% test. [1]",
+            "mode": "llm",
+            "ms": 4135.98,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": 1.0,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 102.21,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "ndcg_at_5": 1.0,
+          "mode_counts": {
+            "llm": 1,
+            "insufficient": 1
+          },
+          "citation_label_precision": 1.0,
+          "reference_term_coverage": 1.0,
+          "answerability_accuracy": 1,
+          "refusal_accuracy": 1,
+          "average_ms": 2082.09,
+          "p95_ms": 3967.77,
+          "tokens": {
+            "input": 530,
+            "output": 71,
+            "embedding": 23
+          },
+          "estimated_cost_usd": null,
+          "mean_estimated_cost_per_case_usd": null
+        },
+        "cases": [
+          {
+            "question": "What is the prescribed data split in ML-101?",
+            "expected": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "retrieved": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "cited": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "answer": "The prescribed data split in ML-101 is 70% training, 15% validation, and 15% test. [1]",
+            "mode": "llm",
+            "ms": 3967.77,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": 1.0,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 196.41,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      },
+      {
+        "strategy": "hybrid_rerank",
+        "metrics": {
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "ndcg_at_5": 1.0,
+          "mode_counts": {
+            "llm": 1,
+            "insufficient": 1
+          },
+          "citation_label_precision": 1.0,
+          "reference_term_coverage": 1.0,
+          "answerability_accuracy": 1,
+          "refusal_accuracy": 1,
+          "average_ms": 5657.23,
+          "p95_ms": 11170.2,
+          "tokens": {
+            "input": 530,
+            "output": 71,
+            "embedding": 23
+          },
+          "estimated_cost_usd": null,
+          "mean_estimated_cost_per_case_usd": null
+        },
+        "cases": [
+          {
+            "question": "What is the prescribed data split in ML-101?",
+            "expected": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "retrieved": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "cited": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "answer": "The prescribed data split in ML-101 is 70% training, 15% validation, and 15% test. [1]",
+            "mode": "llm",
+            "ms": 11170.2,
+            "citation_label_precision": 1.0,
+            "reference_term_coverage": 1.0,
+            "answerability_correct": true
+          },
+          {
+            "question": "Who won the 2006 FIFA World Cup?",
+            "expected": [],
+            "retrieved": [
+              "ML-101 Synthetic Course.pdf"
+            ],
+            "cited": [],
+            "answer": "I couldn’t find enough evidence in this course’s sources to answer that question.",
+            "mode": "insufficient",
+            "ms": 144.25,
+            "citation_label_precision": null,
+            "reference_term_coverage": null,
+            "answerability_correct": true
+          }
+        ]
+      }
+    ]
+  },
+  "real_local_provider_agent": {
+    "chat_model": "qwen3-0.6b-q4",
+    "embedding_model": "nomic-embed-text-v1.5",
+    "embedding_dimensions": 768,
+    "embedded_passages": 4,
+    "reply_mode": "llm",
+    "plan_mode": "llm",
+    "tasks_before_approval": 0,
+    "tasks_after_approval": 2,
+    "duplicate_approval_status": 409,
+    "steps": [
+      {
+        "name": "Resume approval checkpoint",
+        "status": "completed",
+        "ms": 35.62
+      },
+      {
+        "name": "save_tasks",
+        "status": "completed",
+        "ms": 0.13
+      },
+      {
+        "name": "Model call",
+        "status": "completed",
+        "ms": 2167.14
+      },
+      {
+        "name": "Model tool request",
+        "status": "validated",
+        "ms": 0.0
+      },
+      {
+        "name": "Model call",
+        "status": "completed",
+        "ms": 130.45
+      },
+      {
+        "name": "retrieve_documents",
+        "status": "completed",
+        "ms": 140.46
+      },
+      {
+        "name": "Model call",
+        "status": "completed",
+        "ms": 7190.86
+      },
+      {
+        "name": "Model call",
+        "status": "completed",
+        "ms": 83.52
+      },
+      {
+        "name": "Model call",
+        "status": "completed",
+        "ms": 4626.58
+      },
+      {
+        "name": "Groundedness verification",
+        "status": "completed",
+        "ms": 0.04
+      }
+    ],
+    "adaptive": {
+      "initial_mode": "llm",
+      "replan_mode": "llm",
+      "completed_task_preserved": true,
+      "duplicate_draft_reused": true,
+      "approved_only": true,
+      "replan_trace_tokens": {
+        "input": 833,
+        "output": 409,
+        "embedding": 32
+      },
+      "replaced_unfinished": 6
+    }
+  },
+  "local_next_api_proxy_smoke": {
+    "database": "sqlite",
+    "storage": "database",
+    "answer": "The prescribed data split in ML-101 is 70% training, 15% validation, and 15% test. [1]",
+    "citation_page": "Page 4",
+    "embedding_engine": "nomic-embed-text-v1.5",
+    "rag_tokens": {
+      "input": 530,
+      "output": 71,
+      "embedding": 123
+    },
+    "approval_task_count": 3,
+    "provider_tool_validated": true,
+    "tenant_isolation": true,
+    "adaptive_recommendation": true,
+    "profile_memory_cleared": true,
+    "benchmark_strategies": [
+      "tfidf",
+      "dense",
+      "hybrid",
+      "hybrid_rerank"
+    ],
+    "benchmark_provider_enabled": false
+  },
+  "low_cost_container_rehearsal": {
+    "reported_request_memory_bytes": 536870912,
+    "container_memory_max_bytes": 34359738368,
+    "target_tier_memory_validated": false,
+    "health": {
+      "status": "ok",
+      "database": "sqlite",
+      "model_configured": false,
+      "supabase_auth": false,
+      "storage": "database"
+    },
+    "worker_readiness": true,
+    "async_pdf_indexed": true,
+    "query_mode": "extractive",
+    "citation_page": "Page 4"
+  }
+}
