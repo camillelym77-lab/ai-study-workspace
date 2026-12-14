@@ -111,7 +111,7 @@ def assert_runtime_role(expected):
 
 def migrations():
     for path in sorted(MIGRATIONS.glob("*.sql")):
-        if path.name.endswith(".pg.sql"):
+        if path.name.endswith((".pg.sql", ".sqlite.sql")):
             continue
         yield path, path.with_suffix(".pg.sql")
 
@@ -127,7 +127,9 @@ def migrate(conn):
     for path, postgres_path in migrations():
         if path.stem in applied:
             continue
-        statements = path.read_text()
+        sqlite_path = path.with_suffix(".sqlite.sql")
+        source = sqlite_path if not POSTGRES and sqlite_path.is_file() else path
+        statements = source.read_text()
         if POSTGRES and postgres_path.is_file():
             statements += "\n" + postgres_path.read_text()
         for statement in statements.split(";"):
