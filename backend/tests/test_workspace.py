@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 from pptx import Presentation
 from pptx.util import Inches
 
+from scripts.pdf_rag_probe import EVIDENCE_PAGE, FOOTER, QUESTION, SOURCE, SPLIT, sample_pdf
 from study import ai, auth, db, documents
 from study.api import app
 
@@ -53,6 +54,116 @@ def test_upload_chat_citation_and_refusal(client):
     unrelated = client.post(f"{path}/ask", json={"question": "Who won the 2006 FIFA World Cup?"})
     assert unrelated.json()["result"]["mode"] == "insufficient"
     assert client.get(f"{path}/traces").json()[0]["payload"]["steps"]
+
+
+def test_pdf_regression_and_reindex_existing_upload(client):
+    path = open_demo(client)
+    pdf = sample_pdf()
+    uploaded = client.post(path + "/documents", files={"files": (SOURCE, pdf, "application/pdf")})
+    assert uploaded.status_code == 201
+    [document] = uploaded.json()["documents"]
+    item = path + "/documents/" + document["id"]
+    original_chunks = client.get(item).json()["passages"]
+    assert len(original_chunks) == 7 and all(FOOTER not in row["text"] for row in original_chunks)
+    with db.connection() as conn:
+        db.run(conn, "UPDATE chunks SET text=? WHERE document_id=? AND location<>?",
+               (FOOTER, document["id"], EVIDENCE_PAGE))
+    with TestClient(app) as other:
+        open_demo(other)
+        assert other.post(item + "/reindex").status_code == 404
+    assert client.post(item + "/reindex").status_code == 202
+    assert client.get(item + "/original").content == pdf
+    rebuilt = client.get(item).json()["passages"]
+    assert all(FOOTER not in row["text"] for row in rebuilt)
+    assert rebuilt[3] == original_chunks[3]
+    for strategy in ai.STRATEGIES:
+        response = client.post(path + "/ask", json={"question": QUESTION, "strategy": strategy})
+        assert response.status_code == 200
+        result = response.json()["result"]
+        assert result["mode"] == "extractive" and result["answer"] == SPLIT + " [1]"
+        assert [(source["document"], source["location"], source["number"]) for source in result["citations"]] == [
+            (SOURCE, EVIDENCE_PAGE, 1)
+        ]
+
+
+def test_pdf_filter_keeps_repeated_body_and_unique_margin_text():
+    label = "Repeated course definition"
+    with pymupdf.open() as pdf:
+        for number in range(1, 4):
+            page = pdf.new_page(height=842)
+            page.insert_text((30, 25), label)
+            page.insert_text((30, 180), label)
+            page.insert_text((30, 805), f"Distinct note for this page: appendix {number}.")
+            page.insert_text((270, 823), f"Page {number} of 3")
+        pdf_data = pdf.tobytes()
+    _, chunks = documents.extract("definitions.pdf", pdf_data)
+    for number, (location, text) in enumerate(chunks, 1):
+        assert location == f"Page {number}"
+        assert text.count(label) == 1
+        assert f"appendix {number}." in text
+        assert f"Page {number} of 3" not in text
+
+
+def test_scanned_pdf_filters_repeated_ocr_margins():
+    if not shutil.which("tesseract"):
+        pytest.skip("Install Tesseract to exercise the scanned PDF layout")
+    with pymupdf.open() as pdf:
+        for content in ("Training uses one part of the dataset.", "Evaluation uses separate examples."):
+            picture = Image.new("RGB", (800, 1100), "white")
+            draw = ImageDraw.Draw(picture)
+            font = ImageFont.load_default(size=31)
+            draw.text((45, 300), content, font=font, fill="black")
+            draw.text((45, 1040), "Repeated course footer", font=font, fill="black")
+            stream = io.BytesIO()
+            picture.save(stream, format="PNG")
+            page = pdf.new_page(width=560, height=770)
+            page.insert_image(page.rect, stream=stream.getvalue())
+        raw = pdf.tobytes()
+    _, chunks = documents.extract("scanned.pdf", raw)
+    assert [location for location, _ in chunks] == ["Page 1", "Page 2"]
+    assert "Training uses" in chunks[0][1] and "Evaluation uses" in chunks[1][1]
+    assert all("Repeated course footer" not in text for _, text in chunks)
+
+
+def test_retrieval_deduplicates_legacy_passages_and_keeps_unique_evidence(client):
+    path = open_demo(client)
+    course = path.rsplit("/", 1)[-1]
+    with db.connection() as conn:
+        for name, count in (("First ML-101 PDF", 22), ("Second ML-101 PDF", 1)):
+            document_id = db.uid()
+            db.run(conn, "INSERT INTO documents (id,course_id,name,mime,original,created) VALUES (?,?,?,?,?,?)",
+                   (document_id, course, name, "application/pdf", b"fixture", db.now()))
+            for position in range(1, count + 1):
+                db.run(conn, "INSERT INTO chunks (id,document_id,location,position,text) VALUES (?,?,?,?,?)",
+                       (db.uid(), document_id, f"Page {position}", position, FOOTER))
+            if count > 1:
+                db.run(conn, "INSERT INTO chunks (id,document_id,location,position,text) VALUES (?,?,?,?,?)",
+                       (db.uid(), document_id, EVIDENCE_PAGE, count + 1, SPLIT))
+        for strategy in ai.STRATEGIES:
+            ranked, _ = ai.retrieve(conn, course, QUESTION, strategy, k=5)
+            assert sum(row["text"] == FOOTER for row in ranked) <= 1
+            assert any(row["text"] == SPLIT for row in ranked)
+    result = client.post(path + "/ask", json={"question": "What is the grading policy for ML-101?"}).json()["result"]
+    assert FOOTER not in result["answer"]
+
+
+@pytest.mark.parametrize(("answer", "mode"), [
+    ("ML-101 uses 70% training, 15% validation, and 15% test [1].", "llm"),
+    ("ML-101 uses 101% training, 15% validation, and 15% test [1].", "insufficient"),
+    ("ML-102 uses 70% training, 15% validation, and 15% test [1].", "insufficient"),
+])
+def test_pdf_citation_can_validate_course_code_from_source_name(client, monkeypatch, answer, mode):
+    open_demo(client)
+    course = client.post("/api/courses", json={"name": "Synthetic PDF"}).json()["id"]
+    path = f"/api/courses/{course}"
+    assert client.post(path + "/documents", files={"files": (SOURCE, sample_pdf(), "application/pdf")}).status_code == 201
+    monkeypatch.setattr(ai, "API_KEY", "mock-provider-for-citation-validation")
+    monkeypatch.setattr(ai, "provider_dense", lambda *args: None)
+    monkeypatch.setattr(ai, "chat_json", lambda *args: {"supported": True, "answer": answer, "citations": [1]})
+    result = client.post(path + "/ask", json={"question": QUESTION}).json()["result"]
+    assert result["mode"] == mode
+    if mode == "llm":
+        assert result["citations"][0]["location"] == EVIDENCE_PAGE
 
 
 def test_demo_and_account_isolation(client):

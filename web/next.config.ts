@@ -8,6 +8,8 @@ if (process.env.VERCEL === "1") {
     throw new Error("Vercel requires STUDY_API_ORIGIN to be a remote HTTPS API origin.");
   }
 }
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_STUDY_HOSTED_UPLOAD: process.env.VERCEL === "1" ? "1" : "0" },
+};
 
 export default nextConfig;

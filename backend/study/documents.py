@@ -1,8 +1,11 @@
+import csv
 import io
 import os
 import re
 import subprocess
 import tempfile
+import unicodedata
+from collections import Counter
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
@@ -31,29 +34,96 @@ class OcrError(ValueError):
 
 
 OCR_LANGUAGE = re.compile(r"[a-z]{3}(?:_[a-z]{3,5})?(?:\+[a-z]{3}(?:_[a-z]{3,5})?){0,2}")
+PAGE_NUMBER = re.compile(r"(?:page\s+)?\d{1,3}(?:\s*(?:of|/)\s*\d{1,3})?")
 
 
-def ocr(data, language):
+def ocr(data, language, *, page_layout=False):
     if not OCR_LANGUAGE.fullmatch(language):
         raise OcrError("Choose a valid OCR language")
     with Image.open(io.BytesIO(data)) as image:
         if image.width * image.height > 25_000_000:
             raise ValueError("Image is too large for OCR")
+        height = image.height
         with tempfile.TemporaryDirectory(prefix="study-ocr-") as directory:
             path = Path(directory) / "image.png"
             image.convert("RGB").save(path)
             try:
+                command = ["tesseract", str(path), "stdout", "-l", language]
+                if page_layout:
+                        command.extend(["-c", "tessedit_create_tsv=1"])
                 result = subprocess.run(
-                    ["tesseract", str(path), "stdout", "-l", language],
+                    command,
                     check=True, capture_output=True, timeout=12,
                     env={**os.environ, "OMP_THREAD_LIMIT": "1"},
                 )
             except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
                 raise OcrError(f"OCR with {language} failed. Check the installed language pack and retry.") from exc
     text = result.stdout.decode("utf-8", errors="replace")
+    if page_layout:
+        lines = {}
+        for row in csv.DictReader(io.StringIO(text), delimiter="\t"):
+            if row.get("level") == "5" and (word := (row.get("text") or "").strip()):
+                key = (row["block_num"], row["par_num"], row["line_num"])
+                top = int(row["top"])
+                lines.setdefault(key, []).append((word, top, top + int(row["height"])))
+        if lines:
+            return [(" ".join(word for word, _, _ in line),
+                     margin(min(top for _, top, _ in line), max(bottom for _, _, bottom in line), height))
+                    for line in lines.values()]
+        text = ""
     if not text.strip():
         raise OcrError("OCR found no text. Try a clearer scan or a different language.")
     return text
+
+
+def margin(top, bottom, height):
+    if bottom <= 0.10 * height:
+        return "top"
+    if top >= 0.90 * height:
+        return "bottom"
+    return None
+
+
+def pdf_text_lines(page):
+    height = (page.rect * page.derotation_matrix).height
+    layout = page.get_text("dict", flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES, sort=True)
+    lines = []
+    for block in layout["blocks"]:
+        for line in block.get("lines", ()):
+            text = "".join(span["text"] for span in line["spans"]).strip()
+            if text:
+                _, top, _, bottom = line["bbox"]
+                lines.append((text, margin(top, bottom, height)))
+    return lines
+
+
+def normalized_passage(text):
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+def pdf_sections(pages):
+    def signature(text, edge):
+        normalized = normalized_passage(text)
+        key = "<page-number>" if PAGE_NUMBER.fullmatch(normalized) else normalized
+        return edge, key
+
+    # Count each signature once per page and only in the same physical margin.
+    repeated = Counter(key for _, lines in pages for key in {
+        signature(text, edge) for text, edge in lines if edge
+    })
+    required = max(2, (sum(bool(lines) for _, lines in pages) + 1) // 2)
+    return [(location, "\n".join(text for text, edge in lines if not edge or repeated[signature(text, edge)] < required))
+            for location, lines in pages]
+
+
+def needs_pdf_ocr(page, lines):
+    if sum(len(text) for text, edge in lines if not edge) >= 12 or not page.get_images():
+        return False
+    if sum(len(text) for text, _ in lines) < 12:
+        return True
+    # A scanned page can have an added digital header or footer. Small illustrations are not scans.
+    return any(pymupdf.Rect(image["bbox"]).get_area() > 0.3 * page.rect.get_area()
+               for image in page.get_image_info())
 
 
 def validate_archive(data):
@@ -86,20 +156,21 @@ def extract_detailed(name, data, language="eng"):
         with pymupdf.open(stream=data, filetype="pdf") as pdf:
             if pdf.needs_pass or len(pdf) > MAX_PAGES:
                 raise ValueError("PDF must be unlocked and contain at most 80 pages")
-            sections = []
+            pages = []
             scanned_pages = 0
             for index, page in enumerate(pdf):
-                text = page.get_text()
-                if len(text.strip()) < 12 and page.get_images():
+                lines = pdf_text_lines(page)
+                if needs_pdf_ocr(page, lines):
                     scanned_pages += 1
                     if scanned_pages > 12:
                         raise ValueError("A PDF can contain up to 12 scanned pages per upload")
                     try:
-                        text = ocr(page.get_pixmap(dpi=180).tobytes("png"), language)
+                        lines = ocr(page.get_pixmap(dpi=180).tobytes("png"), language, page_layout=True)
                     except OcrError as error:
                         warnings.append(f"Page {index + 1}: {error}")
                         continue
-                sections.append((f"Page {index + 1}", text))
+                pages.append((f"Page {index + 1}", lines))
+            sections = pdf_sections(pages)
     elif extension in {".docx", ".pptx"}:
         validate_archive(data)
         if extension == ".docx":
@@ -129,7 +200,9 @@ def extract_detailed(name, data, language="eng"):
         while start < len(clean):
             stop = min(len(clean), start + 950)
             if stop < len(clean):
-                split = clean.rfind(" ", start + 550, stop)
+                split = clean.rfind("\n", start + 550, stop) if extension == ".pdf" else -1
+                if split == -1:
+                    split = clean.rfind(" ", start + 550, stop)
                 if split > start:
                     stop = split
             excerpt = clean[start:stop].strip()
@@ -140,6 +213,10 @@ def extract_detailed(name, data, language="eng"):
             if stop == len(clean):
                 break
             start = stop - 120
+            if extension == ".pdf":
+                boundary = re.search(r"\s+", clean[start:stop])
+                if boundary:
+                    start += boundary.end()
     if not chunks and warnings:
         raise OcrError(" ".join(warnings[:3]))
     if not chunks:

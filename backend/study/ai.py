@@ -10,6 +10,7 @@ import httpx
 import numpy as np
 
 from . import db
+from .documents import normalized_passage
 from .db import encode, many, now, record, run
 
 STRATEGIES = ("tfidf", "dense", "hybrid", "hybrid_rerank")
@@ -25,6 +26,7 @@ EMPTY_ANSWER = "I couldn’t find enough evidence in this course’s sources to 
 SOURCE_NUMBER = re.compile(r"(?<![A-Za-z0-9_])[+-]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?(?![A-Za-z0-9_])")
 HAN = re.compile(r"[\u3400-\u9fff]+")
 SENTENCES = re.compile(r"(?<=[.!?])\s+|(?<=[。！？])\s*|\n+")
+DOCUMENT_CODE = re.compile(r"\b[A-Z]{2,}\s*[-–]\s*\d+[A-Z]?\b")
 
 
 class ModelError(RuntimeError):
@@ -260,7 +262,7 @@ def indexed_chunks(conn, course_id):
         SELECT c.id, c.document_id, c.text, c.location, c.position,
                c.embedding_json, c.embedding_model, d.name AS document
         FROM chunks c INNER JOIN documents d ON d.id=c.document_id
-        WHERE d.course_id=? ORDER BY d.created, c.position
+        WHERE d.course_id=? ORDER BY d.created, d.id, c.position, c.id
     """, (course_id,))
 
 
@@ -359,6 +361,12 @@ def provider_dense(conn, course_id, question, chunks, trace):
             ORDER BY c.embedding <=> ?::vector
         """, (encode(query_vector), course_id, EMBEDDING_MODEL, len(query_vector), encode(query_vector)))
         by_id = {row["id"]: row["similarity"] for row in rows}
+        matched = sum(row["id"] in by_id for row in chunks)
+        if not matched:
+            raise ModelError("No matching embeddings have been indexed for this search")
+        if trace:
+            trace.step("Indexed embedding coverage", perf_counter(),
+                       output={"matched_passages": matched, "candidate_passages": len(chunks)})
         return np.array([by_id.get(row["id"]) or 0 for row in chunks])
     from sklearn.metrics.pairwise import cosine_similarity
 
@@ -367,7 +375,16 @@ def provider_dense(conn, course_id, question, chunks, trace):
 
 def retrieve(conn, course_id, question, strategy, trace=None, k=5, *, use_provider=True):
     started = perf_counter()
-    chunks = indexed_chunks(conn, course_id)
+    indexed = indexed_chunks(conn, course_id)
+    requested_codes = document_codes(question)
+    if requested_codes:
+        named_sources = {row["document_id"]: document_codes(row["document"]) & requested_codes for row in indexed}
+        if requested_codes <= set().union(*named_sources.values()):
+            indexed = [row for row in indexed if named_sources[row["document_id"]]]
+    unique = {}
+    for row in indexed:
+        unique.setdefault((row["document_id"], normalized_passage(row["text"])), row)
+    chunks = list(unique.values())
     if not chunks:
         if trace:
             trace.step("Document retrieval", started, output={"passages": 0})
@@ -418,13 +435,20 @@ def retrieve(conn, course_id, question, strategy, trace=None, k=5, *, use_provid
             if strategy == "hybrid_rerank":
                 matched = scores > 0
                 scores[matched] = 0.60 * scores[matched] + 0.25 * coverage[matched] + 0.15 * lexical[matched]
-    order = np.argsort(-scores, kind="stable")[:k]
+    order = np.argsort(-scores, kind="stable")
     citations = []
+    cited_text = set()
+    minimum = 0.055 if strategy != "tfidf" else 0.025
     for index in order:
-        minimum = 0.055 if strategy != "tfidf" else 0.025
+        if len(citations) >= k:
+            break
         if not np.isfinite(scores[index]) or scores[index] < minimum:
             continue
         row = chunks[index]
+        signature = normalized_passage(row["text"])
+        if signature in cited_text:
+            continue
+        cited_text.add(signature)
         citations.append({
             "id": row["id"], "document_id": row["document_id"], "document": row["document"],
             "location": row["location"], "text": row["text"], "score": round(float(scores[index]), 4),
@@ -432,7 +456,8 @@ def retrieve(conn, course_id, question, strategy, trace=None, k=5, *, use_provid
     if trace:
         trace.step("Hybrid retrieval & reranking" if strategy == "hybrid_rerank" else "Document retrieval", started,
                    inputs={"strategy": strategy, "query": question, "k": k},
-                   output={"engine": source, "sources": [row["document"] for row in citations]})
+                   output={"engine": source, "sources": [row["document"] for row in citations],
+                           "indexed_passages": len(indexed), "unique_document_passages": len(chunks)})
     return citations, source
 
 
@@ -471,6 +496,16 @@ def assemble_context(citations, limit, question):
     return (first_pass + extra)[:limit]
 
 
+def evidence_terms(question):
+    without_code = DOCUMENT_CODE.sub(" ", question)
+    terms = words(without_code)
+    return terms or words(question)
+
+
+def document_codes(text):
+    return {re.sub(r"\s+", "", code).lower().replace("–", "-") for code in DOCUMENT_CODE.findall(text)}
+
+
 def answer(conn, course_id, question, strategy, history, trace, *, use_provider=True,
            retrieved=None):
     started = perf_counter()
@@ -499,7 +534,7 @@ def answer(conn, course_id, question, strategy, history, trace, *, use_provider=
     result = {"answer": EMPTY_ANSWER, "citations": [], "engine": engine, "mode": "insufficient", "strategy": strategy}
     if not citations:
         return result
-    supporting_words = words(question)
+    supporting_words = evidence_terms(question)
     evidence_words = set().union(*(words(item["text"]) for item in citations))
     if (not API_KEY or not use_provider) and not follow_up and supporting_words and not supporting_words.intersection(evidence_words):
         return result
@@ -519,13 +554,18 @@ def answer(conn, course_id, question, strategy, history, trace, *, use_provider=
             context_limit = max(1, min(5, int(os.getenv("STUDY_RAG_CONTEXT_PASSAGES", "5"))))
             context = assemble_context(citations, context_limit, query)
             trace.step("Context assembly", started, output={"candidate_count": len(citations), "sent_count": len(context)})
-            anchors = set(re.findall(r"\b(?:[A-Z]{2,}|(?:19|20)\d{2})\b", question))
+            anchors = set(re.findall(r"\b(?:[A-Z]{2,}|(?:19|20)\d{2})\b", DOCUMENT_CODE.sub(" ", question)))
             context_terms = words(" ".join(source["text"] for source in context))
-            if not {anchor.casefold() for anchor in anchors} <= context_terms:
+            course_codes = document_codes(question)
+            context_codes = set().union(*(document_codes(source["text"] + " " + source["document"]) for source in context))
+            if (not {anchor.casefold() for anchor in anchors} <= context_terms
+                    or context_codes and course_codes - context_codes):
                 trace.step("Required evidence check", started, status="insufficient")
                 return result
-            prompt = {"question": query, "context": [{"number": index, "text": row["text"]}
-                      for index, row in enumerate(context, 1)]}
+            prompt = {"question": query, "context": [
+                {"number": index, "text": row["text"], "source": row["document"], "location": row["location"]}
+                for index, row in enumerate(context, 1)
+            ]}
             if follow_up:
                 prompt.update(previous_question=previous_question, original_follow_up=question)
             generated = chat_json(
@@ -557,12 +597,16 @@ def answer(conn, course_id, question, strategy, history, trace, *, use_provider=
                 sources = [dict(context[index - 1], number=index) for index in dict.fromkeys(indexes)]
                 answer_terms = words(generated_text)
                 cited_text = " ".join(source["text"] for source in sources)
+                cited_codes = set().union(*(document_codes(source["text"] + " " + source["document"])
+                                            for source in sources))
                 citation_terms = words(cited_text)
                 if (answer_terms and all(term.isascii() for term in answer_terms) and not HAN.search(cited_text)
                         and not answer_terms & citation_terms):
                     trace.step("Required evidence check", started, status="insufficient")
                     return result
-                if source_numbers(generated_text) - source_numbers(cited_text):
+                numeric_claims = source_numbers(DOCUMENT_CODE.sub(" ", generated_text))
+                numeric_evidence = source_numbers(DOCUMENT_CODE.sub(" ", cited_text))
+                if document_codes(generated_text) - (cited_codes | course_codes) or numeric_claims - numeric_evidence:
                     trace.step("Cited numeric evidence check", started, status="insufficient")
                     return result
                 if os.getenv("STUDY_VERIFY_GROUNDING", "1" if db.POSTGRES else "0") == "1":
@@ -578,10 +622,12 @@ def answer(conn, course_id, question, strategy, history, trace, *, use_provider=
                     else:
                         review = chat_json(
                             "Check the proposed answer using the numbered evidence. Does it answer the question, "
-                            "and does that evidence support the answer? Allow equivalent wording or translation. "
+                            "and does that evidence support the answer? The source name may identify a course; "
+                            "support factual claims with the passage text. Allow equivalent wording or translation. "
                             "If both are true set supported=true; otherwise set supported=false. Return JSON.",
                         {"question": query, "answer": generated_text, "sources": [
-                            {"number": source["number"], "text": source["text"]} for source in sources
+                            {"number": source["number"], "text": source["text"], "source": source["document"],
+                             "location": source["location"]} for source in sources
                         ]}, trace,
                         {"type": "object", "properties": {"supported": {"type": "boolean"}},
                          "required": ["supported"], "additionalProperties": False},
@@ -600,13 +646,24 @@ def answer(conn, course_id, question, strategy, history, trace, *, use_provider=
 
     excerpts = []
     sources = []
-    for index, citation in enumerate(citations[:3], 1):
-        sentences = SENTENCES.split(citation["text"])
-        strongest = max(sentences, key=lambda text: len(words(query) & words(text)))
-        if len(words(query) & words(strongest)) == 0:
+    extracted = set()
+    matches = evidence_terms(query)
+    candidates = []
+    for source in citations:
+        sentences = SENTENCES.split(source["text"])
+        strongest = max(sentences, key=lambda text: len(matches & words(text)))
+        candidates.append((strongest.strip(), len(matches & words(strongest)), source))
+    minimum_overlap = min(2, max(count for _, count, _ in candidates))
+    for sentence, count, citation in candidates:
+        signature = normalized_passage(sentence)
+        if count < max(1, minimum_overlap) or signature in extracted:
             continue
-        excerpts.append(f"{strongest.strip()} [{index}]")
-        sources.append(dict(citation, number=index))
+        extracted.add(signature)
+        number = len(sources) + 1
+        excerpts.append(f"{sentence} [{number}]")
+        sources.append(dict(citation, number=number))
+        if number == 3:
+            break
     if excerpts:
         result.update(answer="\n\n".join(excerpts), citations=sources, mode="extractive")
     trace.step("Evidence extraction", started, output={"citations": len(sources)}, status=result["mode"])

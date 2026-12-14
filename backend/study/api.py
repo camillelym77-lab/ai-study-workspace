@@ -472,6 +472,27 @@ def retry_index(course_id: str, document_id: str, user: User, background: Backgr
     return {"status": "queued"}
 
 
+@api.post("/courses/{course_id}/documents/{document_id}/reindex", status_code=202)
+def reindex_document(course_id: str, document_id: str, user: User, background: BackgroundTasks,
+                     language: str | None = None):
+    if language is not None and not documents.OCR_LANGUAGE.fullmatch(language):
+        raise HTTPException(422, "Choose a valid OCR language")
+    with db.connection() as conn:
+        auth.owned_course(conn, course_id, user)
+        document = db.one(conn, """SELECT d.id,d.storage_key,j.sha256,
+                                   CASE WHEN j.document_id IS NULL THEN d.original END AS original
+                                   FROM documents d LEFT JOIN document_index j ON j.document_id=d.id
+                                   WHERE d.id=? AND d.course_id=?""", (document_id, course_id))
+        if not document:
+            raise HTTPException(404, "Document not found")
+        if not indexing.requeue(conn, document, language, 500 if user["demo"] else 2000):
+            raise HTTPException(409, "An indexing job is already queued or running")
+        auth.charge(conn, user)
+    if not indexing.enabled():
+        background.add_task(indexing.run_one, document_id)
+    return {"status": "queued"}
+
+
 @api.get("/courses/{course_id}/documents/{document_id}")
 def get_document(course_id: str, document_id: str, user: User):
     with db.connection() as conn:

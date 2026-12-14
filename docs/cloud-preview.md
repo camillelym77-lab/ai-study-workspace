@@ -2,6 +2,8 @@
 
 GitHub 仓库使用 `camillelym77-lab/ai-study-workspace`，所有平台选 `feat/agentic-learning-workspace-v2`。V1 仍由 `main` 和既有 Streamlit 项目服务。先在各平台核实授权、区域和实际报价，再创建资源。本仓库配置不会自行开通云资源。
 
+个人作品集优先评估单服务方案。它复用 Vercel Hobby、独立 Supabase Free 和 [`render.low-cost.yaml`](../render.low-cost.yaml)，由一个 Docker 服务启动 API 与 Worker。两进程仍使用独立的数据库角色和持久化队列。Starter 与按量模型都需要预算批准。定价、内存与冷启动的验收条件见[低成本部署](portfolio-deployment.md)。账号授权和秘密绑定完成后，可从已授权的执行环境完成迁移与联调，Mac 用户无需再安装开发依赖。
+
 ## 1. Supabase · studypilot-v2
 
 1. 打开 [Supabase Dashboard](https://supabase.com/dashboard)，选 **New project**，名称填 **studypilot-v2**。选择靠近 API 的新加坡区域。生成项目数据库密码，在密码管理器保存。项目只用于 StudyPilot。
@@ -81,9 +83,21 @@ psql "$STUDY_MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f deploy/supabase/0002_
 4. **Settings → Environment Variables** 的 Preview 范围添加 `STUDY_API_ORIGIN`（Render HTTPS origin，无路径，不是密钥）与 `STUDY_PREVIEW_PROXY_KEY`（敏感，仅服务器，与 Render API 同值）。Next.js 代理会覆盖而非接受浏览器传入的同名密钥头。勿添加 `NEXT_PUBLIC_` 前缀。接着在 **Deployments** 选 V2 commit 创建 Preview，核对源码 SHA。
 5. 验证未登录无法打开 Preview、团队成员可打开；加载 `/showcase` 和匿名演示。Next 网关上的 `/api/ready` 应成功，浏览器 DevTools 不应看到共享密钥；直接请求 Render 数据接口是 403。重点检查登录 cookie、文件上传与 Vercel 请求大小/时长限制。当前本地 API 单文件上限 12 MiB，平台可能有更低限制，先用低于 4 MiB 的样例验收，超限行为要在 Preview 实测。
 
+Vercel 构建会在浏览器把单次上传的文件总量限制为 4 MiB，为平台请求体及表单开销预留空间。需要上传多份较小 PDF 时分批发送。对已上传的 PDF，在 Knowledge base 点击 **Reindex PDF**，待状态恢复为 **indexed** 后重新提问。原始文件仍可下载。
+
 Hobby 可用于符合 Vercel 条款的个人非商业作品，预期 $0；团队访问或额外保护功能视实际账户，Pro 先按 $20/月估算。Supabase Free + Render 两个 Standard + 推理主机的初期预算约 **$85–110/月**，加 Supabase Pro 和 Vercel Pro 后约 **$130–155/月**。这些是预留预算，税费、域名、出网和超量另计；本次云执行器无法访问实时 Render 报价，购买前按各平台界面确认。 [Vercel 定价](https://vercel.com/pricing) · [Render 定价](https://render.com/pricing) · [Supabase 定价](https://supabase.com/pricing)
 
 ## 5. 发布门槛和回滚
 
 - 核对 Vercel、Render 服务显示同一个开发分支和提交。GitHub 已有远端分支，但授权 Vercel/Render App 之前无法证明这两个 App 能读取。对两服务分别强制重启，验证队列恢复、登录、Memory、跨租户、审批、真实 RAG 和 Agent，执行独立留出题并录制经过审核的线上演示。
+- 在批准一次小规模模型调用后，从受保护的 HTTPS 前端运行以下验收脚本。受保护环境可在执行环境绑定该 Vercel 项目的 `STUDY_VERCEL_AUTOMATION_BYPASS`，脚本只把该凭据发给目标 Vercel origin。脚本通过两个匿名会话验证试听入口、越权隔离、合成 PDF 引用、真实工具调用、审批、学习反馈、Memory、评测记录和 Trace。录取的实时用户问答使用模型，匿名 Evaluation Lab 使用本地策略。付费的 Provider Benchmark 需要登录，另按小样本验证。
+
+```bash
+PYTHONPATH=backend python scripts/preview_smoke.py \
+  --origin "$STUDY_PREVIEW_ORIGIN" \
+  --embedding-model "$STUDY_EMBEDDING_MODEL" \
+  --output /tmp/studypilot-preview-smoke.json
+```
+
+- 在 Preview 通过后，将最终 HTTPS origin 加入 Render 与 Supabase 的允许范围。公开发布须使用独立的 V2 Vercel 生产路由，保持 `STUDY_PREVIEW_PROXY_KEY`、按匿名会话的限额和住在 Supabase 的数据隔离。先确认发布授权，再从该生产 origin 重跑上面的验收，确保不用 Vercel 绕过凭据就能打开 **Try the demo**。
 - 回滚先在 Vercel 重新部署上一受保护 Preview，在 Render 回到上一可用镜像并停止新版本 worker。核查旧版本兼容当前 schema。保存队列和备份。涉及降级迁移、删除数据或公开发布时另行审批。

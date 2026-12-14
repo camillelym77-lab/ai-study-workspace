@@ -21,6 +21,18 @@ def enqueue(conn, document_id, data, language, passage_limit):
            (document_id, language, hashlib.sha256(data).hexdigest(), passage_limit))
 
 
+def requeue(conn, document, language, passage_limit):
+    if document["sha256"]:
+        return db.run(conn, """UPDATE document_index SET status='queued', attempts=0, available=0, error=NULL,
+                              language=COALESCE(?, language) WHERE document_id=?
+                              AND status IN ('indexed','failed','partial')""", (language, document["id"])).rowcount
+    original = (auth.read_file(document["storage_key"]) if document["storage_key"]
+                else bytes(document["original"]))
+    return db.run(conn, """INSERT INTO document_index (document_id,language,sha256,passage_limit,status)
+                          VALUES (?,?,?,?,'queued') ON CONFLICT(document_id) DO NOTHING""",
+                  (document["id"], language or "eng", hashlib.sha256(original).hexdigest(), passage_limit)).rowcount
+
+
 def claim(conn, timestamp, document_id=None):
     if not db.POSTGRES:
         db.run(conn, "BEGIN IMMEDIATE")

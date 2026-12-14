@@ -64,6 +64,7 @@ export function Library({ workspace, api, execute, refresh, busy, openDocument }
   const [language, setLanguage] = useState("eng");
   const [confirm, setConfirm] = useState<string | null>(null);
   const indexing = workspace.documents.some(doc => doc.status === "queued" || doc.status === "processing");
+  const hostedUpload = process.env.NEXT_PUBLIC_STUDY_HOSTED_UPLOAD === "1";
 
   useEffect(() => {
     if (!indexing) return;
@@ -71,14 +72,18 @@ export function Library({ workspace, api, execute, refresh, busy, openDocument }
     return () => window.clearInterval(timer);
   }, [indexing, refresh]);
 
-  async function retry(id: string) {
-    await execute(() => api(`/documents/${id}/retry?language=${encodeURIComponent(language)}`, { method: "POST" }));
-    await refresh();
+  async function indexAgain(id: string, action: "retry" | "reindex") {
+    const result = await execute(() => api(`/documents/${id}/${action}?language=${encodeURIComponent(language)}`, { method: "POST" }));
+    if (result) await refresh();
   }
 
 
   async function upload() {
     if (!selected.length) return;
+    if (hostedUpload && selected.reduce((size, file) => size + file.size, 0) > 4 * 1024 * 1024) {
+      setNotice("This hosted workspace accepts up to 4 MiB per batch. Select smaller files or upload them separately.");
+      return;
+    }
     setNotice("");
     const form = new FormData();
     selected.forEach(file => form.append("files", file));
@@ -110,7 +115,7 @@ export function Library({ workspace, api, execute, refresh, busy, openDocument }
           <input ref={fileInput} type="file" multiple aria-label="Choose source files" accept=".txt,.pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp"
             onChange={event => setSelected(Array.from(event.target.files ?? []))} />
           <IconBox><Upload size={22} /></IconBox>
-          <strong>Drop files here or click to browse</strong><span>TXT, PDF, Word, PowerPoint and images · Up to 12 MB each</span>
+          <strong>Drop files here or click to browse</strong><span>TXT, PDF, Word, PowerPoint and images · {hostedUpload ? "4 MiB per batch" : "12 MiB each"}</span>
         </label>
         {!!selected.length && <p className="picked-files">{selected.map(file => file.name).join(", ")}</p>}
         <div className="form-actions"><label>OCR language
@@ -129,7 +134,10 @@ export function Library({ workspace, api, execute, refresh, busy, openDocument }
               : `${doc.passages} ${doc.passages === 1 ? "passage" : "passages"}`}</span>
           </button>
           {(doc.status === "failed" || doc.status === "partial") && <button type="button" className="button secondary small" disabled={busy}
-            onClick={() => void retry(doc.id)}>Retry indexing</button>}
+            onClick={() => void indexAgain(doc.id, "retry")}>Retry indexing</button>}
+          {(!doc.status || doc.status === "indexed") && doc.name.toLowerCase().endsWith(".pdf") &&
+            <button type="button" className="icon-button" title="Reindex PDF" aria-label={`Reindex ${doc.name}`} disabled={busy}
+              onClick={() => void indexAgain(doc.id, "reindex")}><RotateCcw size={17} /></button>}
           <a href={`/api/courses/${workspace.id}/documents/${doc.id}/original`} className="icon-button" title="Download original" aria-label={`Download ${doc.name}`}><ArrowDownToLine size={17} /></a>
           {confirm === doc.id
             ? <><button className="button danger small" disabled={busy} onClick={() => void remove(doc.id)}>Remove</button>
