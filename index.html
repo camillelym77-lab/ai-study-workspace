@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Try StudyPilot V2 with public sample sources, evidence-based search, and a study plan you can review and approve.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>StudyPilot V2 · Interactive Demo</title>
+  <link rel="icon" href="./mark.png" type="image/png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <header class="brand">
+        <img class="brand-icon" src="./mark.png" width="38" height="38" alt="">
+        <div><strong>StudyPilot</strong><span>V2 interactive demo</span></div>
+      </header>
+      <nav aria-label="Workspace" class="navigation">
+        <button type="button" data-panel="search" aria-current="page"><span aria-hidden="true">⌕</span> Ask workspace</button>
+        <button type="button" data-panel="library"><span aria-hidden="true">▤</span> Knowledge base</button>
+        <button type="button" data-panel="planning"><span aria-hidden="true">▦</span> Study plan</button>
+        <button type="button" data-panel="evaluation"><span aria-hidden="true">▥</span> Evaluation lab</button>
+      </nav>
+      <footer class="sidebar-footer">
+        <strong>Browser demo</strong>
+        <p>Sample sources, local retrieval and rule-based planning. This demo runs on your device without a hosted model.</p>
+        <a href="https://github.com/camillelym77-lab/ai-study-workspace/tree/feat/agentic-learning-workspace-v2">View project on GitHub</a>
+      </footer>
+    </aside>
+    <main>
+      <header class="header"><span>Workspace <span aria-hidden="true">/</span> AI Product Fundamentals</span><span class="status">Local session</span></header>
+      <div class="workspace">
+        <section id="search" class="panel" aria-labelledby="search-title">
+          <div class="hero"><p class="eyebrow">SOURCE-BASED LEARNING</p><h1 id="search-title">Ask your workspace</h1><p>Search sample course material, then open the exact passage behind an answer.</p></div>
+          <form class="card search-form" id="question-form">
+            <label for="question">Ask a question</label>
+            <div class="search-line"><input id="question" name="question" type="text" required maxlength="400" placeholder="What does a human approval checkpoint do?"><button class="primary" type="submit">Search sources</button></div>
+            <div class="suggestions" id="suggestions" aria-label="Example questions"></div>
+          </form>
+          <section class="card result" aria-live="polite" id="answer">
+            <span class="badge">TF-IDF</span><h2>Try a sample question</h2><p>Each answer shows a passage retrieved from the course material. You can also ask a question the sources cannot answer.</p>
+          </section>
+        </section>
+        <section id="library" class="panel" aria-labelledby="library-title" hidden>
+          <div class="hero"><p class="eyebrow">COURSE MATERIAL</p><h1 id="library-title">Knowledge base</h1><p>Inspect the public sample passages used by search, planning and evaluation.</p></div>
+          <div id="library-sources" class="library-grid"></div>
+        </section>
+        <section id="planning" class="panel" aria-labelledby="planning-title" hidden>
+          <div class="hero"><p class="eyebrow">HUMAN APPROVAL</p><h1 id="planning-title">Build a study plan</h1><p>Draft a source-based plan, review its tasks and save it only when you approve.</p></div>
+          <form id="plan-form" class="card plan-form">
+            <label for="goal">Study goal</label><input id="goal" name="goal" required maxlength="160" value="Review retrieval and evidence-based answers">
+            <div class="fields">
+              <label for="days">Study days<input type="number" id="days" name="days" min="1" max="7" value="3" required></label>
+              <label for="minutes">Minutes per day<input type="number" id="minutes" name="minutes" min="5" max="90" value="25" required></label>
+            </div>
+            <button type="submit" class="primary">Draft plan</button>
+          </form>
+          <section class="card" id="plan-result" aria-live="polite"><h2>No approved plan yet</h2><p>Your approved tasks stay in this browser.</p></section>
+        </section>
+        <section id="evaluation" class="panel" aria-labelledby="evaluation-title" hidden>
+          <div class="hero"><p class="eyebrow">RETRIEVAL EVALUATION</p><h1 id="evaluation-title">Compare retrieval methods</h1><p>Run keyword overlap and TF-IDF against the same labeled sample questions. Results are computed here.</p></div>
+          <section class="card"><button type="button" id="run-evaluation" class="primary">Run comparison</button><div id="evaluation-result" aria-live="polite"></div></section>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="source-dialog" aria-labelledby="source-title">
+    <div class="dialog-header"><h2 id="source-title"></h2><button type="button" id="close-source" aria-label="Close source">×</button></div>
+    <div id="source-passages"></div>
+  </dialog>
+</body>
+</html>
